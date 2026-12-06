@@ -99,7 +99,8 @@ test("optional provider contracts validate AI proposals and exact-store catalog 
   const base = `http://127.0.0.1:${port}`;
   try {
     let ready = false;
-    for (let i = 0; i < 60; i++) {
+    const startupDeadline = Date.now() + 20_000;
+    while (Date.now() < startupDeadline && child.exitCode === null && child.signalCode === null) {
       try {
         if ((await fetch(`${base}/api/health`)).ok) {
           ready = true;

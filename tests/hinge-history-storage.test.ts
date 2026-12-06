@@ -248,14 +248,15 @@ test("HTTP saves reject correct-revision hinge and stock history rewrites with40
   const base = `http://127.0.0.1:${port}`;
   try {
     let ready = false;
-    for (let i = 0; i < 100; i++) {
+    const startupDeadline = Date.now() + 20_000;
+    while (Date.now() < startupDeadline && child.exitCode === null && child.signalCode === null) {
       try {
         if ((await fetch(base + "/api/health")).ok) {
           ready = true;
           break;
         }
       } catch {}
-      await new Promise((resolve) => setTimeout(resolve, 30));
+      await new Promise((resolve) => setTimeout(resolve, 100));
     }
     assert.ok(ready, output || "Isolated storage test server failed");
     for (const mutation of mutations) {

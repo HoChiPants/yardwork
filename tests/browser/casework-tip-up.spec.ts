@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { createBuildStudy } from "../../src/buildFixtures";
@@ -26,7 +27,7 @@ test("casework tip-up stops at the ceiling and replays a clear lift and slide", 
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(project)),
   });
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   const heading = page.getByText("Test casework tip-up", { exact: true });
   const section = heading.locator("..");
   await heading.click();

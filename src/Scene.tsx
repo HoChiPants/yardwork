@@ -1,3 +1,6 @@
+import { RoughInLayers } from "./RoughInLayers";
+import { ShakeModel } from "./DesignTestEffects";
+import type { RoughInBounds, RoughInRecord } from "./roughIn";
 import type { GlueFaceMarker } from "./woodGlueFaces";
 import { finishedPanel, measuredBandingByPanel } from "./edgeBanding";
 import type { FloorRegisterPreview } from "./floorRegister";
@@ -13,7 +16,8 @@ import type { SubfloorJoistReview } from "./subfloorJoists";
 import { DrawingReferenceMesh } from "./DrawingReferenceMesh";
 import type { WallTracePoint } from "./wallTrace";
 import { drawingReferenceBounds } from "./drawingReference";
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from "react";
+import { CabinetElevation } from "./CabinetElevation";
 import {
   Canvas,
   useFrame,
@@ -73,7 +77,7 @@ import { AttachmentMarkers } from "./AttachmentMarkers";
 import { RestraintMarkers } from "./RestraintMarkers";
 import { DriverAccessMarker } from "./DriverAccessMarker";
 import type { DriverAccessLocation } from "./fastenerAccess";
-import { FastenerMarkers, type FastenerLayoutMarkerPreview } from "./FastenerMarkers";
+import { FastenerMarkers, FastenerSurfaceDetails, type FastenerLayoutMarkerPreview, type FastenerSurfaceView } from "./FastenerMarkers";
 import { HingeMarkers } from "./HingeMarkers";
 import { ConnectorMarkers } from "./ConnectorMarkers";
 import type { ConnectorReview } from "./connectors";
@@ -83,6 +87,7 @@ import { visibleStagePieces, visibleStockPieces } from "./sceneVisibility";
 import type { MotionPreview } from "./mechanismMotion";
 import { lidAxisSegment, reviewLidTravel, type LidPreview } from "./lidMotion";
 import { formatMeasurement, formatPreciseInches, measureBetween } from "./measurement";
+import { modelDimensionText, type ModelDimension } from "./modelMeasurements";
 import { partLabel } from "./partLabels";
 import type { WorkspaceDimensionAnchor } from "./model";
 import {
@@ -95,6 +100,12 @@ import {
 export type SceneProps = {
   project: Project;
   selected: string | null;
+  previewLayers?: ReactNode;
+  previewTone?: "rain" | "storm";
+  previewXray?: boolean;
+  previewUnderside?: boolean;
+  previewShake?: { playhead: RefObject<number>; reach: number };
+  previewFallback?: ReactNode;
   /** Virtual loose stock is optional display data, always retained in Project. */
   showOffcuts?: boolean;
   shownSiteClearanceId?: string | null;
@@ -111,10 +122,19 @@ export type SceneProps = {
   shownRimSeal?: ReadonlyArray<{ id: string; outline: V3[]; edgeOutline?: V3[] }>;
   shownRoofValley?: [V3, V3];
   floorRegister?: FloorRegisterPreview;
+  roughIn?: {
+    records: readonly RoughInRecord[];
+    focused?: readonly string[];
+    highlight?: V3;
+    draft?: boolean;
+    bounds?: RoughInBounds | null;
+  };
+  hvacOverlay?: Pick<NonNullable<SceneProps["roughIn"]>, "records" | "focused">;
   roundDuct?: ReturnType<typeof previewRoundDuct>;
   ductElbow?: ReturnType<typeof previewRoundDuctElbow>;
   shownRoofVent?: { center: V3; flange: V3[]; layout: V3[] };
   shownOpeningFlashing?: OpeningFlashingPreview;
+  plumbingPaths?: { id: string; points: V3[]; color: string }[];
   shownPlumbingVentLayout?: PlumbingVentLayout;
   shownDryerDuctLayout?: DryerDuctLayout;
   shownCheckArea?: Finding["area"];
@@ -132,6 +152,8 @@ export type SceneProps = {
   focusedMotion?: boolean;
   readOnly?: boolean;
   onSelect: (id: string) => void;
+  onToggleSelection?: (id: string) => void;
+  selectedPartIds?: ReadonlySet<string>;
   groupPartIds?: ReadonlySet<string>;
   onMove: (id: string, position: V3, rotation: V3) => void;
   selectedSectionId: string | null;
@@ -149,6 +171,7 @@ export type SceneProps = {
   woodSupportTrace?: WoodSupportTrace | null;
   guidePartFocus?: { pieceId: string; label: string; isolated: boolean };
   measurement?: { a: V3 | null; b: V3 | null; label?: string };
+  modelDimensions?: readonly ModelDimension[];
   onMeasurePoint?: (point: V3, anchor?: WorkspaceDimensionAnchor) => void;
   wallTrace?: { a: WallTracePoint | null; b: WallTracePoint | null; outline?: WallTracePoint[]; footprints: V3[][]; blocked: boolean };
   outlineReferenceLines?: Project["planLines"];
@@ -164,6 +187,7 @@ export type SceneProps = {
   showAttachments?: boolean;
   showRestraints?: boolean;
   showFasteners?: boolean;
+  fastenerSurfaceView?: FastenerSurfaceView;
   driverAccessPreview?: DriverAccessLocation | null;
   fastenerLayoutPreview?: FastenerLayoutMarkerPreview | null;
   showHinges?: boolean;
@@ -378,10 +402,12 @@ function PartMesh({
   piece,
   selected,
   onSelect,
+  onToggleSelection,
   xray,
   explode,
   stepIndex,
   texture,
+  previewXray = false,
   onPointerDown,
   groupPicking = false,
   measuring = false,
@@ -399,10 +425,12 @@ function PartMesh({
   sinkOutletDrop?: number;
   selected: boolean;
   onSelect: (id: string) => void;
+  onToggleSelection?: (id: string) => void;
   xray: boolean;
   explode: boolean;
   stepIndex: number;
   texture: THREE.Texture;
+  previewXray?: boolean;
   onPointerDown?: (event: ThreeEvent<PointerEvent>) => void;
   groupPicking?: boolean;
   measuring?: boolean;
@@ -417,7 +445,6 @@ function PartMesh({
 }) {
   const mesh = useRef<THREE.Group>(null);
   const invalidate = useThree((s) => s.invalidate);
-  const unitScale = useMemo(() => new THREE.Vector3(1, 1, 1), []);
   const wire = useMemo(
     () => (piece.material === "mesh" ? wireTexture(piece.size) : null),
     [piece.material, ...piece.size],
@@ -467,13 +494,10 @@ function PartMesh({
   }, [profile]);
   const m = material(piece.material);
   const wood = m.wood;
-  const seeThrough = xray && (
+  const seeThrough = previewXray || xray && (
     ["siding", "roof", cedarbrookLining.materialId].includes(piece.material) ||
     m.shape === "door-leaf-envelope" || m.orderRollWidth !== undefined
   );
-  useEffect(() => {
-    mesh.current?.scale.setScalar(0.9);
-  }, [...piece.size]);
   const target = explode ? stepIndex * 0.65 : 0;
   useFrame((_, delta) => {
     if (mesh.current) {
@@ -483,16 +507,9 @@ function PartMesh({
         7,
         delta,
       );
-      mesh.current.scale.lerp(unitScale, Math.min(1, delta * 12));
       if (Math.abs(mesh.current.position.y - target) <= 0.001)
         mesh.current.position.y = target;
-      if (mesh.current.scale.distanceToSquared(unitScale) <= 0.000001)
-        mesh.current.scale.copy(unitScale);
-      if (
-        Math.abs(mesh.current.position.y - target) > 0.001 ||
-        mesh.current.scale.distanceToSquared(unitScale) > 0.000001
-      )
-        invalidate();
+      if (Math.abs(mesh.current.position.y - target) > 0.001) invalidate();
     }
   });
   const color = interference ? "#d64e39" : clearanceReview ? "#d29528"
@@ -507,7 +524,7 @@ function PartMesh({
   const headHeight = Math.min(size[1] * 0.05, 0.008);
   const leg = Math.min(size[0], size[1], size[2]) * 0.07;
   return (
-    <group ref={mesh} scale={[0.92, 0.92, 0.92]}>
+    <group ref={mesh}>
       <group
         onPointerDown={readOnly || measuring || fastenerPicking || fittedFacePicking ? undefined : onPointerDown}
         onClick={(e: ThreeEvent<MouseEvent>) => {
@@ -535,6 +552,10 @@ function PartMesh({
             return;
           }
           if (groupPicking && (e.button !== 0 || e.delta > 4)) return;
+          if (onToggleSelection && (e.shiftKey || e.metaKey || e.ctrlKey)) {
+            if (e.button === 0 && e.delta <= 4) onToggleSelection(piece.id);
+            return;
+          }
           onSelect(piece.id);
         }}
         onPointerOver={(e) => {
@@ -647,22 +668,23 @@ function PartMesh({
         ) : (
           <mesh
             castShadow
-            receiveShadow
+            receiveShadow={!wood}
             geometry={profile?.geometry}
           >
             {!profile && <boxGeometry args={size} />}
             <meshStandardMaterial
               color={color}
-              map={wire ?? (wood || m.stockKind === "equipment" ? texture : null)}
+              map={wire ?? ((wood && !m.primed) || m.stockKind === "equipment" ? texture : null)}
               alphaTest={wire ? 0.15 : 0}
               roughness={piece.material === "roof" ? 0.6 : 0.9}
               metalness={piece.material === "roof" ? 0.4 : 0}
               transparent={
-                xray ||
+                xray || previewXray ||
                 piece.offcut ||
                 piece.material === "mesh" ||
                 m.shape === "glazing-envelope"
               }
+              depthWrite={!previewXray}
               opacity={
                 piece.offcut
                   ? 0.45
@@ -683,7 +705,7 @@ function PartMesh({
               <Edges
                 threshold={25}
                 color={selected ? "#f28146" : m.orderRollWidth ? "#4f6e7e" : "#3c392b"}
-                opacity={selected ? 0.9 : m.orderRollWidth ? 0.5 : 0.14}
+                opacity={selected ? 0.9 : m.orderRollWidth ? 0.5 : wood ? 0.22 : 0.14}
                 transparent
               />
             )}
@@ -735,7 +757,7 @@ function PlacedPart({
     // Precision tools own their pointer stream; a mesh drag must never
     // overwrite a gizmo transform when both overlap on screen.
     event.stopPropagation();
-    props.onSelect(p.id);
+    if (!props.onToggleSelection || !(event.shiftKey || event.metaKey || event.ctrlKey)) props.onSelect(p.id);
     gestureCleanup.current?.();
     const startX = event.clientX,
       startY = event.clientY;
@@ -917,9 +939,11 @@ function PlacedPart({
     >
       <PartMesh
         piece={p}
+        previewXray={props.previewXray}
         sinkOutletDrop={p.material === sinkTrap.id ? props.project.sinkDrains?.find(({ bodyId }) => bodyId === p.id)?.outletDrop : undefined}
-        selected={selected || (props.groupPartIds?.has(p.id) ?? false)}
+        selected={selected || (props.selectedPartIds?.has(p.id) ?? false) || (props.groupPartIds?.has(p.id) ?? false)}
         onSelect={props.onSelect}
+        onToggleSelection={props.onToggleSelection}
         xray={props.xray}
         explode={props.mode !== "measure" && props.mode !== "fastener" && props.mode !== "fit-face" && props.explode && !selected}
         stepIndex={props.project.steps.findIndex((s) => s.id === p.stepId)}
@@ -1192,6 +1216,8 @@ function CameraRig({
   detailBounds = null,
   framePieces,
   stockFrameKey,
+  minDistance = 2,
+  allowUnderside = false,
 }: {
   view: SceneProps["view"];
   project: Project;
@@ -1204,6 +1230,8 @@ function CameraRig({
   detailBounds?: PerspectiveBounds | null;
   framePieces: readonly Piece[];
   stockFrameKey: string;
+  minDistance?: number;
+  allowUnderside?: boolean;
 }) {
   const { camera, gl, invalidate, size } = useThree();
   const controls = useRef<any>(null);
@@ -1270,7 +1298,7 @@ function CameraRig({
           aspect: Math.max(1, size.width) / Math.max(1, size.height),
           direction: offset.toArray() as V3,
           padding: referenceFrame ? 1.24 : 1.1,
-          minDistance: 2,
+          minDistance,
           nearClip: camera.near,
           viewportInsets: overlayBounds ? motionViewport(size.width, size.height).insets : undefined,
         },
@@ -1304,6 +1332,7 @@ function CameraRig({
     drawingBounds,
     detailBounds,
     stockFrameKey,
+    minDistance,
   ]);
   useFrame((_, dt) => {
     if (moving.current && controls.current) {
@@ -1354,9 +1383,9 @@ function CameraRig({
         MIDDLE: THREE.MOUSE.PAN,
         RIGHT: THREE.MOUSE.ROTATE,
       }}
-      minDistance={2}
+      minDistance={minDistance}
       maxDistance={drawingBounds ? 6000 : 400}
-      maxPolarAngle={WORKSHOP_MAX_POLAR_ANGLE}
+      maxPolarAngle={allowUnderside ? Math.PI - 0.001 : WORKSHOP_MAX_POLAR_ANGLE}
       target={[0, 3, 0]}
       onStart={() => (moving.current = false)}
     />
@@ -1635,6 +1664,9 @@ function WallTraceOverlay({ a, b, outline, footprints, blocked }: NonNullable<Sc
 }
 function World(props: SceneProps) {
   const renderer = useThree((state) => state.gl);
+  const previewParts = useRef<THREE.Group>(null);
+  const sky = props.previewTone === "storm" ? "#778488" : props.previewTone === "rain" ? "#c1cdd0" : "#eeeee5";
+  const ground = props.previewTone ? "#a4b0a8" : "#eeeee5";
   const proposedPart = props.partElevationPreview ?? props.facePlacementPreview;
   const texture = useMemo(woodTexture, []);
   useEffect(() => () => texture.dispose(), [texture]);
@@ -1692,14 +1724,14 @@ function World(props: SceneProps) {
   }, [closedMark, props.partElevationPreview, props.project.pieces]);
   return (
     <>
-      <color attach="background" args={["#eeeee5"]} />
-      <fog attach="fog" args={["#eeeee5", 45, 110]} />
+      <color attach="background" args={[sky]} />
+      <fog attach="fog" args={[sky, 45, 110]} />
       <ambientLight intensity={1.35} />
       <hemisphereLight args={["#fffaf0", "#a8b39b", 1.8]} />
       <directionalLight
         castShadow
         position={[-8, 16, 10]}
-        intensity={2.5}
+        intensity={props.previewTone ? 1.25 : 2.5}
         shadow-mapSize={[2048, 2048]}
         shadow-camera-left={-20}
         shadow-camera-right={20}
@@ -1713,7 +1745,7 @@ function World(props: SceneProps) {
         receiveShadow
       >
         <planeGeometry args={[400, 400]} />
-        <meshStandardMaterial color="#eeeee5" roughness={1} />
+        <meshStandardMaterial color={ground} roughness={1} />
       </mesh>
       {drawing && <DrawingReferenceMesh drawing={drawing} />}
       <Grid
@@ -1753,6 +1785,11 @@ function World(props: SceneProps) {
       )}
       {!isolated && !props.focusedMotion && <WorkZone project={props.project} />}
       {props.materialDropMarker && <MaterialDropMarker marker={props.materialDropMarker} />}
+      {props.roughIn && !props.explode && props.stage === null &&
+        <RoughInLayers {...props.roughIn} records={props.hvacOverlay
+          ? props.roughIn.records.filter(({ trade }) => trade !== "hvac") : props.roughIn.records} />}
+      {!isolated && props.hvacOverlay && !props.explode && props.stage === null && !props.lidPreview && !props.motionPreview &&
+        <RoughInLayers {...props.hvacOverlay} />}
       {props.shownCheckArea && !props.explode && props.stage === null && (
         <CheckAreaMarkers area={props.shownCheckArea} />
       )}
@@ -1810,7 +1847,7 @@ function World(props: SceneProps) {
       {!isolated && props.roundDuct?.geometry && !props.explode && props.stage === null && !props.lidPreview && !props.motionPreview && (
         <group position={props.roundDuct.geometry.center.map((value) => value / 12) as V3} rotation={props.roundDuct.geometry.rotation}>
           <mesh raycast={() => null}>
-            <cylinderGeometry args={[roundDuctStock.diameter / 24, roundDuctStock.diameter / 24, props.roundDuct.geometry.length / 12, 24]} />
+            <cylinderGeometry args={[(props.roundDuct.diameter ?? roundDuctStock.diameter) / 24, (props.roundDuct.diameter ?? roundDuctStock.diameter) / 24, props.roundDuct.geometry.length / 12, 24]} />
             <meshBasicMaterial color={props.roundDuct.issues.length ? "#c25636" : "#426f80"} transparent opacity={0.35} depthWrite={false} depthTest={false} />
           </mesh>
           <mesh raycast={() => null}>
@@ -1819,7 +1856,7 @@ function World(props: SceneProps) {
             <Edges color={props.roundDuct.issues.length ? "#c25636" : "#426f80"} />
           </mesh>
           <Html position={[0, 0, props.roundDuct.geometry.size[0] / 24]} style={{ pointerEvents: "none" }} center>
-            <span className="site-clearance-marker" data-testid="round-duct-marker">{props.roundDuct.issues.length ? "Review duct clearance" : "6 in round duct"}</span>
+            <span className="site-clearance-marker" data-testid="round-duct-marker">{props.roundDuct.issues.length ? "Review duct clearance" : `${props.roundDuct.diameter ?? roundDuctStock.diameter} in round duct`}</span>
           </Html>
         </group>
       )}
@@ -2076,6 +2113,9 @@ function World(props: SceneProps) {
         />
       ))}
       {props.driverAccessPreview && <DriverAccessMarker row={props.driverAccessPreview} />}
+      {props.fastenerSurfaceView && props.fastenerSurfaceView !== "off" && !props.showFasteners && (
+        <FastenerSurfaceDetails project={props.project} view={props.fastenerSurfaceView} />
+      )}
       {props.showFasteners && <FastenerMarkers project={props.project} selectedPlanId={props.selectedFastenerPlanId} focusedLocationId={props.focusedFastenerLocationId} layoutPreview={props.fastenerLayoutPreview} />}
       {props.showConnectors && !props.explode && props.stage === null && <ConnectorMarkers project={props.project} selectedPlanId={props.selectedConnectorPlanId} review={props.connectorPreview} focusedEntryId={props.focusedConnectorEntryId} />}
       {props.showHinges && !props.readOnly && !props.explode && props.stage === null && <HingeMarkers project={props.project} sectionId={props.selectedSectionId} />}
@@ -2089,9 +2129,17 @@ function World(props: SceneProps) {
           onSelectPart={props.onSelectAttachmentPart ?? props.onSelect}
         />
       )}
+      {props.plumbingPaths?.map(({ id, points, color }) => (
+        <Line key={id} points={points.map((point) => point.map((value) => value / 12) as V3)}
+          color={color} lineWidth={3} depthTest={false} depthWrite={false} renderOrder={10} raycast={() => null} />
+      ))}
       {props.measurement && !props.readOnly && (
         <Measurement measurement={props.measurement} />
       )}
+      {props.modelDimensions?.slice(0, 10).map((dimension) => (
+        <Measurement key={dimension.key} measurement={dimension}
+          gapMarker={{ testId: `model-dimension-${dimension.key}`, label: modelDimensionText(dimension) }} />
+      ))}
       {props.focusedMotion && props.motionPreview?.gapEndpoints && (
         <Measurement gapMarker={{ testId: "motion-gap-label" }} measurement={{
           a: props.motionPreview.gapEndpoints[0],
@@ -2115,11 +2163,13 @@ function World(props: SceneProps) {
           texture={texture}
         />
       )}
-      {visible
+      <group ref={previewParts}>{visible
         .filter((p) => !grouped.has(p.id))
         .map((p) => (
           <PlacedPart key={p.id} p={p} props={props} texture={texture} />
-        ))}
+        ))}</group>
+      {props.previewShake && <ShakeModel group={previewParts} enabled {...props.previewShake} />}
+      {props.previewLayers}
       {!isolated && referencePoints.length > 0 && <Line segments points={referencePoints}
         color="#548d9b" lineWidth={props.outlineReferenceLines ? 1.5 : 2} raycast={() => null} />}
       {!props.readOnly && props.mode !== "trace-wall" && props.project.joints.map((j) => {
@@ -2137,7 +2187,8 @@ function World(props: SceneProps) {
         motionBounds={props.motionBounds}
         siteBounds={siteBounds}
         drawingBounds={drawingBounds}
-        detailBounds={detailBounds}
+        detailBounds={props.roughIn?.bounds ?? detailBounds}
+        allowUnderside={props.previewUnderside}
         framePieces={framePieces}
         stockFrameKey={stockFrameKey}
       />
@@ -2197,6 +2248,7 @@ export function Scene(props: SceneProps) {
     showAttachments: false,
     showRestraints: false,
     showFasteners: false,
+    fastenerSurfaceView: "off",
     showConnectors: false,
     showHinges: motion ? false : props.showHinges,
   } : props;
@@ -2208,11 +2260,7 @@ export function Scene(props: SceneProps) {
       camera={{ position: [12, 9, 14], fov: 38, near: 0.05, far: 500 }}
       gl={{ antialias: true, preserveDrawingBuffer: true }}
       onContextMenu={(event) => event.preventDefault()}
-      fallback={
-        <div className="empty">
-          This workshop needs a browser with WebGL enabled.
-        </div>
-      }
+      fallback={props.previewFallback ?? <CabinetElevation pieces={posed?.pieces ?? props.project.pieces} />}
       onPointerMissed={() => {
         if (shown.readOnly || shown.groupPartIds) return;
         if (props.mode !== "screw" && props.mode !== "measure" && props.mode !== "fastener" && props.mode !== "fit-face" && props.mode !== "trace-wall")
@@ -2304,4 +2352,76 @@ function SubfloorMarkers({ layout, fastening }: {
       </span>
     </Html>
   </group>;
+}
+
+type BuildPlacementSceneProps = {
+  project: Project;
+  placed: readonly Piece[];
+  active?: { piece: Piece; start: V3; progress: number };
+  blockerId?: string;
+  view: SceneProps["view"];
+  focus: boolean;
+  fallback?: ReactNode;
+  layers?: ReactNode;
+  focusBounds?: PerspectiveBounds;
+};
+const ignoreBuildSceneEvent = () => {};
+const toBuildFeet = (point: V3) => point.map((value) => value / 12) as V3;
+
+function BuildPlacementWorld({ project, placed, active, view, focus, layers, focusBounds, blockerId }: BuildPlacementSceneProps) {
+  const texture = useMemo(woodTexture, []);
+  useEffect(() => () => texture.dispose(), [texture]);
+  const piece = active?.piece;
+  const start = active?.start;
+  const framing = useMemo(() => {
+    if (!piece || !start) return placed;
+    const poses = [piece, { ...piece, position: start }];
+    return focus ? [...placed.filter(({ id }) => id === blockerId), ...poses] : [...placed, ...poses];
+  }, [placed, piece, start, focus, blockerId]);
+  const installed = useMemo(() => placed.filter(({ id }) => !focus || id === blockerId).map((item) => (
+    <group key={item.id} position={toBuildFeet(item.position)} rotation={item.rotation}>
+      <PartMesh piece={item} selected={false} readOnly interference={item.id === blockerId}
+        onSelect={ignoreBuildSceneEvent} xray={false} explode={false} stepIndex={0} texture={texture} />
+    </group>
+  )), [placed, texture, focus, blockerId]);
+  const blocker = placed.find(({ id }) => id === blockerId);
+  const progress = active?.progress ?? 1;
+  const position = piece && start && toBuildFeet(
+    piece.position.map((value, axis) => THREE.MathUtils.lerp(start[axis], value, progress)) as V3,
+  );
+  return <>
+    <color attach="background" args={["#eeeee5"]} />
+    <ambientLight intensity={1.35} />
+    <hemisphereLight args={["#fffaf0", "#a8b39b", 1.8]} />
+    <directionalLight position={[-8, 16, 10]} intensity={2.5} />
+    <Grid position={[0, -0.01, 0]} args={[400, 400]} cellSize={0.25}
+      sectionSize={1} cellColor="#cfd0c1" sectionColor="#a9b09c" fadeDistance={55} infiniteGrid />
+    {installed}
+    {blocker && <StockGhost piece={blocker} obstruction />}
+    {piece && start && position && <>
+      {progress < 1 && <>
+        <StockGhost piece={piece} />
+        <Line points={[toBuildFeet(start), toBuildFeet(piece.position)]} color="#207789"
+          lineWidth={2} dashed dashSize={0.1} gapSize={0.07} raycast={() => null} />
+      </>}
+      <group position={position} rotation={piece.rotation}>
+        <PartMesh piece={piece} selected readOnly onSelect={ignoreBuildSceneEvent}
+          xray={false} explode={false} stepIndex={0} texture={texture} />
+      </group>
+    </>}
+    {layers}
+    <CameraRig project={project} view={view} onCamera={ignoreBuildSceneEvent}
+      fitToView framePieces={framing} detailBounds={focusBounds} minDistance={focusBounds ? 0.28 : undefined}
+      allowUnderside
+      stockFrameKey={`${placed.length}:${piece?.id ?? ""}:${focus}`} />
+  </>;
+}
+
+/** Read-only construction playback with the same modeled parts as the workshop. */
+export function BuildPlacementScene(props: BuildPlacementSceneProps) {
+  return <Canvas frameloop="demand" dpr={[1, 2]}
+    camera={{ position: [12, 9, 14], fov: 38, near: 0.05, far: 500 }}
+    fallback={props.fallback ?? <p className="timeline-visual-empty">The 3D view needs WebGL. The placement dimensions are shown below.</p>}>
+    <BuildPlacementWorld {...props} />
+  </Canvas>;
 }

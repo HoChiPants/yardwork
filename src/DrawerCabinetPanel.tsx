@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { drawerBoxStock } from "./drawerBoxes";
 import { defaultCabinetDrawerGap, defaultCabinetDrawerHeight, maxCabinetBays, maxCabinetDrawers, previewDrawerCabinet, type DrawerCabinetRequest } from "./drawerCabinet";
-import { PreviewBoundary } from "./IdeaPlanner";
+import { PreviewBoundary } from "./PreviewBoundary";
 import { LengthInput } from "./LengthInput";
 import { formatPreciseInches, formatStockLength } from "./measurement";
 import { material, type Project } from "./model";

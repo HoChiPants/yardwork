@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { readFile as readDownload } from "node:fs/promises";
@@ -89,7 +90,7 @@ async function importProject(page: Page, project: Project) {
   return draft(page, (actual) => actual.name.startsWith(project.name));
 }
 async function openPanel(page: Page, planId?: string) {
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("button", { name: "Plan wood-fastener locations", exact: true })
     .click();

@@ -5,7 +5,7 @@ import { libertyBarPull } from "./cabinetPullReference";
 import { libertyFlushHinge } from "./cabinetDoorsReference";
 import { edgeBandingProductIds, edgeBandingProducts } from "./edgeBandingReference";
 import { bounds } from "./engine";
-import { PreviewBoundary } from "./IdeaPlanner";
+import { PreviewBoundary } from "./PreviewBoundary";
 import { LengthInput } from "./LengthInput";
 import { formatPreciseInches } from "./measurement";
 import { material, type Project, type Section } from "./model";

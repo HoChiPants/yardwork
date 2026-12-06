@@ -1085,12 +1085,12 @@ export function RestraintsPanel({
           </details>
           <p className="small-note">
             {purchases.productName}
-            {purchases.referenceOffers.map((offer) => (
+            {purchases.referenceOffers.filter(({ retailer }) => retailer === "home-depot").map((offer) => (
               <span key={`${offer.retailer}/${offer.productId}`}>
                 {" "}
                 ·{" "}
                 <a href={offer.url} target="_blank" rel="noreferrer">
-                  {offer.retailer === "lowes" ? "Lowe's" : "Home Depot"}{" "}
+                  Home Depot{" "}
                   reference {offer.productId}
                 </a>
               </span>

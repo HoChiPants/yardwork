@@ -146,6 +146,12 @@ export function reviewAssemblyOrder(project: Project): AssemblyOrderFinding[] {
     requireBefore(review, moving);
   }
   const finish = reviewSteps.get(reviewKey("project-finish", project.id));
+  const painting = reviewSteps.get(reviewKey("painting", project.id));
+  if (painting) {
+    const paintedParts = (project.paintPlans ?? []).flatMap(({ surface }) => surface.kind === "modeled" ? surface.partIds : []);
+    for (const id of paintedParts) requireBefore(numberedSteps.get(activeStepsByMember.get(id) ?? ""), painting);
+    requireBefore(painting, finish);
+  }
   const pressureStep = waterPressureReviewStep(project);
   const waterReview = pressureStep && numberedSteps.get(pressureStep.id);
   if (waterReview) {

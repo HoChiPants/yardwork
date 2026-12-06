@@ -863,6 +863,7 @@ No tool models have been reviewed for this project; required capabilities remain
 
 ### Derived process checklist
 - Measure and mark dimensions — REQUIRED — UNKNOWN.
+  - Used in Banquette section 1: Dry-fit the storage bottom and frame, Banquette section 1: Fit the storage shell, Banquette section 1: Dry-fit the seat lid, Banquette section 2: Dry-fit the storage bottom and frame, Banquette section 2: Fit the storage shell, Banquette section 2: Dry-fit the seat lid, Banquette section 3: Dry-fit the storage bottom and frame, Banquette section 3: Fit the storage shell, Banquette section 3: Dry-fit the seat lid.
   - Why: H001: review paired axis and actual transferred mounting holes at moving/fixed members. (hinge-plan).
   - Why: H002: review paired axis and actual transferred mounting holes at moving/fixed members. (hinge-plan).
   - Why: H003: review paired axis and actual transferred mounting holes at moving/fixed members. (hinge-plan).
@@ -952,6 +953,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Cut P042 · Banquette section 3 · seat lid from Plytanium BC pine plywood · 23/32 category. (piece eca94b89-8054-4970-887f-2d9e0ed8a8da).
   - Operation check: Confirm real clearances, stock measurements, and tool accuracy.
 - Check square and layout angles — REQUIRED — UNKNOWN.
+  - Used in Banquette section 1: Dry-fit the storage bottom and frame, Banquette section 1: Fit the storage shell, Banquette section 1: Dry-fit the seat lid, Banquette section 2: Dry-fit the storage bottom and frame, Banquette section 2: Fit the storage shell, Banquette section 2: Dry-fit the seat lid, Banquette section 3: Dry-fit the storage bottom and frame, Banquette section 3: Fit the storage shell, Banquette section 3: Dry-fit the seat lid.
   - Why: Lay out and dry-fit Banquette section 1 · storage bottom. (piece b5c2e1ee-603f-41ae-98a8-40d23b6eea35).
   - Why: Lay out and dry-fit Banquette section 1 · storage rear. (piece a7340ed6-fffa-4814-8ba7-6b065548b77e).
   - Why: Lay out and dry-fit Banquette section 1 · storage front. (piece 229a5c19-189a-4dab-9200-bfb6537ad6cc).
@@ -996,6 +998,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Lay out and dry-fit Banquette section 3 · seat lid. (piece eca94b89-8054-4970-887f-2d9e0ed8a8da).
   - Operation check: Check actual frame angles during dry fitting; a rectangle in the model is not proof the build is square.
 - Secure workpieces with clamps or a suitable fixture — REQUIRED — UNKNOWN.
+  - Used in Banquette section 1: Dry-fit the storage bottom and frame, Banquette section 1: Fit the storage shell, Banquette section 1: Dry-fit the seat lid, Banquette section 2: Dry-fit the storage bottom and frame, Banquette section 2: Fit the storage shell, Banquette section 2: Dry-fit the seat lid, Banquette section 3: Dry-fit the storage bottom and frame, Banquette section 3: Fit the storage shell, Banquette section 3: Dry-fit the seat lid.
   - Why: H001: review paired axis and actual transferred mounting holes at moving/fixed members. (hinge-plan).
   - Why: H002: review paired axis and actual transferred mounting holes at moving/fixed members. (hinge-plan).
   - Why: H003: review paired axis and actual transferred mounting holes at moving/fixed members. (hinge-plan).
@@ -1087,6 +1090,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Cut stock to length — CONDITIONAL — UNKNOWN.
   - Condition: The modeled part is smaller than its stock length; verify its cutting orientation and schedule.
+  - Used in Banquette section 1: Dry-fit the storage bottom and frame, Banquette section 1: Fit the storage shell, Banquette section 1: Dry-fit the seat lid, Banquette section 2: Dry-fit the storage bottom and frame, Banquette section 2: Fit the storage shell, Banquette section 2: Dry-fit the seat lid, Banquette section 3: Dry-fit the storage bottom and frame, Banquette section 3: Fit the storage shell, Banquette section 3: Dry-fit the seat lid.
   - Why: Cut P001 · Banquette section 1 · storage bottom from Plytanium BC pine plywood · 23/32 category. (piece b5c2e1ee-603f-41ae-98a8-40d23b6eea35).
   - Why: Cut P002 · Banquette section 1 · storage rear from Plytanium BC pine plywood · 23/32 category. (piece a7340ed6-fffa-4814-8ba7-6b065548b77e).
   - Why: Cut P003 · Banquette section 1 · storage front from Plytanium BC pine plywood · 23/32 category. (piece 229a5c19-189a-4dab-9200-bfb6537ad6cc).
@@ -1133,6 +1137,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Cut stock or panels to width — CONDITIONAL — UNKNOWN.
   - Condition: The modeled cross-section is smaller than stock; verify whether this is a width cut or a different orientation/product.
+  - Used in Banquette section 1: Dry-fit the storage bottom and frame, Banquette section 1: Fit the storage shell, Banquette section 1: Dry-fit the seat lid, Banquette section 2: Dry-fit the storage bottom and frame, Banquette section 2: Fit the storage shell, Banquette section 2: Dry-fit the seat lid, Banquette section 3: Dry-fit the storage bottom and frame, Banquette section 3: Fit the storage shell, Banquette section 3: Dry-fit the seat lid.
   - Why: Cut P001 · Banquette section 1 · storage bottom from Plytanium BC pine plywood · 23/32 category. (piece b5c2e1ee-603f-41ae-98a8-40d23b6eea35).
   - Why: Cut P002 · Banquette section 1 · storage rear from Plytanium BC pine plywood · 23/32 category. (piece a7340ed6-fffa-4814-8ba7-6b065548b77e).
   - Why: Cut P003 · Banquette section 1 · storage front from Plytanium BC pine plywood · 23/32 category. (piece 229a5c19-189a-4dab-9200-bfb6537ad6cc).
@@ -1161,6 +1166,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Operation check: Check the connector's specified holes, fasteners and installation tools. A generic wood screw is not automatically a connector fastener.
   - Reference: https://images.thdstatic.com/catalog/pdfImages/43/43ad05ea-dd8a-438f-b10c-33d2ccdf1c95.pdf
 - Eye protection appropriate to the operation — REQUIRED — UNKNOWN.
+  - Used in Banquette section 1: Dry-fit the storage bottom and frame, Banquette section 1: Fit the storage shell, Banquette section 1: Dry-fit the seat lid, Banquette section 2: Dry-fit the storage bottom and frame, Banquette section 2: Fit the storage shell, Banquette section 2: Dry-fit the seat lid, Banquette section 3: Dry-fit the storage bottom and frame, Banquette section 3: Fit the storage shell, Banquette section 3: Dry-fit the seat lid.
   - Why: Cut P001 · Banquette section 1 · storage bottom from Plytanium BC pine plywood · 23/32 category. (piece b5c2e1ee-603f-41ae-98a8-40d23b6eea35).
   - Why: Cut P002 · Banquette section 1 · storage rear from Plytanium BC pine plywood · 23/32 category. (piece a7340ed6-fffa-4814-8ba7-6b065548b77e).
   - Why: Cut P003 · Banquette section 1 · storage front from Plytanium BC pine plywood · 23/32 category. (piece 229a5c19-189a-4dab-9200-bfb6537ad6cc).
@@ -1207,6 +1213,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Hearing protection for powered operations — CONDITIONAL — UNKNOWN.
   - Condition: When using powered cutting tools, according to their instructions and exposure conditions.
+  - Used in Banquette section 1: Dry-fit the storage bottom and frame, Banquette section 1: Fit the storage shell, Banquette section 1: Dry-fit the seat lid, Banquette section 2: Dry-fit the storage bottom and frame, Banquette section 2: Fit the storage shell, Banquette section 2: Dry-fit the seat lid, Banquette section 3: Dry-fit the storage bottom and frame, Banquette section 3: Fit the storage shell, Banquette section 3: Dry-fit the seat lid.
   - Why: Cut P001 · Banquette section 1 · storage bottom from Plytanium BC pine plywood · 23/32 category. (piece b5c2e1ee-603f-41ae-98a8-40d23b6eea35).
   - Why: Cut P002 · Banquette section 1 · storage rear from Plytanium BC pine plywood · 23/32 category. (piece a7340ed6-fffa-4814-8ba7-6b065548b77e).
   - Why: Cut P003 · Banquette section 1 · storage front from Plytanium BC pine plywood · 23/32 category. (piece 229a5c19-189a-4dab-9200-bfb6537ad6cc).
@@ -1253,6 +1260,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Dust control and appropriate respiratory protection — CONDITIONAL — UNKNOWN.
   - Condition: When cutting creates dust; check the material, extraction setup, and exposure conditions.
+  - Used in Banquette section 1: Dry-fit the storage bottom and frame, Banquette section 1: Fit the storage shell, Banquette section 1: Dry-fit the seat lid, Banquette section 2: Dry-fit the storage bottom and frame, Banquette section 2: Fit the storage shell, Banquette section 2: Dry-fit the seat lid, Banquette section 3: Dry-fit the storage bottom and frame, Banquette section 3: Fit the storage shell, Banquette section 3: Dry-fit the seat lid.
   - Why: Cut P001 · Banquette section 1 · storage bottom from Plytanium BC pine plywood · 23/32 category. (piece b5c2e1ee-603f-41ae-98a8-40d23b6eea35).
   - Why: Cut P002 · Banquette section 1 · storage rear from Plytanium BC pine plywood · 23/32 category. (piece a7340ed6-fffa-4814-8ba7-6b065548b77e).
   - Why: Cut P003 · Banquette section 1 · storage front from Plytanium BC pine plywood · 23/32 category. (piece 229a5c19-189a-4dab-9200-bfb6537ad6cc).

@@ -40,31 +40,36 @@ export function useInspectorFocus(projectId: string) {
     y: 0,
   });
   const inspectorScrollTop = useRef(0);
+  const suspendedScrollTop = useRef(0);
+  const openingScrollTop = useRef(0);
   const restoreFocus = useRef(true);
   const restorationFrame = useRef<number | null>(null);
 
-  const expand = useCallback(() => {
+  const expand = useCallback((invoker?: HTMLElement) => {
     if (!window.matchMedia(compactQuery).matches || active.current) return;
     if (restorationFrame.current !== null)
       cancelAnimationFrame(restorationFrame.current);
-    inspectorScrollTop.current = scrollRef.current?.scrollTop ?? 0;
+    const resuming = view.returnable && !invoker;
+    if (!resuming) {
+      inspectorScrollTop.current = scrollRef.current?.scrollTop ?? 0;
+      origin.current = {
+        element: invoker ??
+          (document.activeElement instanceof HTMLElement ? document.activeElement : null),
+        x: window.scrollX,
+        y: window.scrollY,
+      };
+    }
+    openingScrollTop.current = resuming ? suspendedScrollTop.current : inspectorScrollTop.current;
     restoreFocus.current = true;
-    origin.current = {
-      element:
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null,
-      x: window.scrollX,
-      y: window.scrollY,
-    };
     setView({ focused: true, returnable: false });
-  }, []);
+  }, [view.returnable]);
   const close = useCallback(() => {
     restoreFocus.current = true;
     setView({ focused: false, returnable: false });
   }, []);
   const suspend = useCallback(() => {
     if (active.current) {
+      suspendedScrollTop.current = scrollRef.current?.scrollTop ?? 0;
       restoreFocus.current = false;
       setView({ focused: false, returnable: true });
     }
@@ -109,19 +114,20 @@ export function useInspectorFocus(projectId: string) {
     }
     const { x, y } = origin.current;
     if (scrollRef.current)
-      scrollRef.current.scrollTop = inspectorScrollTop.current;
+      scrollRef.current.scrollTop = openingScrollTop.current;
 
     const keepWindowPosition = () => {
       if (window.scrollX !== x || window.scrollY !== y) window.scrollTo(x, y);
     };
+    const inNativeDialog = (target: EventTarget | null) =>
+      target instanceof Element && Boolean(target.closest("dialog:modal"));
     const focusInside = (event: FocusEvent) => {
-      if (event.target instanceof Node && !inspector.contains(event.target))
-        (focusableElements(inspector)[0] ?? inspector).focus({
-          preventScroll: true,
-        });
+      if (event.target instanceof Node && !inspector.contains(event.target) && !inNativeDialog(event.target))
+        (focusableElements(inspector)[0] ?? inspector).focus({ preventScroll: true });
     };
     const key = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
+      // Native dialogs own focus and Escape while layered above the inspector.
+      if (event.defaultPrevented || event.isComposing || document.querySelector("dialog:modal")) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopImmediatePropagation();
@@ -144,8 +150,8 @@ export function useInspectorFocus(projectId: string) {
     };
     const preventBackgroundScroll = (event: Event) => {
       if (
-        !(event.target instanceof Element) ||
-        !event.target.closest(".inspector-scroll")
+        !inNativeDialog(event.target) &&
+        !(event.target instanceof Element && inspector.contains(event.target) && event.target.closest(".inspector-scroll"))
       )
         event.preventDefault();
     };
@@ -177,8 +183,12 @@ export function useInspectorFocus(projectId: string) {
         if (active.current) return;
         if (scrollRef.current)
           scrollRef.current.scrollTop = inspectorScrollTop.current;
-        if (restoreFocus.current && origin.current.element?.isConnected)
-          origin.current.element.focus({ preventScroll: true });
+        if (restoreFocus.current) {
+          const invoker = origin.current.element;
+          const target = invoker?.getClientRects().length && getComputedStyle(invoker).visibility === "visible"
+            ? invoker : root?.querySelector<HTMLElement>("[data-inspector-launcher]");
+          target?.focus({ preventScroll: true });
+        }
       });
     };
   }, [focused, close]);

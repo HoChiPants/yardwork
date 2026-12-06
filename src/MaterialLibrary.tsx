@@ -23,7 +23,7 @@ export function MaterialLibrary({ category, search, onPreview, onPlace }: {
   onPreview: (point: Point | null, stock?: MaterialGroup["preferred"]) => boolean;
   onPlace: (group: MaterialGroup, pointer?: Point) => void;
 }) {
-  const groups = useMemo(() => groupedMaterials(category, search).map((group) => {
+  const groups = useMemo(() => groupedMaterials(category, search, true).map((group) => {
     const { preferred: stock, chooseSize, canCutToLength } = materialPlacementOptions(group);
     return { group, stock, needsChoice: chooseSize || canCutToLength };
   }), [category, search]);

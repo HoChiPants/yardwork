@@ -1,5 +1,9 @@
+import { wallSidingSchema } from "./wallSidingSchema";
+import { wallProductEvidence } from "./wallProductEvidence";
 import { cabinetDoorsInputSchema } from "./cabinetDoorsSchema";
+import { aba44Standoff, cpt44Standoff } from "./concretePostBaseReference";
 import { drawerBalancePlansSchema } from "./drawerBalanceSchema";
+import { blueprintDimensionsSchema } from "./blueprintDimensions";
 import { libertyBarPull } from "./cabinetPullReference";
 import { drawingReferenceSchema } from "./drawingReference";
 import { caseworkTipUpSchema } from "./caseworkTipUpSchema";
@@ -12,10 +16,17 @@ import { homeDepotFraming } from "./homeDepotFramingReference";
 import { sdConnectorScrews } from "./simpsonConnectorReference";
 import { baseBoardDepth, baseBoardIds, baseBoards, baseMemberLengths, baseMembers, floorBaseJoistCenters, floorBaseRoles, homeDepotTreatedLumber, treatedLumberProductId } from "./homeDepotTreatedLumber";
 import { floorHangerPlanSchema } from "./floorHangerSchema";
+import { partitionNailingSchema } from "./partitionNailingSchema";
+import { backingNailPlanSchema } from "./partitionBackingNailsSchema";
+import { backingBlockLoadSchema, backingJoistTransferSchema, sharedBackingRestraintsSchema } from "./partitionBackingLoadsSchema";
+import { partitionFloorFasteningSchema } from "./partitionFloorFasteningSchema";
 import { rimAirSealPlansSchema, rimFoamCutRecordsSchema, rimFoamOffcutPoolSchema } from "./rimAirSealSchema";
 import { roofValleysSchema } from "./roofValleySchema";
 import { floorRegisterPlansSchema } from "./floorRegisterSchema";
+import { electricalRoughInSchema } from "./electricalRoughInSchema";
 import { roundDuctOffcutsSchema, roundDuctRunsSchema } from "./roundDuctSchema";
+import { hvacLayoutSchema } from "./hvacLayoutSchema";
+import { homeImprovementMeasurementsSchema } from "./homeProjectImprovements";
 import { roundDuctElbowsSchema } from "./roundDuctElbowSchema";
 import { roundDuctSealSchema } from "./roundDuctSealSchema";
 import { roofVentFlashingsSchema } from "./roofVentFlashingSchema";
@@ -29,6 +40,7 @@ import { scribeFillersSchema } from "./scribeFillerSchema";
 import { furnitureBracesSchema } from "./furnitureBraceSchema";
 import { cabinetBackingSchema } from "./cabinetBackingSchema";
 import { greenhouseDoorSealsSchema } from "./greenhouseDoorSealSchema";
+import { designTestSettingsSchema } from "./designTestSettings";
 import { openingFlashingPlansSchema } from "./openingFlashingSchema";
 import { wallFramingStockIds, windowOpeningSchema, windowWallPrompt, windowWallScope, windowWallTemplate } from "./windowWall";
 import { doorJambMaterial, doorOpeningSchema, doorUnitSchema, doorwayGuideNote, doorwayHinge, doorwayLeafRole, doorwayTemplate, interiorDoor, measuredDoorMaterial, wallStudPositions, doorWallPrompt } from "./doorWall";
@@ -48,17 +60,21 @@ import { sinkTrap } from "./sinkDrainReference";
 import { subfloorPanel } from "./bottomPlateSealReference";
 import { drywallStock } from "./drywallReference";
 import { flatCasing } from "./doorCasingReference";
+import { trimKitProducts } from "./trimKitReference";
+import { trimKitSchema } from "./trimKitSchema";
 import { casingSealSchema } from "./casingSealSchema";
-import { subfloorAdhesivePlansSchema, subfloorChecksSchema, subfloorJoistPlansSchema, subfloorNailPlansSchema } from "./subfloorSchema";
+import { floorOpeningLoadPlansSchema, subfloorAdhesivePlansSchema, subfloorChecksSchema, subfloorJoistPlansSchema, subfloorNailPlansSchema } from "./subfloorSchema";
 import { bottomPlateSealsSchema } from "./bottomPlateSealSchema";
 import { topPlateSealsSchema } from "./topPlateSealSchema";
 import { backerRodCutRecordsSchema, backerRodOffcutsSchema } from "./trimBackerRodOffcuts";
 import { sinkDrainsSchema } from "./sinkDrainSchema";
+import { plumbingFixtureSchema } from "./plumbingRoughInSchema";
 import { materialIds } from "./materialIds";
 export { materialIds } from "./materialIds";
 import { moduleRecipeSchema } from "./recipeSchemas";
 export { moduleRecipeSchema, type ModuleRecipe } from "./recipeSchemas";
 import { ideaBindingSchema } from "./ideaBindingSchema";
+import { workspaceChatSchema } from "./workspaceChatSchema";
 import { reviewedOfferForMaterial } from "./retailerCatalog";
 import { cutPlanesSchema, clipBox } from "./cutProfiles";
 import { rectangularOpeningSchema, roundOpeningSchema } from "./throughOpeningSchema";
@@ -67,6 +83,25 @@ import { rodFitSchema } from "./rodFitSchema";
 import { retailerSchema, retailerFromUrl } from "./retailers";
 import { composeRotation, rotate } from "./spatial";
 import { projectCodeSchema } from "./projectCodeSchema";
+import { aduWorkflowSchema } from "./aduWorkflowSchema";
+import { floorJoistRestraintEvidenceListSchema } from "./floorJoistRestraintSchema";
+import { floorJoistSeatEvidenceListSchema, floorJoistUpliftEvidenceListSchema } from "./floorJoistSeatSchema";
+import { floorJoistDesignEvidenceListSchema } from "./floorJoistDesignSchema";
+import { floorBearingPartitionsSchema } from "./floorBearingPartitionSchema";
+import { gravityBearingCasesSchema } from "./gravityBearingSchema";
+import { deckLedgerEvidenceSchema } from "./deckLedgerSchema";
+import { interiorLedgerEvidenceSchema } from "./interiorLedgerSchema";
+import { deckLateralEvidenceSchema } from "./deckLateralSchema";
+import { deckGuardEvidenceSchema } from "./deckGuardSchema";
+import { guardBayEvidenceSchema } from "./deckGuardBaySchema";
+import { deckStairEvidenceSchema } from "./deckStairSchema";
+import { deckStairLandingEvidenceSchema } from "./deckStairLandingSchema";
+import { floorPostConnectionEvidenceListSchema, floorPostTensionEvidenceListSchema } from "./floorPostConnectionSchema";
+import { floorFootingEvidenceListSchema } from "./floorFootingSchema";
+import { floorConcreteBaseGravityEvidenceListSchema } from "./floorConcreteBaseGravitySchema";
+import { floorFoundationUpliftEvidenceListSchema } from "./floorFoundationUpliftSchema";
+import { floorBeamEvidenceListSchema, floorBeamRollEvidenceListSchema, floorPostEvidenceListSchema, floorSeatEvidenceListSchema } from "./floorBeamSchema";
+import { floorRollBackingEvidenceListSchema } from "./floorRollBackingSchema";
 import { shelfSagPlansSchema } from "./shelfSagSchema";
 import { shelfDividerPlansSchema } from "./shelfDividerSchema";
 import { saunaHeaterPlanSchema } from "./saunaHeaterSchema";
@@ -91,6 +126,7 @@ import { sunliteThermalSchema } from "./sunliteThermalSchema";
 import { motionPlanSchema } from "./motionPlanSchema";
 import { supplyInventorySchema, supplySelectionSchema } from "./supplySchema";
 import { homeDepotPickupSchema } from "./homeDepotPickupSchema";
+import { homeDepotProjectReferences, homeDepotStockEvidence } from "./homeDepotCatalogSchema";
 import { storeProductLocationSchema } from "./storeProductLocation";
 import { attachmentPlanSchema } from "./attachmentSchema";
 import { restraintPlanSchema } from "./restraintSchema";
@@ -101,6 +137,7 @@ import { connectorPlanSchema } from "./connectorSchema";
 import { guidePlacementSchema } from "./guidePlacementSchema";
 import { bearingDecisionsSchema } from "./bearingDecisionSchema";
 import { woodJointDecisionsSchema } from "./woodJointDecisionSchema";
+import { paintPlansSchema } from "./paintPlanSchema";
 import { sillGasketPlansSchema } from "./sillGasketSchema";
 import { greenhouseBaseTimber, greenhouseBaseTimber12 } from "./greenhouseBaseReference";
 import { cedarDoorStop } from "./greenhouseDoorReference";
@@ -306,7 +343,10 @@ export const stepSchema = z.object({
           "connector-preparation",
           "project-preparation",
           "project-finish",
+          "painting",
           "water-pressure-review",
+          "plumbing-fixture-review",
+          "electrical-rough-in-review",
           "bottom-plate-air-seal",
           "top-plate-air-seal",
           "drywall-bottom-plate-air-seal",
@@ -366,6 +406,7 @@ export const storedInventorySchema = z
     zip: z.string().regex(/^\d{5}$/),
     checkedAt: z.iso.datetime(),
     location: storeProductLocationSchema.optional(),
+    evidence: homeDepotStockEvidence.optional(),
     url: z
       .url()
       .refine(
@@ -516,9 +557,35 @@ export const sectionSchema = z.object({
     wallId: id,
     side: z.enum(["front", "back"]),
     layoutKey: z.string().min(1).max(80),
+    floorGap: z.number().min(0).max(2).optional(),
+    sheet: wallProductEvidence.refine(({ role }) => role === "drywall-sheet").optional(),
+    compound: wallProductEvidence.refine(({ role }) => role === "joint-compound").optional(),
   }).optional(),
+  wallSiding: wallSidingSchema.optional(),
   doorFloorStop: doorFloorStopSchema.optional(),
+  partitionEvidence: z.strictObject({
+    grade: z.enum(["standard-or-stud", "utility"]),
+    platePositions: z.tuple([vec, vec]),
+    sectionRotation: vec,
+    studs: z.array(z.strictObject({
+      id,
+      material: z.enum(materialIds),
+      stockId: id.nullable(),
+    })).min(2).max(maxProjectPieces).refine((studs) => new Set(studs.map(({ id }) => id)).size === studs.length,
+      "Record each partition stud once."),
+  }).optional(),
+  partitionNailing: partitionNailingSchema.optional(),
+  partitionFloorFastening: partitionFloorFasteningSchema.optional(),
+  partitionFloorBacking: z.array(z.strictObject({ blockId: id, joistIds: z.tuple([id, id]),
+    load: z.strictObject({ input: backingBlockLoadSchema, signature: z.string().min(1).max(80) }).optional(),
+    transfer: backingJoistTransferSchema.optional(),
+    endNails: z.array(z.strictObject({ joistId: id, input: backingNailPlanSchema, signature: z.string().min(1).max(80) })).max(2).optional(),
+  }).refine(({ blockId, joistIds }) => new Set([blockId, ...joistIds]).size === 3, "Record two different joist ends.")
+    .refine(({ joistIds, endNails }) => !endNails || endNails.every(({ joistId }) => joistIds.includes(joistId)) &&
+      new Set(endNails.map(({ joistId }) => joistId)).size === endNails.length, "Record each joist fastening plan once.")).max(maxProjectPieces)
+    .refine((rows) => new Set(rows.map(({ blockId }) => blockId)).size === rows.length, "Record each backing block once.").optional(),
   cabinetDoors: cabinetDoorsInputSchema.optional(),
+  trimKit: trimKitSchema.optional(),
   doorCasing: z.strictObject({
     wallId: id,
     side: z.enum(["front", "back"]),
@@ -542,6 +609,7 @@ export const currentProjectSchema = z
     workspaceDimensions: z.array(workspaceDimensionSchema).max(100)
       .refine((marks) => new Set(marks.map(({ id }) => id)).size === marks.length, "Keep one entry per dimension.")
       .optional(),
+    blueprintDimensions: blueprintDimensionsSchema.optional(),
     rimAirSeals: rimAirSealPlansSchema.optional(),
     rimFoamOffcuts: rimFoamOffcutPoolSchema.optional(),
     rimFoamCutRecords: rimFoamCutRecordsSchema.optional(),
@@ -552,7 +620,9 @@ export const currentProjectSchema = z
     scribeFillers: scribeFillersSchema.optional(),
     furnitureBraces: furnitureBracesSchema.optional(),
     cabinetBacking: cabinetBackingSchema.optional(),
+    electricalRoughIn: electricalRoughInSchema.optional(),
     roundDuctRuns: roundDuctRunsSchema.optional(),
+    hvacLayout: hvacLayoutSchema.optional(),
     roundDuctOffcuts: roundDuctOffcutsSchema.optional(),
     roundDuctElbows: roundDuctElbowsSchema.optional(),
     roundDuctSeal: roundDuctSealSchema.optional(),
@@ -610,6 +680,7 @@ export const currentProjectSchema = z
         "Keep one recorded cut order per stock source.")
       .optional(),
     projectCode: projectCodeSchema.optional(),
+    aduWorkflow: aduWorkflowSchema.optional(),
     waterPressureTests: waterPressureTestsSchema.optional(),
     waterRuns: z.array(waterRunSchema).max(32)
       .refine((runs) => {
@@ -624,6 +695,7 @@ export const currentProjectSchema = z
     }, "Each PEX endpoint and fitting can belong to one connection.").optional(),
     waterStops: waterStopsSchema.optional(),
     sinkDrains: sinkDrainsSchema.optional(),
+    plumbingFixture: plumbingFixtureSchema.optional(),
     bottomPlateSeals: bottomPlateSealsSchema.optional(),
     topPlateSeals: topPlateSealsSchema.optional(),
     drywallBottomPlateSeals: topPlateSealsSchema.optional(),
@@ -631,6 +703,31 @@ export const currentProjectSchema = z
     subfloorAdhesivePlans: subfloorAdhesivePlansSchema.optional(),
     subfloorNailPlans: subfloorNailPlansSchema.optional(),
     subfloorJoistPlans: subfloorJoistPlansSchema.optional(),
+    floorOpeningLoadPlans: floorOpeningLoadPlansSchema.optional(),
+    floorBeamEvidence: floorBeamEvidenceListSchema.optional(),
+    floorBeamRollEvidence: floorBeamRollEvidenceListSchema.optional(),
+    floorRollBackingEvidence: floorRollBackingEvidenceListSchema.optional(),
+    floorSeatEvidence: floorSeatEvidenceListSchema.optional(),
+    floorJoistSeatEvidence: floorJoistSeatEvidenceListSchema.optional(),
+    floorJoistUpliftEvidence: floorJoistUpliftEvidenceListSchema.optional(),
+    floorJoistDesignEvidence: floorJoistDesignEvidenceListSchema.optional(),
+    floorBearingPartitions: floorBearingPartitionsSchema.optional(),
+    gravityBearingCases: gravityBearingCasesSchema.optional(),
+    deckLedgerEvidence: deckLedgerEvidenceSchema.optional(),
+    interiorLedgerEvidence: interiorLedgerEvidenceSchema.optional(),
+    deckLateralEvidence: deckLateralEvidenceSchema.optional(),
+    deckGuardEvidence: deckGuardEvidenceSchema.optional(),
+    deckGuardBays: guardBayEvidenceSchema.optional(),
+    deckStairFlights: deckStairEvidenceSchema.optional(),
+    deckStairLandings: deckStairLandingEvidenceSchema.optional(),
+    floorJoistRestraintEvidence: floorJoistRestraintEvidenceListSchema.optional(),
+    sharedBackingRestraints: sharedBackingRestraintsSchema.optional(),
+    floorPostEvidence: floorPostEvidenceListSchema.optional(),
+    floorPostConnectionEvidence: floorPostConnectionEvidenceListSchema.optional(),
+    floorPostTensionEvidence: floorPostTensionEvidenceListSchema.optional(),
+    floorFootingEvidence: floorFootingEvidenceListSchema.optional(),
+    floorConcreteBaseGravityEvidence: floorConcreteBaseGravityEvidenceListSchema.optional(),
+    floorFoundationUpliftEvidence: floorFoundationUpliftEvidenceListSchema.optional(),
     shelfSagPlans: shelfSagPlansSchema.optional(),
     shelfDividerPlans: shelfDividerPlansSchema.optional(),
     saunaHeaterPlans: z.array(saunaHeaterPlanSchema).max(50).refine(
@@ -641,6 +738,7 @@ export const currentProjectSchema = z
     drawerBalancePlans: drawerBalancePlansSchema.optional(),
     greenhouseDoorSeals: greenhouseDoorSealsSchema.optional(),
     openingFlashings: openingFlashingPlansSchema.optional(),
+    designTestSettings: designTestSettingsSchema.optional(),
     greenhouseLatchPlans: z.array(greenhouseLatchSchema).max(50).refine(
       (plans) => new Set(plans.map(({ motionId }) => motionId)).size === plans.length,
       "Keep one latch layout per door swing.",
@@ -693,6 +791,7 @@ export const currentProjectSchema = z
     connectorPlans: z.array(connectorPlanSchema).max(100).default([]),
     bearingDecisions: bearingDecisionsSchema.optional(),
     woodJointDecisions: woodJointDecisionsSchema.optional(),
+    paintPlans: paintPlansSchema.optional(),
     backerRodOffcuts: backerRodOffcutsSchema.optional(),
     backerRodCutRecords: backerRodCutRecordsSchema.optional(),
     sillGaskets: sillGasketPlansSchema.optional(),
@@ -713,6 +812,7 @@ export const currentProjectSchema = z
       .default([]),
     supplyInventory: z.array(supplyInventorySchema).max(100).default([]),
     homeDepotPickup: homeDepotPickupSchema.optional(),
+    homeDepotReferences: homeDepotProjectReferences.optional(),
     zip: z.string().regex(/^\d{5}$/),
     store: z.string().max(80),
     updatedAt: z.iso.datetime(),
@@ -723,8 +823,10 @@ export const currentProjectSchema = z
     planLines: z.array(planLineSchema).max(3000),
     drawingReference: drawingReferenceSchema.optional(),
     notes: z.string().max(10000),
+    homeImprovementMeasurements: homeImprovementMeasurementsSchema.optional(),
     sections: z.array(sectionSchema).max(300).default([]),
     ideaBindings: z.array(ideaBindingSchema).max(200).default([]),
+    workspaceChats: z.array(workspaceChatSchema).max(40).optional(),
     siteClearances: z.array(siteClearanceSchema).max(64).optional(),
     greenhouseFoundations: z.array(greenhouseFoundationSchema).max(200).optional(),
     workZone: z
@@ -984,6 +1086,7 @@ export type Material = {
   category: string;
   stockKind: "linear" | "sheet" | "roll" | "fastener" | "connector" | "equipment";
   wood: boolean;
+  primed?: boolean;
   cuttable: boolean;
   packCount: number;
   fastenerLength?: number;
@@ -1837,6 +1940,13 @@ export const catalog: Material[] = [
     size: [...flatCasing.size], color: "#dec099", productReference: flatCasing.id,
     price: 0, priceKind: "unpriced", unit: "board", search: "door casing trim moulding molding pine 922022 202535803",
   },
+  ...trimKitProducts.map((stock): Material => ({
+    id: stock.id, name: stock.name, subtitle: stock.note,
+    category: "Lumber", stockKind: "linear", wood: true, primed: true, cuttable: true, packCount: 1,
+    size: [...stock.size], color: "#eae3d5", productReference: stock.id, placementOnly: true,
+    price: 0, priceKind: "unpriced", unit: "piece",
+    search: `trim fascia baseboard face frame molding moulding ${stock.model} ${stock.internet} ${stock.sku ?? ""}`,
+  })),
   ...drywallStock.map(({ id, length, model, internet }): Material => ({
     id,
     name: `½ in drywall · ${length / 12} ft`,
@@ -1892,6 +2002,118 @@ export const catalog: Material[] = [
     price: 0,
     unit: "worktop",
     search: heveaWorktop.model,
+  },
+  {
+    id: "two-ten",
+    name: "2 × 10 framing lumber",
+    subtitle: "1½ × 9¼ in actual · 8 ft",
+    category: "Lumber",
+    stockKind: "linear",
+    wood: true,
+    cuttable: true,
+    packCount: 1,
+    size: [1.5, 96, 9.25],
+    color: "#c69967",
+    priceKind: "unpriced",
+    price: 0,
+    unit: "board",
+    search: "2x10 framing lumber",
+  },
+  {
+    id: "four-four",
+    name: "4 × 4 untreated sawn timber",
+    subtitle: "3½ × 3½ in actual · 8 ft",
+    category: "Lumber",
+    stockKind: "linear",
+    wood: true,
+    cuttable: true,
+    packCount: 1,
+    size: [3.5, 96, 3.5],
+    color: "#c69967",
+    priceKind: "unpriced",
+    price: 0,
+    unit: "board",
+    search: "4x4x8 untreated sawn wood timber",
+  },
+  {
+    id: "six-six",
+    name: "6 × 6 untreated sawn timber",
+    subtitle: "5½ × 5½ in actual · 8 ft",
+    category: "Lumber",
+    stockKind: "linear",
+    wood: true,
+    cuttable: true,
+    packCount: 1,
+    size: [5.5, 96, 5.5],
+    color: "#c69967",
+    priceKind: "unpriced",
+    price: 0,
+    unit: "board",
+    search: "6x6x8 untreated sawn wood timber",
+  },
+  {
+    id: aba44Standoff.material,
+    name: "ABA44 adjustable post base",
+    subtitle: "Nominal 4×4 post · 1 in bearing standoff model",
+    category: "Hardware",
+    stockKind: "connector",
+    wood: false,
+    cuttable: false,
+    packCount: 1,
+    size: [...aba44Standoff.size],
+    color: "#788694",
+    priceKind: "unpriced",
+    price: 0,
+    unit: "base",
+    search: "Simpson Strong-Tie ABA44Z 4x4 concrete post base",
+  },
+  {
+    id: cpt44Standoff.material,
+    name: "CPT44Z concealed post tie",
+    subtitle: "Nominal 4×4 post · 1 in bearing standoff model",
+    category: "Hardware",
+    stockKind: "connector",
+    wood: false,
+    cuttable: false,
+    packCount: 1,
+    size: [...cpt44Standoff.size],
+    color: "#59626b",
+    priceKind: "unpriced",
+    price: 0,
+    unit: "base",
+    search: "Simpson Strong-Tie CPT44Z concealed 4x4 concrete post base",
+  },
+  {
+    id: "coop-hinge",
+    name: "Outdoor hatch hinge",
+    subtitle: "Placement envelope · select actual hardware",
+    category: "Hardware",
+    stockKind: "connector",
+    wood: false,
+    cuttable: false,
+    packCount: 1,
+    size: [3, 2, 0.125],
+    color: "#656e77",
+    priceKind: "unpriced",
+    price: 0,
+    unit: "hinge",
+    search: "exterior surface mount 2 inch gate hinge",
+  },
+  {
+    id: "coop-latch",
+    name: "Outdoor hatch latch",
+    subtitle: "Placement envelope · select actual hardware",
+    category: "Hardware",
+    stockKind: "connector",
+    wood: false,
+    cuttable: false,
+    packCount: 1,
+    size: [3, 1, 0.25],
+    color: "#656e77",
+    priceKind: "unpriced",
+    price: 0,
+    unit: "latch",
+    search: "outdoor lockable gate latch",
   },
 ];
 export const material = (id: MaterialId) => catalog.find((m) => m.id === id)!;

@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { Matrix4, Vector3 } from "three";
@@ -286,7 +287,7 @@ async function collapse(page: Page) {
   );
 }
 async function openPlan(page: Page, planId: string) {
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("button", { name: "Plan wood-fastener locations", exact: true })
     .click();

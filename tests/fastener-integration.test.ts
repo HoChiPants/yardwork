@@ -6,7 +6,7 @@ import { fastenerPurchaseSummary, addMissingFastenerPacks } from "../src/fastene
 import { generateBuildGuide, guideIsCurrent } from "../src/guide";
 import { fastenerGuideText } from "../src/fastenerGuide";
 import { fastenerScheduleCsv } from "../src/fastenerCsv";
-import { guideMarkdown, bom, connect } from "../src/engine";
+import { guideMarkdown, shoppingCsv, bom, connect } from "../src/engine";
 import { toolChecklist } from "../src/tools";
 import { createBuildStudy } from "../src/buildFixtures";
 import { bindingPlan, bindingToken, previewIdeaRevision, applyIdeaRevision } from "../src/ideaBindings";
@@ -58,6 +58,17 @@ test("explicit points count packs once and add-missing is idempotent without ins
   assert.deepEqual(addMissingFastenerPacks(bought, row.productId), bought);
   assert.equal(fastenerPurchaseSummary(bought).products[0].spareScrews, 99);
   assert.equal(bom(bought).some((r) => r.id === "screw"), false);
+});
+
+test("the shopping CSV includes planned missing packs and removes that row when selected", () => {
+  const project = fixture(2);
+  const planned = shoppingCsv(project);
+  assert.match(planned, /"1","pack","UNPRICED","UNPRICED",.*,?"PROVISIONAL"/);
+  assert.match(planned, /for 2 planned screw locations/);
+  const selected = addMissingFastenerPacks(project, project.fastenerPlans[0].productId);
+  const purchased = shoppingCsv(selected);
+  assert.doesNotMatch(purchased, /Suggested additional packs/);
+  assert.equal(purchased.split(/\r?\n/).filter((line) => line.includes("203525228")).length, 1);
 });
 
 test("legacy pairwise quantities remain visible with a duplicate-representation warning", () => {

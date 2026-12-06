@@ -1,5 +1,5 @@
 /** Change the file version whenever persisted feature data changes incompatibly. */
-export const PROJECT_FORMAT_VERSION = 173 as const;
+export const PROJECT_FORMAT_VERSION = 178 as const;
 
 function projectObject(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value);
@@ -34,6 +34,7 @@ export function migrateLegacyProject(value: unknown): unknown {
     supportedVersion(value.schemaVersion) &&
     value.schemaVersion !== PROJECT_FORMAT_VERSION
   )
+    // Optional records are added only when they are explicitly created.
     return { ...value, schemaVersion: PROJECT_FORMAT_VERSION };
   return value;
 }

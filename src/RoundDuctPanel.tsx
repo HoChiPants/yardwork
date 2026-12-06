@@ -1,15 +1,15 @@
 import { useState, type FormEvent } from "react";
 import { LengthInput } from "./LengthInput";
+import { hvacFittingGeometry } from "./hvacPorts";
 import { formatStockLength } from "./measurement";
 import type { Project, V3 } from "./model";
 import { previewRoundDuct, roundDuctTakeoff } from "./roundDuct";
 import { roundDuctMatingInstruction } from "./roundDuctMating";
 import { roundDuctStock } from "./roundDuctReference";
-import { roundDuctSlotKey, type RoundDuctInput } from "./roundDuctSchema";
+import { hasReviewedRoundDuctStock, roundDuctAirflows, roundDuctDiameter, roundDuctDiameters, roundDuctSlotKey, type RoundDuctInput } from "./roundDuctSchema";
 
 const axes = ["X", "Y", "Z"] as const;
 const fields = [
-  ["envelopeWidth", "Clearance envelope width", 6, 48],
   ["stockLength", "Usable stock length", 1, 60],
   ["startEngagement", "Start collar engagement", 0, 60],
   ["endEngagement", "End collar engagement", 0, 60],
@@ -59,6 +59,14 @@ function RoundDuctMeasurements({ project, existing, measurement, onPreview, onSa
     name: "Supply branch", start: measurement.a ?? [NaN, NaN, NaN], end: measurement.b ?? [NaN, NaN, NaN],
     envelopeWidth: NaN, stockLength: roundDuctStock.length, startEngagement: NaN, endEngagement: NaN, jointOverlap: NaN, cutLoss: 0,
   });
+  const reviewedStock = hasReviewedRoundDuctStock(input);
+  const sizing = { diameter: roundDuctDiameter(input), exact: reviewedStock };
+  const ports = (project.hvacLayout?.fittings ?? []).flatMap((fitting) =>
+    hvacFittingGeometry(fitting).ports.map((port) => ({ ...port, id: `${fitting.id}/${port.name}`, fitting })));
+  const measuredInput = reviewedStock ? input : {
+    ...input, stockLength: roundDuctStock.length, startEngagement: 0, endEngagement: 0, jointOverlap: 0, cutLoss: 0,
+    factoryCrimpLength: undefined,
+  };
   const [preview, setPreview] = useState<ReturnType<typeof previewRoundDuct> & { source: Project }>();
   const [editing, setEditing] = useState(true);
   const checked = preview?.source === project ? preview : undefined;
@@ -73,7 +81,7 @@ function RoundDuctMeasurements({ project, existing, measurement, onPreview, onSa
   }
   function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next = previewRoundDuct(project, input, existing?.id);
+    const next = previewRoundDuct(project, measuredInput, existing?.id);
     setPreview({ ...next, source: project });
     onPreview(next);
     if (next.geometry) setEditing(false);
@@ -82,15 +90,39 @@ function RoundDuctMeasurements({ project, existing, measurement, onPreview, onSa
     {editing ? <>
       <p className="small-note">Mark both collar tips. Include insulation and working clearance in the envelope width.</p>
       <label className="field">Run name<input value={input.name} maxLength={100} onChange={(event) => update({ name: event.target.value })} /></label>
-      {(["start", "end"] as const).map((end) => <div className="number-row" key={end}>
+      <div className="valley-fields">
+        <label className="field">Duct diameter<select value={sizing.diameter} onChange={(event) => {
+          const diameter = Number(event.target.value) as RoundDuctInput["diameter"];
+          update({ diameter: diameter === roundDuctStock.diameter ? undefined : diameter });
+        }}>
+          {roundDuctDiameters.map((diameter) => <option key={diameter} value={diameter}>{diameter} in</option>)}
+        </select></label>
+        <label className="field">Duct service<select value={input.airflow ?? ""} onChange={(event) =>
+          update({ airflow: (event.target.value || undefined) as RoundDuctInput["airflow"] })}>
+          <option value="">Standalone measured run</option>
+          {roundDuctAirflows.map((airflow) => <option key={airflow} value={airflow}>{airflow}</option>)}
+        </select></label>
+      </div>
+      {(["start", "end"] as const).map((end) => <div key={end}>
+        {!!ports.length && <label className="field">Copy {end} coordinates from fitting port<select value="" onChange={(event) => {
+          const port = ports.find(({ id }) => id === event.target.value);
+          if (port) update({ [end]: port.position });
+        }}>
+          <option value="">Choose a fitting port</option>
+          {ports.map(({ id, fitting, name }) => <option value={id} key={id}>{fitting.name} · {name}</option>)}
+        </select></label>}
+        <div className="number-row">
         {axes.map((axis, index) => <LengthInput key={axis} label={`${end === "start" ? "Start" : "End"} ${axis}`}
           value={input[end][index]} min={-12000} max={12000} onChange={(value) => {
             const point: V3 = [...input[end]];
             point[index] = value;
             update({ [end]: point });
           }} />)}
+        </div>
       </div>)}
-      <div className="valley-fields">
+      <LengthInput label="Clearance envelope width" value={input.envelopeWidth} min={sizing.diameter} max={48}
+        onChange={(envelopeWidth) => update({ envelopeWidth })} />
+      {sizing.exact && <><div className="valley-fields">
         {fields.map(([key, label, min, max]) => <LengthInput key={key} label={label} value={input[key]} min={min} max={max}
           onChange={(value) => update({ [key]: value })} />)}
       </div>
@@ -99,14 +131,18 @@ function RoundDuctMeasurements({ project, existing, measurement, onPreview, onSa
         <LengthInput label="Measured factory crimp length" value={input.factoryCrimpLength ?? NaN} min={0.125} max={60}
           onChange={(value) => update({ factoryCrimpLength: Number.isFinite(value) ? value : undefined })} />
         <p className="small-note">Enter the distance from the crimped tip to fully round stock if the cut needs to remove the crimp.</p>
-      </details>
-      <button type="submit" className="button secondary">Check route and cuts</button>
+      </details></>}
+      <button type="submit" className="button secondary">{reviewedStock ? "Check route and cuts" : "Check measured route"}</button>
     </> : <button type="button" className="button secondary" onClick={() => {
       setEditing(true); setPreview(undefined); onPreview();
     }}>Edit duct measurements</button>}
     {checked && <section className="valley-results" aria-label="Duct route and cuts">
       {checked.issues.length > 0 && <p role="alert">{checked.issues.join(" ")}</p>}
       {checked.geometry && <p>{formatStockLength(checked.geometry.length)} between collar tips.</p>}
+      {!checked.issues.length && checked.geometry && !reviewedStock && <>
+        <p>Measured route length for the materials list. Field-measure stock and joint allowances before cutting.</p>
+        <button type="button" className="button primary" onClick={() => onSave(measuredInput)}>Save measured duct run</button>
+      </>}
       {!checked.issues.length && checked.cuts && <>
         <p>{stock ? `${checked.cuts.length} pipe sections` : `${checked.cuts.length} × ${roundDuctStock.model}`} · {checked.jointCount} joints to seal.</p>
         {schedule?.issue && <p role="status">{schedule.issue}</p>}

@@ -1,23 +1,57 @@
 import { useState } from "react";
 import { ExternalLink } from "lucide-react";
-import { catalog, format, material } from "./model";
-import { retailerCatalog, checkProductBinding } from "./retailerCatalog";
+import { catalog, format, material, type MaterialId, type Project } from "./model";
+import { retailerCatalog, checkProductBinding, reviewedOfferForMaterial } from "./retailerCatalog";
 import { retailerName } from "./retailers";
-export function CatalogReferences() {
-  const [family, setFamily] = useState("all"),
-    [selected, setSelected] = useState(catalog[0].id);
-  const matches = retailerCatalog.filter(
-    (p) => family === "all" || p.category === family,
-  );
+import { browserWorkshop } from "./workshopTransport";
+import { HomeDepotCatalogSearch } from "./HomeDepotCatalogSearch";
+import type { HomeDepotProjectReference, HomeDepotStockObservation } from "./homeDepotCatalogSchema";
+import { homeDepotShoppingList } from "./handoff";
+
+const modeledByInternetNumber = new Map(catalog.flatMap((stock) => {
+  const offer = reviewedOfferForMaterial(stock, "home-depot");
+  return offer?.seller === "The Home Depot" ? [[offer.productId, stock] as const] : [];
+}));
+
+export function CatalogReferences({ project, onPlace, onSave, onRemove, onUsePickup }: {
+  project: Project;
+  onPlace: (id: MaterialId, reference?: HomeDepotProjectReference) => void;
+  onSave: (reference: HomeDepotProjectReference) => void;
+  onRemove: (internetNumber: string) => void;
+  onUsePickup: (observation: HomeDepotStockObservation) => void;
+}) {
+  const [mode, setMode] = useState<"reviewed" | "listings">("reviewed");
+  const [family, setFamily] = useState("all");
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState(catalog[0].id);
+  const purchasable = mode === "listings" && !browserWorkshop && project.retailer === "home-depot"
+    ? new Set(homeDepotShoppingList(project).items.filter((item) => !item.suggested).map((item) => item.productId))
+    : new Set<string>();
+  const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  const matches = retailerCatalog.filter((product) => {
+    if (family !== "all" && product.category !== family) return false;
+    if (product.offers.length && !product.offers.some(({ retailer }) => retailer === "home-depot")) return false;
+    const text = [product.name, product.manufacturer, product.manufacturerPartNumber,
+      ...product.offers.filter(({ retailer }) => retailer === "home-depot").flatMap((offer) => [offer.productId, retailerName(offer.retailer)])].join(" ").toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
   return (
     <div className="catalog-references">
-      <span className="eyebrow">PRODUCT IDENTITIES AND PHYSICAL SPECS</span>
-      <h2 id="modal-title">Reviewed product references.</h2>
-      <p>
-        These are individual retailer listings and manufacturer specifications,
-        not connected store inventory. Confirm local stock with a matching
-        snapshot. Candidates and conflicting measurements remain unresolved.
-      </p>
+      <h2 id="modal-title">Product catalog</h2>
+      {(!browserWorkshop || !!project.homeDepotReferences?.length) && <div className="inline" role="group" aria-label="Catalog view">
+        <button className="button secondary" type="button" aria-pressed={mode === "reviewed"} onClick={() => setMode("reviewed")}>Reviewed products</button>
+        <button className="button secondary" type="button" aria-pressed={mode === "listings"} onClick={() => setMode("listings")}>{browserWorkshop ? "Saved references" : "Search Home Depot"}</button>
+      </div>}
+      {mode === "listings" ? <HomeDepotCatalogSearch project={project} modeled={modeledByInternetNumber} searchEnabled={!browserWorkshop}
+        onPlace={onPlace} onSave={onSave} onRemove={onRemove} purchasable={purchasable} onUsePickup={onUsePickup} /> : <>
+      <p>Compare reviewed product dimensions and purchase quantities. Open the retailer listing for current store availability.</p>
+      <a className="button secondary" href="https://www.homedepot.com/c/site_map" target="_blank" rel="noreferrer">
+        Browse Home Depot departments <ExternalLink size={14} />
+      </a>
+      <label className="field">
+        Find a product
+        <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, brand or Internet #" />
+      </label>
       <label className="field">
         Product category
         <select value={family} onChange={(e) => setFamily(e.target.value)}>
@@ -34,13 +68,14 @@ export function CatalogReferences() {
           value={selected}
           onChange={(e) => setSelected(e.target.value as typeof selected)}
         >
-          {catalog.map((m) => (
+          {catalog.filter(({ id }) => !id.startsWith("lowes-")).map((m) => (
             <option key={m.id} value={m.id}>
               {m.name} · {m.subtitle}
             </option>
           ))}
         </select>
       </label>
+      {!matches.length && <p role="status">No reviewed products match this search.</p>}
       {matches.map((product) => {
         const check = checkProductBinding(material(selected), product);
         return (
@@ -71,7 +106,7 @@ export function CatalogReferences() {
               </p>
             )}
             <div className="inline">
-              {product.offers.map((offer) => (
+              {product.offers.filter(({ retailer }) => retailer === "home-depot").map((offer) => (
                 <a
                   key={offer.retailer + offer.productId}
                   href={offer.url}
@@ -122,6 +157,7 @@ export function CatalogReferences() {
           </article>
         );
       })}
+      </>}
     </div>
   );
 }

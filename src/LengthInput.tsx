@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useId, useLayoutEffect, useState } from "react";
 export function LengthInput({
   label,
   ariaLabel = label,
@@ -26,7 +26,7 @@ export function LengthInput({
   const [draft, setDraft] = useState(
     Number.isFinite(value) ? String(Number((value / scale).toFixed(5))) : "",
   );
-  useEffect(() => {
+  useLayoutEffect(() => {
     setDraft(Number.isFinite(value) ? String(Number((value / scale).toFixed(5))) : "");
   }, [value, scale]);
   return (

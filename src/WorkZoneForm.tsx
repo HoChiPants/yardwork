@@ -17,7 +17,7 @@ export function WorkZoneForm({
   return (
     <>
       <span className="eyebrow">DESIGN WITHIN YOUR SPACE</span>
-      <h2 id="modal-title">Set your work zone.</h2>
+      <h2 id="modal-title">Work zone</h2>
       <p>
         Use feet or inches independently for each measurement. Switching a
         field's unit converts its value and keeps the same physical space.

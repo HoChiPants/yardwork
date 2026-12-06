@@ -1,3 +1,71 @@
+import { WallSidingPanel } from "./WallSidingPanel";
+import { refreshSourcedDrywall } from "./wallDrywall";
+import { fastenerStepsByStage } from "./timelineFasteners";
+import { guideReadingSteps } from "./guideReadingSteps";
+import { GuideFastenerSchedule } from "./GuideFastenerSchedule";
+import { assemblyPlacementReviews } from "./assemblyApproaches";
+import { BinMeasurements, MeasuredShelfForm, WorkshopChecks, WorkshopMaterialList } from "./WorkshopInspectorOverview";
+import { binShelfGuideLines } from "./binShelving";
+import { ShoppingChecklist } from "./ShoppingChecklist";
+import { PaintingPanel } from "./PaintingPanel";
+import { paintGuideLines, savePaintPlan } from "./painting";
+import { AssemblyDiagram } from "./AssemblyDiagram";
+import { PartitionFramingPanel } from "./PartitionFramingPanel";
+import { FloorBearingPartitionPanel } from "./FloorBearingPartitionPanel";
+import { bearingPartitionScope, bearingPartitionSource, floorBearingPartitionLines, floorBearingPartitionReviews, saveFloorBearingPartition } from "./floorBearingPartitions";
+import { floorJoistCutContext, floorJoistCutGuideLines, floorJoistCutReviews, floorJoistRestraintGuideLines, floorLoadPathAnalyses, floorLoadPathLines, floorPathStageId, floorPostConnectionGuideLines, floorReviewPanels } from "./floorLoadPaths";
+import { floorPostCapSource } from "./floorPostCaps";
+import { floorPostBaseSource } from "./floorPostBases";
+import { aba44Standoff, cpt44Standoff, concretePostBaseForModel } from "./concretePostBaseReference";
+import { cpt44AnchorageRevision, cpt44AnchorageSource } from "./cpt44Anchorage";
+import { floorJoistCutSource, joistCutHold, reviewJoistCuts } from "./floorJoistCuts";
+import { JoistCutSummary } from "./JoistCutSummary";
+import { floorJoistRestraintChecks, floorJoistRestraintSource, saveFloorJoistRestraint } from "./floorJoistRestraint";
+import { FloorReceiverLoadPanel } from "./FloorReceiverLoadPanel";
+import { DeckGuardPanel } from "./DeckGuardPanel";
+import { DeckGuardBayPanel } from "./DeckGuardBayPanel";
+import { DeckStairPanel } from "./DeckStairPanel";
+import { DeckStairLandingPanel } from "./DeckStairLandingPanel";
+import { deckGuardGuideLines, saveDeckGuard } from "./deckGuardChecks";
+import { guardBayGuideLines, saveGuardBay } from "./deckGuardBayReview";
+import { saveDeckStair, stairGuideLines } from "./deckStairChecks";
+import { saveStairLanding, stairLandingGuideLines } from "./deckStairLandingChecks";
+import { FloorOpeningPanel } from "./FloorOpeningPanel";
+import { floorOpeningCheckId, floorOpeningGuideLines, floorOpeningHold, floorOpeningHoldIds, floorOpeningReviews, floorOpeningSource } from "./floorOpeningFraming";
+import { saveFloorOpeningAllowance, saveFloorOpeningLoad } from "./floorOpeningLoads";
+import { partitionGuideRows, partitionIrcSource, partitionMethods, partitionNailingCheckId, partitionSiteReview } from "./partitionFraming";
+import { partitionFloorFasteningId } from "./partitionFloorFastening";
+import { backingNailFindingId } from "./partitionBackingNails";
+import { backingBlockLoadId } from "./partitionBackingLoads";
+import { backingTransferId } from "./partitionBackingTransfer";
+import { BuildBooklet, PrintableBuildBooklet } from "./BuildBooklet";
+import { BuildTimeline } from "./BuildTimeline";
+import { DesignTests } from "./DesignTests";
+import { AduWorkflowPanel, AduWorkflowPrint, type AduWorkflowView } from "./AduWorkflowPanel";
+import { AduUtilitiesPanel } from "./AduUtilitiesPanel";
+import { aduUtilityRecordId, aduUtilityTrade, saveAduUtilities } from "./aduUtilities";
+import { addAduWorkflow, detachedAduStarter, reopenAduEvidence, reviewAduWorkflow, saveAduDrawingRevision, saveAduEvidence } from "./aduWorkflow";
+import { addAduGap, saveAduGap } from "./aduGaps";
+import { WorkshopChat } from "./WorkshopChat";
+import { modelMeasurements, modelDimensionText } from "./modelMeasurements";
+import { newWorkspaceThread, saveWorkspaceThread } from "./workspaceChat";
+import { cabinetGridProposal, partitionBackingTurn, restorableProposalPlacements, restoreWorkshopProposal, sameWorkshopSource, shelfRepairProposal, shelfSelectionAfterSizing, shelfSizingProposal, workshopProposalReview, workshopTurn, type ShelfDimensions, type WorkshopAnswer, type WorkshopProposal, type WorkshopTarget } from "./workshopPlanning";
+import { CabinetGridForm } from "./CabinetGridForm";
+import { CabinetElevation, isCabinetElevationPart } from "./CabinetElevation";
+import type { CabinetGridInput } from "./cabinetGrid";
+import type { ShelfBins } from "./recipeSchemas";
+import type { FloorNailLayout } from "./partitionFloorFasteningSchema";
+import { BuildQuestionResult } from "./BuildQuestionResult";
+import { ConnectionQuestionResult } from "./ConnectionQuestionResult";
+import { useMotionPlayback } from "./useMotionPlayback";
+import type { ChatMessage, WorkspaceChat as SavedWorkshopChat } from "./workspaceChatSchema";
+import type { PlannerImage } from "./plannerImages";
+import { ElectricalRoughInEditor, type ElectricalEntry, type RoughInPointPick } from "./ElectricalRoughInEditor";
+import { RoughInPanel } from "./RoughInPanel";
+import { electricalGuideLines } from "./electricalRoughIn";
+import { roughInKey, type RoughInFocus } from "./roughIn";
+import { roughInOverlapGuideLines } from "./roughInRecords";
+import { useRoughInWorkspace } from "./useRoughInWorkspace";
 import { trimSealant } from "./trimSealantReference";
 import { DrawingReferencePanel } from "./DrawingReferencePanel";
 import { DrawerCabinetPanel } from "./DrawerCabinetPanel";
@@ -18,7 +86,26 @@ import type { SubfloorBlockingPreview } from "./subfloorBlocking";
 import { SubfloorPanel } from "./SubfloorPanel";
 import { reviewSubfloorAdhesive, saveSubfloorAdhesive, subfloorAdhesiveReport } from "./subfloorAdhesive";
 import { reviewSubfloorFastening, saveSubfloorFastening, subfloorFasteningReport, type SubfloorNailSchedule } from "./subfloorFastening";
-import { reviewSubfloorJoists, saveSubfloorJoists, subfloorJoistReport } from "./subfloorJoists";
+import { floorJoistCaseMemberKey, floorJoistSeatConflicts, floorJoistSeatSource, saveFloorJoistSeatEvidence } from "./floorJoistSeatChecks";
+import { saveFloorJoistUplift } from "./floorJoistUplift";
+import { floorJoistDesignSource, saveFloorJoistDesign } from "./floorJoistDesign";
+import { reviewSubfloorJoists, saveSubfloorJoists, subfloorJoistReport, subfloorJoistReviews } from "./subfloorJoists";
+import { continuousJoistSource, floorJoistLoadSource } from "./floorJoistLoads";
+import { floorFootingPressureSource, floorFootingSource } from "./floorFootingChecks";
+import { floorFootingConcreteSource } from "./floorFootingConcrete";
+import { floorFoundationSoilSource } from "./floorFoundationSoil";
+import { prepareFloorFootingTrial, saveFloorFootingTrial, type FloorFootingTrial } from "./floorFootingTrial";
+import { prepareCpt44AnchorTrial, type Cpt44AnchorTrial } from "./cpt44AnchorTrial";
+import { createFloorPostWindDraft, type FloorPostWindDraft } from "./floorPostWindDraft";
+import { postWindDescription } from "./postConnectionWind";
+import { floorPostConnectionSource } from "./floorPostConnections";
+import { floorPostLateralSource } from "./floorPostLateral";
+import { floorPostMomentPatternSource } from "./floorPostMomentPattern";
+import { floorPostSource } from "./floorPostChecks";
+import { floorPostEccentricSource } from "./floorPostEccentric";
+import { floorSeatDesignSource } from "./floorSeatChecks";
+import { floorBeamDeflectionSource, floorBeamDesignSource } from "./floorBeamChecks";
+import { floorReceiverBearingSource, floorServiceCaseKey } from "./floorReceiverLoads";
 import type { SubfloorJoistSpanInput } from "./subfloorSchema";
 import { floorJoistReference } from "./floorJoistReference";
 import { subfloorReport, subfloorReviews, trackSubfloorPanel, uniqueSubfloorJoints } from "./subfloor";
@@ -35,6 +122,10 @@ import { RoofValleyPanel } from "./RoofValleyPanel";
 import { modeledRoofValleys, removeRoofValley, roofValleyGuideLines, saveRoofValley } from "./roofValleys";
 import { valleyFieldGuide, valleyScope, weatherWatch } from "./roofValleyReference";
 import { FloorRegisterPanel } from "./FloorRegisterPanel";
+import { HvacLayoutPanel } from "./HvacLayoutPanel";
+import { applyHvacLayout, hvacGuideLines, hvacLayoutScope } from "./hvacLayout";
+import { hvacRoughInRecords, type HvacRoughInRecord } from "./hvacRoughInAdapter";
+import { hasReviewedRoundDuctStock } from "./roundDuctSchema";
 import { floorRegisterGuideLines, floorRegisterReviews, isFloorRegisterPanel, recordFloorRegisterCutout, removeFloorRegister,
   saveFloorRegister, type FloorRegisterPreview } from "./floorRegister";
 import { floorRegisterBoot, floorRegisterScope } from "./floorRegisterReference";
@@ -58,6 +149,7 @@ import { WindowWallFields, windowWallExample } from "./WindowWallFields";
 import { doorAndWindowExample } from "./wallOpenings";
 import { DoorOpeningFields, DoorwayPanel, doorwayExample } from "./DoorwayPanel";
 import { DoorCasingPanel } from "./DoorCasingPanel";
+import { TrimKitsPanel } from "./TrimKitsPanel";
 import type { CabinetDoorsInput } from "./cabinetDoorsSchema";
 import { CabinetDoorsPanel } from "./CabinetDoorsPanel";
 import { DoorFloorStopPanel } from "./DoorFloorStopPanel";
@@ -79,6 +171,9 @@ import { WallWaterPanel } from "./WallWaterPanel";
 import { WaterFittingPanel } from "./WaterFittingPanel";
 import { WaterStopPanel } from "./WaterStopPanel";
 import { SinkDrainPanel } from "./SinkDrainPanel";
+import { PlumbingRoughInPanel } from "./PlumbingRoughInPanel";
+import { plumbingGuideLines, plumbingPreviewPaths } from "./plumbingRoughIn";
+import { inspectFixtureMounting } from "./plumbingFixtureCatalog";
 import { removeSinkDrain, sinkDrainGuide } from "./sinkDrain";
 import { sinkTrap } from "./sinkDrainReference";
 import { WaterPressurePanel } from "./WaterPressurePanel";
@@ -140,8 +235,10 @@ import {
   Cuboid,
   Download,
   DoorOpen,
+  DraftingCompass,
   Expand,
   Eye,
+  FlaskConical,
   FolderOpen,
   Hammer,
   Layers3,
@@ -150,6 +247,13 @@ import {
   Loader2,
   Magnet,
   MousePointer2,
+  MessageSquare,
+  PanelRight,
+  PanelBottom,
+  Maximize2,
+  Minimize2,
+  BookOpen,
+  Play,
   Move3D,
   MoveVertical,
   Package,
@@ -175,8 +279,9 @@ import {
 } from "lucide-react";
 import * as THREE from "three";
 import { Scene, type MaterialDropMarkerHandle } from "./Scene";
+import { BlueprintSheet } from "./BlueprintSheet";
+import { blueprintDimensionsSchema, type BlueprintDimension } from "./blueprintDimensions";
 import { useInspectorFocus } from "./useInspectorFocus";
-import IdeaPlanner from "./IdeaPlanner";
 import { PlannerConnection } from "./PlannerConnection";
 import type { ConnectionQuestionAction } from "./ConnectionQuestionResult";
 import type { BuildQuestionAction } from "./buildQuestions";
@@ -203,6 +308,7 @@ import { scribeFillerGuideLines, scribeFillerTitle, scribeInstallation, scribeSc
 import { openingCutoutGuideLines, openingCutoutInstructions, openingCutoutReference, openingCutoutTitle } from "./openingCutouts";
 import { canEditThroughOpenings } from "./throughOpeningCuts";
 import { ToolsPanel } from "./ToolsPanel";
+import { OwnedToolsSettings } from "./OwnedToolsSettings";
 import { GuideConnectionSchedule, type ConnectionReviewScope } from "./GuideConnections";
 import { FittedStockPanel } from "./FittedStockPanel";
 import { commitFittedStock, type FittedFaceRef, type FittedStockPreview } from "./fittedStock";
@@ -223,7 +329,7 @@ import { LidHingesPanel } from "./LidHingesPanel";
 import { MotionPanel } from "./MotionPanel";
 import { RemovalMotionPanel } from "./RemovalMotionPanel";
 import { clearBearingRemovalPath, saveBearingRemovalPath } from "./recordedRemoval";
-import { doorDrawerOrderSetup, independentlyMovingContact, inspectMotionApproach, inspectMotionStop, motionDirectionLimit, motionDistance, motionReviewLines, motionTestFindings, projectMotionReviews, runMotionTest, shorterMotionTrial, type MotionPreview, type MotionTestSelection } from "./mechanismMotion";
+import { doorDrawerOrderSetup, independentlyMovingContact, inspectMotionApproach, inspectMotionStop, motionDirectionLimit, motionDistance, motionReviewLines, motionReviewTravel, motionTestFindings, projectMotionReviews, runMotionTest, shorterMotionTrial, type MotionPreview, type MotionTestSelection } from "./mechanismMotion";
 import { heldInteractionTest } from "./motionInteractionAudit";
 import { everbiltLatch, greenhouseLatchGuideLines } from "./greenhouseLatch";
 import { greenhouseDoorStopGuideLines } from "./greenhouseDoorStops";
@@ -238,16 +344,15 @@ import { retainConnectorLabelHistory, type ConnectorReview } from "./connectors"
 import { connectorPurchaseSummary } from "./connectorPurchases";
 import { connectorGuideText } from "./connectorGuide";
 import { connectorScheduleCsv } from "./connectorCsv";
-import { PROJECT_FORMAT_VERSION } from "./projectVersion";
 import { PricingSummary } from "./PricingSummary";
-import { fastenerPurchaseSummary } from "./fastenerPurchases";
+import { addMissingFastenerPacks } from "./fastenerPurchases";
 import { fastenerGuideText } from "./fastenerGuide";
 import { fastenerScheduleCsv } from "./fastenerCsv";
 import { hingeScheduleCsv } from "./hingeCsv";
 import { connectionCoverageCsv } from "./connectionCsv";
 import { ConnectionSummary } from "./ConnectionSummary";
 import { reviewDriverAccess, type DriverAccessLocation } from "./fastenerAccess";
-import type { FastenerLayoutMarkerPreview } from "./FastenerMarkers";
+import type { FastenerLayoutMarkerPreview, FastenerSurfaceView } from "./FastenerMarkers";
 import { hingeGuideText } from "./hingeGuide";
 import { fastenerReviews, retainFastenerLabelHistory } from "./fastenings";
 import { retainHingeLabelHistory } from "./hingeHistory";
@@ -274,6 +379,7 @@ import {
   readInitialBrowserDrafts,
   writeBrowserDraft,
   browserDraftRecoveries,
+  type BrowserDraft,
 } from "./drafts";
 import { SuppliesPanel } from "./SuppliesPanel";
 import type { TrimSeamMarker } from "./trimSeamGeometry";
@@ -316,9 +422,9 @@ import { saunaWallCoverageScope, saunaWallGuideLines } from "./saunaWallCoverage
 import { orientedStockSize, stockAxes } from "./stockAxes";
 import { purchaseUnitLabel } from "./purchaseUnits";
 import { addMissingSaunaHeaters, saunaHeaterGuideLines, saunaHeaterGuideSources, saunaHeaterPurchases, saunaHeaterReview, saunaHeaterScope } from "./saunaHeaters";
-import { harviaKit, steel6 } from "./saunaHeaterReference";
+import { harviaKit } from "./saunaHeaterReference";
 import { RodFitsPanel } from "./RodFitsPanel";
-import { addMissingEverbiltRodBrackets, addMissingRodBrackets, addMissingRodFlanges, addMissingRodSockets, everbiltRodBracketPurchases, rodBracketPurchases, rodFitGuideLines, rodFlangePurchases, rodSocketPurchases } from "./rodFits";
+import { addMissingEverbiltRodBrackets, addMissingRodSockets, everbiltRodBracketPurchases, rodBracketPurchases, rodFitGuideLines, rodFlangePurchases, rodSocketPurchases } from "./rodFits";
 import { addEstimatedSunlitePurchases, sunliteTakeoff } from "./sunliteTakeoff";
 import { reviewSunliteRoofBacking, roofBackingGuideLines, roofBackingScope, roofBackingSummary, sunliteRoofDetail } from "./sunliteRoofBacking";
 import { isHorizontalPanel, panelBearingGuideLines, panelBearingScope, panelFloorBearing, reviewPanelBearing } from "./panelBearing";
@@ -330,6 +436,17 @@ import { beamSource, shelfSagGuideLines, shelfSagScope, stiffnessSource } from "
 import { ShelfSagPanel } from "./ShelfSagPanel";
 import { shelfDividerGuideLines, shelfDividerReference, type ShelfDividerPreview } from "./shelfDivider";
 import { WoodSupportPanel } from "./WoodSupportPanel";
+import { GravityBearingPanel } from "./GravityBearingPanel";
+import { bearingUpliftScope } from "./bearingUplift";
+import { twoSeatBearingScope, twoSeatBearingSource } from "./twoSeatBearing";
+import { bearingMemberScope, bearingMemberSource } from "./bearingMemberDesign";
+import { seatRestraintScope, seatRestraintSource } from "./bearingSeatRestraint";
+import { hasSeatAttachmentScrews } from "./bearingBlockAttachment";
+import { elasticFastenerGroupScope, elasticFastenerGroupSource } from "./elasticFastenerGroup";
+import { beamLateralStabilityScope, beamLateralStabilitySource } from "./beamLateralStability";
+import { sdwsStrengthReport } from "./sdwsFramingReference";
+import { bearingTransferScope, bearingTransferSource, gravityBearingFindingId, gravityBearingGuideLines, gravityBearingScope, gravityBearingSource, saveGravityBearing } from "./gravityBearing";
+import { woodBearingPressureScope, woodBearingPressureSource } from "./woodBearingPressure";
 import { bearingConnectionGuideLines, bearingConnections, bearingConnectionScope, fittedSupportBlockJoints } from "./bearingConnections";
 import { clearBearingDecision, saveBearingDecision } from "./bearingDecisions";
 import { reviewWoodSupport, woodSupportBreaks, woodSupportGuideLines, woodSupportScope, woodSupportTrace } from "./woodSupport";
@@ -337,12 +454,17 @@ import { rafterBearingGuideLines, rafterBearingScope, reviewGreenhouseRafterBear
 import { greenhouseAttachmentScope, greenhouseRoofAttachmentLines, greenhouseRoofAttachments } from "./greenhouseRoofAttachments";
 import { greenhouseBaseConnections, greenhouseBaseGuideLines, greenhouseBaseScope } from "./greenhouseBaseConnections";
 import { floorBaseConnections, floorBaseConnectionGuideLines, floorBaseConnectionScope } from "./floorBaseConnections";
-import { floorHangerGuideLines, saveFloorHangerPlan } from "./floorHangerPlans";
+import { floorHangerGuideLines, saveFloorHangerCapacity, saveFloorHangerPlan } from "./floorHangerPlans";
 import { floorHangerReport, floorHangerScope } from "./floorHangerReference";
 import { supplyRows, formatSupplyContent } from "./supplies";
 import { shoppingOfferForMaterial } from "./retailerCatalog";
 import { CatalogReferences } from "./CatalogReferences";
+import { HomeDepotStoreChooser } from "./HomeDepotStoreChooser";
+import { homeDepotProjectReferences, homeDepotReferenceKey, type HomeDepotProjectReference } from "./homeDepotCatalogSchema";
 import BuildStudies from "./BuildStudies";
+import { ProjectIdeas } from "./ProjectIdeas";
+import type { ProjectIdeaTool } from "./homeProjectCatalog";
+import type { BuildFixtureId } from "./buildFixtures";
 import { SheetLayouts, sheetPlansMarkdown } from "./SheetLayouts";
 import { PrintStockCutSequences, StockCutSequenceList, WoodStockKerf } from "./StockCutSequenceList";
 import { StepStockPanel } from "./StepStockPanel";
@@ -363,9 +485,10 @@ import { fieldTreatmentGeometry } from "./treatedWood";
 import "./CutStockLayout.css";
 import { cutInstructions, cutInstructionsText } from "./cutInstructions";
 import { pieceThroughOpenings, throughOpeningProblem } from "./throughOpenings";
-import { toolGuideMarkdown, selectedToolsForProject } from "./toolGuide";
+import { guideStepsForTools, toolGuideMarkdown, selectedToolsForProject } from "./toolGuide";
 import { toolChecklist } from "./tools";
-import { retailerName, type Retailer } from "./retailers";
+import { readWorkshopTools, saveWorkshopTools, toolOnHand, workshopToolsKey, type WorkshopTools } from "./workshopTools";
+import { retailerName } from "./retailers";
 import {
   measureBetween,
   formatMeasurement,
@@ -409,8 +532,8 @@ import { canPlaceWoodFace, type WoodFacePlacement } from "./facePlacement";
 import { InventoryForm } from "./InventoryForm";
 import { HomeDepotHandoff } from "./HomeDepotHandoff";
 import { recordHomeDepotPickup } from "./homeDepotInStore";
-import { recordHomeDepotStoreSnapshots } from "./homeDepotStoreSnapshots";
-import { mergeStoreSnapshots, readStoreSnapshotFile, recordMaterialObservation, storeSnapshotFile } from "./storeSnapshotFiles";
+import { recordHomeDepotCatalogPickup, recordHomeDepotStoreSnapshots } from "./homeDepotStoreSnapshots";
+import { mergeStoreSnapshots, recordMaterialObservation, storeSnapshotFile } from "./storeSnapshotFiles";
 import { nextStoreCheckChange } from "./storeSnapshotTime";
 import { addHomeDepotPurchaseNeed } from "./handoffPurchases";
 import { SectionPartPicker, SectionsPanel } from "./SectionsPanel";
@@ -468,12 +591,13 @@ import {
   type WorkspaceDimensionAnchor,
 } from "./model";
 type Modal =
-  | "idea"
   | "drawer-cabinet"
   | "drawer-balance"
   | "cabinet-doors"
   | "wall-drywall"
+  | "wall-siding"
   | "door-casing"
+  | "trim-kits"
   | "scribe-filler"
   | "cabinet-backing"
   | "furniture-brace"
@@ -494,10 +618,16 @@ type Modal =
   | "offcut-release"
   | "catalog"
   | "studies"
+  | "project-ideas"
   | "handoff"
+  | "shopping-checklist"
+  | "start-measured-shelf"
+  | "shelf-dimensions"
+  | "painting"
   | "inventory"
   | "projects"
   | "settings"
+  | "owned-tools"
   | "import"
   | "drawing"
   | "doorway"
@@ -505,6 +635,7 @@ type Modal =
   | "water-fitting"
   | "water-pressure"
   | "water-stop"
+  | "plumbing-rough-in"
   | "sink-drain"
   | "subfloor-support"
   | "bottom-plate-seal"
@@ -514,14 +645,13 @@ type Modal =
   | "roof-valley"
   | "floor-register"
   | "round-duct"
+  | "hvac-layout"
   | "round-duct-elbow"
   | "round-duct-seal"
   | "roof-vent-flashing"
   | "water-support"
-  | "export"
   | "assistant"
   | "base"
-  | "new"
   | "step"
   | "help"
   | null;
@@ -564,6 +694,26 @@ const money = (n: number) =>
     currency: "USD",
     maximumFractionDigits: 2,
   }).format(n);
+type WorkshopChatDraft = { source: Project; threadId: string; value: WorkshopProposal };
+
+function draftWorkspace(project: Project, draft?: BrowserDraft | null) {
+  const view = draft?.view;
+  const threadId = view?.threadId === null ? null :
+    project.workspaceChats?.find(({ id }) => id === view?.threadId)?.id ?? project.workspaceChats?.at(-1)?.id ?? null;
+  const selectedSectionId = project.sections.find(({ id }) => id === view?.selectedSectionId)?.id ?? null;
+  const selectedPartIds = (view?.selectedPartIds ?? []).filter((id) => project.pieces.some((piece) => piece.id === id));
+  let chatDraft: WorkshopChatDraft | undefined;
+  if (draft?.proposal) {
+    try {
+      const { threadId, value } = draft.proposal;
+      chatDraft = { source: project, threadId, value: restoreWorkshopProposal(project, value) };
+    } catch {
+      // A preview that can't be checked with this build never replaces the draft.
+    }
+  }
+  const previewPartIds = (view?.previewPartIds ?? []).filter((id) => chatDraft?.value.project.pieces.some((piece) => piece.id === id));
+  return { threadId, selectedSectionId, selectedPartIds, previewPartIds, chatDraft, showModelMeasurements: view?.showModelMeasurements ?? false };
+}
 function initial() {
   let drafts: ReturnType<typeof readInitialBrowserDrafts> = {
     resume: null,
@@ -574,11 +724,8 @@ function initial() {
   } catch {
     /* Storage may be disabled by the browser. */
   }
-  return {
-    project: blank(),
-    revision: 0,
-    ...drafts,
-  };
+  const project = drafts.resume?.project ?? blank();
+  return { ...drafts, ...draftWorkspace(project, drafts.resume), project, revision: drafts.resume?.revision ?? 0 };
 }
 function recoverableDrafts() {
   try {
@@ -682,7 +829,7 @@ function ZipInput({
   );
 }
 class SceneBoundary extends Component<
-  { children: ReactNode },
+  { children: ReactNode; fallback?: ReactNode },
   { failed: boolean }
 > {
   state = { failed: false };
@@ -690,7 +837,7 @@ class SceneBoundary extends Component<
     return { failed: true };
   }
   render() {
-    return this.state.failed ? (
+    return this.state.failed ? this.props.fallback ?? (
       <div className="empty">
         <Cuboid size={40} />
         <h3>3D rendering is unavailable</h3>
@@ -707,16 +854,102 @@ class SceneBoundary extends Component<
     );
   }
 }
-type WorkshopPanel = "prep" | "part" | "checks" | "materials" | "step" | "sections" | "tools" | "attachments" | "restraints" | "fasteners" | "connections" | "hinges" | "connectors" | "fit-stock" | "motion" | "lid-travel" | "site-clearances" | "opening-flashing";
+type WorkshopPanel = "adu" | "rough-in" | "prep" | "part" | "checks" | "materials" | "step" | "sections" | "tools" | "attachments" | "restraints" | "fasteners" | "connections" | "hinges" | "connectors" | "fit-stock" | "motion" | "lid-travel" | "site-clearances" | "opening-flashing";
 export function App() {
   const [boot] = useState(initial);
-  const draftTouched = useRef(false);
-  const archivedDraft = useRef(false);
-  const [resumeDraft, setResumeDraft] = useState(boot.resume);
+  const draftTouched = useRef(!!boot.resume);
+  const latestBrowserDraft = useRef<BrowserDraft | null>(null);
+  const pendingBrowserWrite = useRef(false);
   const [previousDraft, setPreviousDraft] = useState(boot.previous);
   const [draftRecoveries, setDraftRecoveries] = useState(recoverableDrafts);
   const [project, setProject] = useState<Project>(boot.project);
+  const [ownedTools, setOwnedTools] = useState(readWorkshopTools);
+  useEffect(() => {
+    const sync = (event: StorageEvent) => {
+      if (event.key === workshopToolsKey || event.key === null) setOwnedTools(readWorkshopTools());
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
   const inspectorFocus = useInspectorFocus(project.id);
+  const inspectorLauncher = useRef<HTMLButtonElement>(null);
+  const enterDockedInspector = useRef(false);
+  const enterEmptyChat = useRef(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
+  const [studyId, setStudyId] = useState<BuildFixtureId>("storage-banquette");
+  const [chatStarter, setChatStarter] = useState<{ text: string }>();
+  const [chatOpen, setChatOpen] = useState(() => window.innerWidth >= 940);
+  const [detailsOpen, setDetailsOpen] = useState(() => window.innerWidth >= 940);
+  const projectHeading = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const heading = projectHeading.current;
+    const shell = heading?.closest<HTMLElement>(".app-shell");
+    if (!heading || !shell) return;
+    const size = () => shell.style.setProperty("--project-heading-height", `${heading.offsetHeight}px`);
+    const observer = new ResizeObserver(size);
+    size();
+    observer.observe(heading);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 939px)");
+    const compact = (event: MediaQueryListEvent) => {
+      if (event.matches) setDetailsOpen(false);
+    };
+    media.addEventListener("change", compact);
+    return () => media.removeEventListener("change", compact);
+  }, []);
+  const [bottomOpen, setBottomOpen] = useState(() => window.innerWidth > 720);
+  const [focusWorkspace, setFocusWorkspace] = useState(false);
+  useLayoutEffect(() => {
+    if (!enterEmptyChat.current || !chatOpen || focusWorkspace) return;
+    enterEmptyChat.current = false;
+    document.querySelector<HTMLTextAreaElement>("#workshop-chat textarea")?.focus({ preventScroll: true });
+  }, [chatOpen, focusWorkspace]);
+  useLayoutEffect(() => {
+    if (!enterDockedInspector.current || !detailsOpen || focusWorkspace) return;
+    enterDockedInspector.current = false;
+    const aside = inspectorFocus.inspectorRef.current;
+    const tab = aside?.querySelector<HTMLButtonElement>('.inspector-tabs [aria-pressed="true"]');
+    (tab ?? aside)?.focus({ preventScroll: true });
+  }, [detailsOpen, focusWorkspace, inspectorFocus.inspectorRef]);
+  const [bookletOpen, setBookletOpen] = useState<boolean | "cut-list">(false);
+  const [timelineLaunch, setTimelineLaunch] = useState<{ stepId?: string; partId?: string; returnToBooklet: boolean } | null>(null);
+  const [designTestsOpen, setDesignTestsOpen] = useState(false);
+  const [threadId, setThreadId] = useState<string | null>(boot.threadId);
+  const [pendingChat, setPendingChat] = useState<SavedWorkshopChat | null>(null);
+  const [chatDraft, setChatDraft] = useState<WorkshopChatDraft | undefined>(boot.chatDraft);
+  const [chatAnswer, setChatAnswer] = useState<{ threadId: string; value: WorkshopAnswer }>();
+  const [footingTrial, setFootingTrial] = useState<{ nonce: string; trial: FloorFootingTrial }>();
+  const [anchorTrial, setAnchorTrial] = useState<{ nonce: string; trial: Cpt44AnchorTrial }>();
+  const [postWindDrafts, setPostWindDrafts] = useState<FloorPostWindDraft[]>([]);
+  const [chatTarget, setChatTarget] = useState<WorkshopTarget>();
+  const [draftPicked, setDraftPicked] = useState<string[]>(boot.previewPartIds);
+  const activeChatDraft = chatDraft?.threadId === threadId ? chatDraft : undefined;
+  const shownProposal = activeChatDraft && sameWorkshopSource(activeChatDraft.source, project) ? activeChatDraft.value : undefined;
+  const [chatPicked, setChatPicked] = useState<string[]>(boot.selectedPartIds);
+  const [showModelMeasurements, setShowModelMeasurements] = useState(boot.showModelMeasurements);
+  const chatRequest = useRef<AbortController | null>(null);
+  useEffect(() => {
+    if (!libraryOpen) return;
+    const onPointer = (event: PointerEvent) => {
+      if (document.querySelector("dialog:modal")) return;
+      if (event.target instanceof Element && !event.target.closest("#workshop-library, .workshop-add"))
+        setLibraryOpen(false);
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog:modal")) return;
+      event.preventDefault();
+      setLibraryOpen(false);
+      document.querySelector<HTMLElement>(".workshop-add")?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onEscape);
+    };
+  }, [libraryOpen]);
   const [connectorDraftDirty, setConnectorDraftDirty] = useState(false);
   const connectorDraftDirtyRef = useRef(false);
   const onConnectorDirtyChange = useCallback((dirty:boolean) => { connectorDraftDirtyRef.current = dirty; setConnectorDraftDirty(dirty); }, []);
@@ -760,6 +993,14 @@ export function App() {
   const [subfloorBlockDraft, setSubfloorBlockDraft] = useState<{ project: Project; fit: SubfloorBlockingPreview } | null>(null);
   const [shownSubfloor, setShownSubfloor] = useState<{ projectId: string; panelId: string; view: "support" | "adhesive" | "joists" | "joint" | SubfloorNailSchedule; joists?: SubfloorJoistSpanInput | null; jointKey?: string } | null>(null);
   const [subfloorTarget, setSubfloorTarget] = useState<string>();
+  const [subfloorSeatTarget, setSubfloorSeatTarget] = useState<string>();
+  const [subfloorDesignTarget, setSubfloorDesignTarget] = useState<string>();
+  const [bearingWallTarget, setBearingWallTarget] = useState<{ id?: string; nonce: number }>({ nonce: 0 });
+  const [guardPostTarget, setGuardPostTarget] = useState<{ id?: string; nonce: number }>({ nonce: 0 });
+  const [guardBayTarget, setGuardBayTarget] = useState<{ id?: string; nonce: number }>({ nonce: 0 });
+  const [deckStairTarget, setDeckStairTarget] = useState<{ upperId?: string; lowerId?: string; risers?: number; widthIn?: number; nonce: number }>({ nonce: 0 });
+  const [stairLandingTarget, setStairLandingTarget] = useState<{ upperId?: string; landingId?: string; lowerId?: string; nonce: number }>({ nonce: 0 });
+  const [subfloorRestraintTarget, setSubfloorRestraintTarget] = useState<string>();
   const [shownPlateSeal, setShownPlateSeal] = useState<{ projectId: string; id: string; drywallFace?: DrywallPlateFace } | null>(null);
   const [bottomPlateTarget, setBottomPlateTarget] = useState<string>();
   const [topPlateTarget, setTopPlateTarget] = useState<string>();
@@ -768,6 +1009,8 @@ export function App() {
   const [shownRimSeal, setShownRimSeal] = useState<{ projectId: string; key: string }>();
   const [shownRoofValley, setShownRoofValley] = useState<{ projectId: string; id: string }>();
   const [floorRegisterDraft, setFloorRegisterDraft] = useState<FloorRegisterPreview>();
+  const [hvacPreview, setHvacPreview] = useState<{ source: Project; records: HvacRoughInRecord[]; focus?: string }>();
+  const [shownHvac, setShownHvac] = useState<{ projectId: string; focus?: string }>();
   const [roundDuctDraft, setRoundDuctDraft] = useState<ReturnType<typeof previewRoundDuct>>();
   const [shownRoundDuct, setShownRoundDuct] = useState<{ projectId: string; id: string }>();
   const [ductElbowDraft, setDuctElbowDraft] = useState<ReturnType<typeof previewRoundDuctElbow>>();
@@ -797,11 +1040,11 @@ export function App() {
   const [stockPlanPartId, setStockPlanPartId] = useState<string | null>(null);
   const [stockPlanOffcutId, setStockPlanOffcutId] = useState<string>();
   const [labelPrint, setLabelPrint] = useState<{ title: string; labels: AssemblyPartLabel[] } | null>(null);
+  const [bookletPrint, setBookletPrint] = useState<Project | null>(null);
   const [printingGuide, setPrintingGuide] = useState(false);
   const hasOpeningLid = project.sections.some(({ recipe }) => recipe?.openingLid);
-  const hasMotionPlans = !!project.motionPlans?.length;
   useEffect(() => {
-    if ((!hasOpeningLid && !hasMotionPlans) || labelPrint) return;
+    if (labelPrint || bookletPrint || bookletOpen) return;
     const prepareGuide = () => flushSync(() => setPrintingGuide(true));
     const endPrint = () => setPrintingGuide(false);
     window.addEventListener("beforeprint", prepareGuide);
@@ -810,29 +1053,33 @@ export function App() {
       window.removeEventListener("beforeprint", prepareGuide);
       window.removeEventListener("afterprint", endPrint);
     };
-  }, [hasOpeningLid, hasMotionPlans, labelPrint]);
+  }, [labelPrint, bookletPrint, bookletOpen]);
   useEffect(() => {
-    if (!labelPrint) return;
-    const reset = () => setLabelPrint(null);
+    if (!bookletPrint && !labelPrint) return;
+    const reset = () => {
+      setBookletPrint(null);
+      setLabelPrint(null);
+    };
     const frame = requestAnimationFrame(() => window.print());
     window.addEventListener("afterprint", reset);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("afterprint", reset);
     };
-  }, [labelPrint]);
+  }, [bookletPrint, labelPrint]);
   const objectActions = useRef<{copy?:()=>void;paste?:()=>void;duplicate?:()=>void;nudge?:(direction:number)=>void}>({});
-  const [selected, setSelected] = useState<string | null>(null),
+  const [selected, setSelected] = useState<string | null>(boot.selectedPartIds.at(-1) ?? null),
     [mode, setMode] = useState<
       "select" | "move" | "lift" | "rotate" | "screw" | "measure" | "fastener" | "fit-face" | "trace-wall"
     >("select");
   const [selectedSectionId, setSelectedSectionId] = useState<string | null>(
-    null,
+    boot.selectedSectionId,
   );
   const [facePlacement, setFacePlacement] = useState<{ project: Project; value: WoodFacePlacement } | null>(null);
   const [partElevation, setPartElevation] = useState<PartElevationPreview | null>(null);
   const [sectionTranslation, setSectionTranslation] = useState<SectionTranslationPreview | null>(null);
   const [supportTraceFocus, setSupportTraceFocus] = useState<{ project: Project; pieceId: string } | null>(null);
+  const [gravityBearingFocus, setGravityBearingFocus] = useState<{ projectId: string; pieceId: string; caseName: string; nonce: number }>();
   const [sectionPartPick, setSectionPartPick] = useState<{
     project: Project;
     ids: ReadonlySet<string>;
@@ -846,6 +1093,20 @@ export function App() {
   const [activeDrawerBalance, setActiveDrawerBalance] = useState<string>();
   const [installationRouteFocus, setInstallationRouteFocus] = useState<{ projectId: string; routeId?: string; nonce: number }>();
   const [motionPreview, setMotionPreview] = useState<{ project: Project; value: MotionPreview } | null>(null);
+  const [quickMotion, setQuickMotion] = useState<{ project: Project; planId: string; value: MotionPreview; opening: boolean; moving: boolean }>();
+  const quickPlayback = useMotionPlayback(project, true);
+  const quickMotionPlan = project.motionPlans?.find(({ mechanism, memberIds, label }) =>
+    selected && memberIds.includes(selected) && (mechanism.kind === "slide" ? !!mechanism.drawerSlide
+      : !!(mechanism.doorway || mechanism.greenhouseDoor || mechanism.saunaDoor ||
+        /\bdoor\b/i.test(label) || project.pieces.some(({ id, name }) => id === selected && /\bdoor\b/i.test(name)))));
+  const movingPart = quickMotionPlan?.mechanism.kind === "slide" ? "drawer" : "door";
+  const cabinetMotions = project.motionPlans?.filter(({ label }) => /^Cabinet \d+\.\d+ · (Door|Drawer)/.test(label)) ?? [];
+  const activeQuickMotion = quickMotion?.project === project && quickMotion.planId === quickMotionPlan?.id ? quickMotion : undefined;
+  useEffect(() => {
+    setQuickMotion(undefined);
+    return quickPlayback.cancel;
+  }, [project, quickMotionPlan?.id]);
+
   const [seatLidTestRequest, setSeatLidTestRequest] = useState<(SeatLidTestStart & { projectId: string }) | null>(null);
   const [drawerBoxRequest, setDrawerBoxRequest] = useState<{
     projectId: string;
@@ -869,7 +1130,7 @@ export function App() {
   useEffect(() => setClearanceRetest(null), [project.id]);
   const [removalTarget, setRemovalTarget] = useState<{ projectId: string; topId: string; baseId: string } | null>(null);
   const [selectionScope, setSelectionScope] = useState<"part" | "section">(
-    "part",
+    boot.selectedSectionId ? "section" : "part",
   );
   const [dimensionDraft, setMeasurement] = useState<{
     a: V3 | null;
@@ -923,25 +1184,35 @@ export function App() {
   const [waterPressureTarget, setWaterPressureTarget] = useState<string>();
   const [waterStopTarget, setWaterStopTarget] = useState<string>();
   const [sinkDrainTarget, setSinkDrainTarget] = useState<string>();
+  const [shownPlumbing, setShownPlumbing] = useState<string>();
+  const [plumbingDraft, setPlumbingDraft] = useState<{ basis: Project; preview: Project }>();
   const [waterFittingTee, setWaterFittingTee] = useState(false);
   const [snap, setSnap] = useState(true),
     [explode, setExplode] = useState(false),
     [xray, setXray] = useState(false),
+    [fastenerSurfaceView, setFastenerSurfaceView] = useState<FastenerSurfaceView>("finished"),
     [showOffcuts, setShowOffcuts] = useState(false),
+    [blueprint, setBlueprint] = useState(false),
     [view, setView] = useState({ preset: "iso", nonce: 0 });
   const [panel, setPanelState] = useState<WorkshopPanel>("checks"),
     [library, setLibrary] = useState<"parts" | "assemblies" | "cuts">("parts"),
     [filter, setFilter] = useState("All"),
     [search, setSearch] = useState("");
+  const roughIn = useRoughInWorkspace(project, panel === "rough-in");
+  const [aduView, setAduView] = useState<AduWorkflowView>("milestones");
+  const pickingRoughIn = panel === "rough-in" && mode === "measure" ? roughIn.pick : undefined;
+  const { pick: pendingRoughInPick, setPick: setRoughInPick } = roughIn;
+  useEffect(() => {
+    if (mode !== "measure" && pendingRoughInPick) setRoughInPick();
+  }, [mode, pendingRoughInPick, setRoughInPick]);
   const shownVentDatums = panel === "checks" && project.id === ventDatumProjectId &&
     project.projectCode?.trades.includes("plumbing") && project.projectCode.wallVent.inScope === "yes"
     ? project.projectCode.wallVent.layout : undefined;
   const shownDryerDuct = panel === "checks" && project.id === dryerDuctProjectId &&
     project.projectCode?.trades.includes("hvac") && project.projectCode.dryerExhaust?.appliance === "ducted"
     ? project.projectCode.dryerExhaust.layout : undefined;
-  const [stepId, setStepId] = useState(project.steps[0].id),
-    [stage, setStage] = useState<number | null>(null),
-    [playing, setPlaying] = useState(false);
+  const [stepId, setStepId] = useState(project.steps[0].id);
+  const [stage, setStage] = useState<number | null>(null);
   const activeLidPreview = lidMotionPreview?.project === project &&
     (panel === "sections" || panel === "hinges" || panel === "lid-travel") && selectedSectionId === lidMotionPreview.value.sectionId
     ? lidMotionPreview.value : null;
@@ -950,7 +1221,7 @@ export function App() {
     : undefined;
   const activeSectionMotion = sectionMotionPreview?.project === project &&
     panel === (sectionMotionPreview.target === "banding" ? "materials" : "sections") ? sectionMotionPreview : null;
-  const activeMotionPreview = motionPreview?.project === project && panel === "motion" ? motionPreview.value : activeSectionMotion?.value ?? null;
+  const activeMotionPreview = activeQuickMotion?.value ?? (motionPreview?.project === project && panel === "motion" ? motionPreview.value : activeSectionMotion?.value ?? null);
   const activeBaseRailDraft = baseRailDraft?.project === project && panel === "connections" ? baseRailDraft : null;
   const baseRailPreview = activeBaseRailDraft?.fit.kind === "move" ? activeBaseRailDraft.fit.piece : null;
   const facePlacementPreview = panel === "part" && mode === "select" && stage === null && !explode &&
@@ -1045,7 +1316,7 @@ export function App() {
   const entrancePickNonce = useRef(0);
   const [connectionContext, setConnectionContext] = useState<{projectId:string;scope:ConnectionReviewScope;backPanel:"part"|"checks"|"step"|"sections"|"prep";constructionEntryId?:string}|null>(null);
   const [returnToConnections, setReturnToConnections] = useState(false);
-  const [initialFastenerPair, setInitialFastenerPair] = useState<{projectId:string;headId:string;receiverId:string;nonce:number;compareSides?:boolean}|null>(null);
+  const [initialFastenerPair, setInitialFastenerPair] = useState<{projectId:string;headId:string;receiverId:string;nonce:number;compareSides?:boolean;layoutRow?:"single"|"staggered"|"compare"}|null>(null);
   const [initialConnectorPair, setInitialConnectorPair] = useState<{projectId:string;baseId:string;postId:string;nonce:number}|null>(null);
   const connectionNavigationNonce = useRef(0);
   const [hingeRequest, setHingeRequest] = useState<{planId:string;nonce:number}|null>(null);
@@ -1062,16 +1333,49 @@ export function App() {
     setShowOffcuts(false);
   }, [project.id]);
   const [modal, setModalState] = useState<Modal>(null),
-    [toast, setToast] = useState<{ text: string; error?: boolean } | null>(
+    [toast, setToast] = useState<{ text: string; error?: boolean; aboveWorkflow?: boolean } | null>(
       null,
     ),
     [busy, setBusy] = useState(false),
-    [saved, setSaved] = useState(false),
+    [saved, setSaved] = useState(boot.resume?.saved ?? boot.revision > 0),
     [projects, setProjects] = useState<Summary[]>([]);
-  const [ideaTarget, setIdeaTarget] = useState<{
-    bindingId: string;
-    entryIds?: string[];
-  } | null>(null);
+  const workshopWindow = useRef<HTMLDialogElement>(null);
+  const shelfFormInvoker = useRef<HTMLButtonElement>(null);
+  const shelfPreviewInvoker = useRef<HTMLButtonElement>(null);
+  const exportWindow = useRef<HTMLDialogElement>(null);
+  const exportTrigger = useRef<HTMLButtonElement>(null);
+  const [exportOpen, setExportOpen] = useState(false);
+  const nativePopover = typeof HTMLElement !== "undefined" && "popover" in HTMLElement.prototype;
+  useLayoutEffect(() => {
+    const dialog = workshopWindow.current;
+    if (!modal || !dialog) return;
+    const needsModal = modal !== "plumbing-rough-in";
+    if (dialog.open && dialog.matches(":modal") !== needsModal) dialog.close();
+    if (!dialog.open) {
+      if (needsModal) dialog.showModal();
+      else dialog.show();
+    }
+    if (modal === "start-measured-shelf" || modal === "shelf-dimensions")
+      dialog.querySelector<HTMLInputElement>('[name="shelf-width"]')?.focus({ preventScroll: true });
+    else if (document.activeElement === dialog || !dialog.contains(document.activeElement))
+      dialog.querySelector<HTMLButtonElement>(".modal-close")?.focus({ preventScroll: true });
+  }, [modal]);
+  useEffect(() => {
+    if (nativePopover || !exportOpen) return;
+    exportWindow.current?.querySelector<HTMLButtonElement>(".modal-close")?.focus({ preventScroll: true });
+    const dismiss = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && !exportWindow.current?.contains(target) && !target.closest('[aria-controls="workshop-export"]'))
+        setExportOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [nativePopover, exportOpen]);
+  function closeExport(restoreFocus = false) {
+    exportWindow.current?.hidePopover?.();
+    setExportOpen(false);
+    if (restoreFocus) exportTrigger.current?.focus({ preventScroll: true });
+  }
   const [inventoryTick, setInventoryTick] = useState(0);
   const [inventoryTarget, setInventoryTarget] = useState<MaterialId>();
   useEffect(() => {
@@ -1146,9 +1450,8 @@ export function App() {
     dimension?: ReturnType<typeof workspaceDimensionForCut>;
   }>();
   const dimensionLumberGroups = useMemo(lumberCutGroups, []);
-  const materialPlacementBackdrop = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const backdrop = materialPlacementBackdrop.current;
+    const backdrop = workshopWindow.current;
     const picker = backdrop?.querySelector<HTMLElement>("[data-material-placement]");
     const drop = pendingMaterial?.dropPoint;
     if (modal !== "place-material" || !backdrop || !picker) return;
@@ -1158,31 +1461,31 @@ export function App() {
     firstChoice?.focus({ preventScroll: true });
 
     const dockPicker = () => {
-      if (!drop || window.matchMedia("(min-width: 901px)").matches) {
-        delete backdrop.dataset.materialDock;
+      const scene = viewport.current?.getBoundingClientRect();
+      if (!scene || window.innerWidth <= 720) {
+        delete backdrop.dataset.materialAnchor;
         return;
       }
-      const bounds = backdrop.getBoundingClientRect();
-      const padding = getComputedStyle(backdrop);
-      const onPhone = window.matchMedia("(max-width: 600px)").matches;
-      let dock;
-      if (onPhone && drop.y > bounds.top + bounds.height / 2 &&
-          drop.y >= bounds.bottom - parseFloat(padding.paddingBottom) - picker.offsetHeight) {
-        dock = "top";
-      } else if (!onPhone && drop.x > bounds.left + bounds.width / 2 &&
-          drop.x >= bounds.right - parseFloat(padding.paddingRight) - picker.offsetWidth) {
-        dock = "left";
-      }
-      if (dock) backdrop.dataset.materialDock = dock;
-      else delete backdrop.dataset.materialDock;
+      const x = drop?.x ?? scene.left + scene.width / 2;
+      const y = drop?.y ?? scene.top + scene.height / 2;
+      const right = Math.min(scene.right, window.innerWidth) - 12;
+      const left = Math.max(scene.left, 0) + 12;
+      const top = Math.max(12, scene.top);
+      const beside = x + picker.offsetWidth + 24 < right ? x + 18 : x - picker.offsetWidth - 18;
+      const maxTop = Math.min(scene.bottom - picker.offsetHeight, window.innerHeight - picker.offsetHeight - 12);
+      backdrop.dataset.materialAnchor = "true";
+      backdrop.style.setProperty("--picker-left", `${Math.max(left, Math.min(beside, right - picker.offsetWidth))}px`);
+      backdrop.style.setProperty("--picker-top", `${Math.max(top, Math.min(y - 54, maxTop))}px`);
     };
     dockPicker();
     const sizeObserver = new ResizeObserver(dockPicker);
     sizeObserver.observe(backdrop);
     sizeObserver.observe(picker);
+    window.addEventListener("scroll", dockPicker, true);
     return () => {
       sizeObserver.disconnect();
-      delete backdrop.dataset.materialDock;
+      window.removeEventListener("scroll", dockPicker, true);
+      delete backdrop.dataset.materialAnchor;
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected &&
           (document.activeElement === document.body || picker.contains(document.activeElement))) {
         previousFocus.focus({ preventScroll: true });
@@ -1219,6 +1522,7 @@ export function App() {
     workspaceCamera.current = { camera, getTarget };
   }, []);
   const inspectWorkspace = useCallback(() => {
+    setBlueprint(false);
     inspectorFocus.suspend();
     requestAnimationFrame(() => viewport.current?.scrollIntoView({behavior:"smooth",block:"center"}));
   }, [inspectorFocus.suspend]);
@@ -1229,11 +1533,21 @@ export function App() {
   function startSectionMotionPreview() {
     setLidMotionPreview(null);
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     inspectWorkspace();
   }
   const notify = (text: string, error = false) => setToast({ text, error });
+  function updateOwnedTools(update: (inventory: WorkshopTools) => WorkshopTools) {
+    try {
+      const next = update(readWorkshopTools());
+      saveWorkshopTools(next);
+      setOwnedTools(next);
+      return true;
+    } catch {
+      notify("The browser could not save your workshop tool list.", true);
+      return false;
+    }
+  }
   function canLeaveWorkingDraft() {
     if (connectorDraftDirtyRef.current) {
       notify("Save or discard the connector draft before leaving or saving the project.", true);
@@ -1247,9 +1561,15 @@ export function App() {
   }
   function setModal(next: Modal) {
     if (next !== "import" && importSaveActive.current) return;
-    if (next !== null && !["export", "help", "projects", "import"].includes(next) && !canLeaveWorkingDraft()) return;
+    if (next !== null && !["help", "projects", "import"].includes(next) && !canLeaveWorkingDraft()) return;
+    if (next === null) workshopWindow.current?.close();
+    else closeExport();
     if (next !== "import") clearProjectImports();
     if (next !== "projects") earlierSaveRequest.current?.abort();
+    if (modal === "place-material" && next !== "place-material") {
+      setPendingMaterial(undefined);
+      materialDropMarker.current?.(null);
+    }
     if (next !== "drawer-cabinet") setDrawerCabinet(null);
     if (next !== "wall-drywall") setAskedDrywall(undefined);
     if (next !== "offcut-reuse") setOffcutReuseReview(null);
@@ -1258,12 +1578,13 @@ export function App() {
     if (next !== "offcut-split") setOffcutSplitDraft(undefined);
     if (next !== "offcut-cut-order") setOffcutOrderIds(undefined);
     if (next !== "board-cut-list") setBoardCutDraft(null);
+    if (next !== "plumbing-rough-in") setPlumbingDraft(undefined);
     if (next !== "floor-register") setFloorRegisterDraft(undefined);
     if (next !== "round-duct") setRoundDuctDraft(undefined);
+    if (next !== "hvac-layout") setHvacPreview(undefined);
     if (next !== "round-duct-elbow") setDuctElbowDraft(undefined);
     if (next !== "offcut-release") setOffcutReleasePreview(null);
     if (next !== "inventory") setInventoryTarget(undefined);
-    if (next !== null) inspectorFocus.suspend();
     setModalState(next);
   }
   function setPanel(next:WorkshopPanel) {
@@ -1279,6 +1600,10 @@ export function App() {
     if (next !== "lid-travel") setLidTravelInspection(null);
     if (next !== "checks") setShownAreaFinding(null);
     if (next !== "connections") setBaseRailDraft(null);
+    if (panel === "rough-in" && next !== "rough-in") {
+      if (pickingRoughIn) setMode("select");
+      roughIn.close();
+    }
     if (next !== "opening-flashing") setOpeningFlashingPreview(null);
     if (next !== "step" && guidePartFocus) exitGuidePartView();
     setPanelState(next);
@@ -1302,13 +1627,306 @@ export function App() {
     setEaveBlockDraft(null);
     setShownAreaFinding({ project, id: finding.id });
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     const perspective = finding.area.kind === "rafter-eave" || finding.area.kind === "rafter-ridge" || finding.area.kind === "glazing-hole-layout" || finding.area.kind === "roof-plane" || finding.area.kind === "roof-deck-joint" || finding.area.kind === "roof-deck-end";
     setView((previous) => ({ preset: perspective ? "iso" : "top", nonce: previous.nonce + 1 }));
     inspectWorkspace();
   }
+  function openReceivingMemberCheck(reviewId: string, focus?: "beam" | "ledger" | "interior-ledger" | "lateral" | "roll" | { supportId: string }) {
+    setPanel("checks");
+    inspectorFocus.expand();
+    requestAnimationFrame(() => {
+      const details = document.getElementById(`floor-receiver-${reviewId}`);
+      if (details instanceof HTMLDetailsElement) details.open = true;
+      const target = focus === "beam" ? details?.querySelector(".floor-beam-check")
+        : focus === "roll" ? details?.querySelector(".floor-beam-roll-check")
+        : focus === "ledger" ? details?.querySelector(".deck-ledger-check")
+        : focus === "interior-ledger" ? details?.querySelector(".interior-ledger-check")
+        : focus === "lateral" ? details?.querySelector(".deck-lateral-check")
+        : focus ? document.getElementById(`floor-seat-${reviewId}/${focus.supportId}`) : undefined;
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      (target ?? details ?? document.getElementById("floor-receiver-loads"))?.scrollIntoView({ block: "start" });
+    });
+  }
+  function openInteriorLedgerHistory() {
+    setPanel("checks");
+    inspectorFocus.expand();
+    requestAnimationFrame(() => {
+      const target = document.getElementById("interior-ledger-history");
+      if (target instanceof HTMLDetailsElement) target.open = true;
+      target?.scrollIntoView({ block: "start" });
+    });
+  }
+  function openFloorPostCheck(reviewId: string, footing = false, connection?: string, showListed = false, caseName?: string) {
+    setPanel("checks");
+    inspectorFocus.expand();
+    requestAnimationFrame(() => {
+      const details = document.getElementById(`floor-post-${reviewId}`);
+      if (details instanceof HTMLDetailsElement) details.open = true;
+      const subcheck = connection ? document.getElementById(`floor-post-connection-${reviewId}/${connection}`)
+        : footing ? document.getElementById(`floor-footing-${reviewId}`) : undefined;
+      if (subcheck instanceof HTMLDetailsElement) subcheck.open = true;
+      const listing = showListed && subcheck ? document.getElementById(`${subcheck.id}/${connection === "base" ? "bases" : "caps"}`) : undefined;
+      if (listing instanceof HTMLDetailsElement) listing.open = true;
+      const loadCase = caseName && subcheck ? Array.from(subcheck.querySelectorAll<HTMLElement>("[data-load-case]"))
+        .find((element) => element.dataset.loadCase === caseName) : undefined;
+      (loadCase ?? listing ?? subcheck ?? details ?? document.getElementById("floor-post-loads"))?.scrollIntoView({ block: "start" });
+    });
+  }
+  function footingTrialPost(model: Project, trial: FloorFootingTrial) {
+    return floorLoadPathAnalyses(model).posts.find(({ postId, caseKey }) => postId === trial.postId && caseKey === trial.caseKey);
+  }
+  function openFloorRollBacking(reviewId: string) {
+    setPanel("checks");
+    inspectorFocus.expand();
+    requestAnimationFrame(() => {
+      const detail = document.getElementById(`floor-roll-backing-${reviewId}`);
+      if (detail instanceof HTMLDetailsElement) detail.open = true;
+      detail?.scrollIntoView({ block: "start" });
+    });
+  }
+  function openSubfloorReview(panelId?: string, joists = false, seat?: string, restraint?: string, comparison = false, design?: string) {
+    setSubfloorTarget(panelId);
+    setSubfloorSeatTarget(seat);
+    setSubfloorRestraintTarget(restraint);
+    setSubfloorDesignTarget(design);
+    setModal("subfloor-support");
+    if (joists || seat || restraint || comparison || design) requestAnimationFrame(() => {
+      const bearing = document.querySelector<HTMLDetailsElement>("details[data-joist-bearing]");
+      const loads = bearing?.querySelector<HTMLDetailsElement>("details[data-joist-loads]");
+      const seats = seat ? loads?.querySelector<HTMLDetailsElement>("details[data-joist-seats]") : undefined;
+      if (bearing) bearing.open = true;
+      if (loads) loads.open = true;
+      if (seats) seats.open = true;
+      const restraints = restraint ? bearing?.querySelector<HTMLDetailsElement>("details[data-joist-restraint]") : undefined;
+      if (restraints) restraints.open = true;
+      const options = comparison ? loads?.querySelector<HTMLDetailsElement>("details[data-joist-comparison]") : undefined;
+      if (options) options.open = true;
+      const member = design ? loads?.querySelector<HTMLDetailsElement>("details[data-joist-design]") : undefined;
+      if (member) member.open = true;
+      (member ?? options ?? restraints ?? seats ?? bearing)?.scrollIntoView({ block: "start" });
+    });
+  }
+  function openBearingWallReview(sectionId?: string) {
+    setPanel("checks");
+    setBearingWallTarget(({ nonce }) => ({ id: sectionId, nonce: nonce + 1 }));
+    inspectorFocus.expand();
+    requestAnimationFrame(() => document.getElementById("floor-bearing-partitions")?.scrollIntoView({ block: "start" }));
+  }
+  function openPartitionNailing(sectionId: string, floor?: true) {
+    setPanel("checks");
+    inspectorFocus.expand();
+    requestAnimationFrame(() => {
+      const plan = document.getElementById(floor ? partitionFloorFasteningId(sectionId) : partitionNailingCheckId(sectionId));
+      if (!(plan instanceof HTMLDetailsElement)) return;
+      const panel = plan.parentElement?.closest("details");
+      if (panel) panel.open = true;
+      plan.open = true;
+      plan.scrollIntoView({ block: "start" });
+    });
+  }
+  function openWoodSupportReview(id: string, bearing = false, caseName?: string) {
+    if (bearing)
+      setGravityBearingFocus((previous) => ({ projectId: project.id, pieceId: id, caseName: caseName ?? "", nonce: (previous?.nonce ?? 0) + 1 }));
+    inspectStock(id);
+    requestAnimationFrame(() => {
+      const details = inspectorFocus.scrollRef.current?.querySelector<HTMLDetailsElement>("details.wood-support");
+      if (!details) return;
+      details.open = true;
+      const loads = bearing ? details.querySelector<HTMLDetailsElement>("details[data-gravity-bearing]") : null;
+      if (loads) loads.open = true;
+      (loads ?? details).scrollIntoView({ block: "nearest" });
+    });
+  }
+  function showAduWorkflow(view: AduWorkflowView) {
+    if (!canLeaveWorkingDraft()) return;
+    setDetailsOpen(true);
+    setFocusWorkspace(false);
+    setReturnToConnections(false);
+    setReturnToPreparation(false);
+    setAduView(view);
+    setPanel("adu");
+    inspectorFocus.expand();
+    requestAnimationFrame(() => inspectorFocus.scrollRef.current?.scrollTo(0, 0));
+  }
+  function openAduWorkflow() { showAduWorkflow("milestones"); }
+  function openProjectCodeReferences() {
+    setPanel("checks");
+    inspectorFocus.expand();
+    requestAnimationFrame(() => {
+      const references = document.getElementById("project-code-references");
+      if (!(references instanceof HTMLDetailsElement)) return;
+      const advanced = references.closest<HTMLDetailsElement>("details.workshop-advanced");
+      if (advanced) advanced.open = true;
+      references.open = true;
+      references.querySelector("summary")?.focus({ preventScroll: true });
+      references.scrollIntoView({ block: "start" });
+    });
+  }
+  function openRoughIn(entry?: ElectricalEntry, focus?: RoughInFocus) {
+    if (!canLeaveWorkingDraft()) return;
+    if (shownProposal) {
+      notify("Apply or discard the Workshop proposal before editing rough-in.", true);
+      return;
+    }
+    setDetailsOpen(true);
+    setFocusWorkspace(false);
+    setBlueprint(false);
+    setReturnToConnections(false);
+    setReturnToPreparation(false);
+    roughIn.open(entry);
+    setPanel("rough-in");
+    inspectorFocus.scrollRef.current?.scrollTo(0, 0);
+    showRoughInFocus(focus ?? (entry?.routeId ? { routeKeys: [roughInKey({ trade: "electrical", id: entry.routeId })] } : undefined));
+    inspectorFocus.expand();
+  }
+  function showRoughInFocus(focus?: RoughInFocus) {
+    roughIn.select(focus);
+    if (focus) {
+      setView((previous) => ({ preset: "iso", nonce: previous.nonce + 1 }));
+      inspectWorkspace();
+    }
+    setMode("select");
+    setStage(null);
+    quickPlayback.cancel();
+    setQuickMotion(undefined);
+    setExplode(false);
+  }
+  function pickRoughInPoint(pick?: RoughInPointPick) {
+    roughIn.setPick(pick);
+    setMode(pick ? "measure" : "select");
+    if (pick) {
+      setStage(null);
+      quickPlayback.cancel();
+      setQuickMotion(undefined);
+      setExplode(false);
+      inspectWorkspace();
+    }
+  }
   function openWorkspaceFinding(finding: Finding, toggle = true) {
+    if (finding.hvacRecordId) {
+      setShownHvac({ projectId: project.id, focus: finding.hvacRecordId });
+      setStage(null); setExplode(false); setPanel("checks");
+      setSelected(finding.pieceId ?? null);
+      inspectWorkspace();
+      return;
+    }
+    if (finding.paintPlanId) {
+      setModal("painting");
+      return;
+    }
+    const [blockId, joistId] = finding.pieceIds ?? [];
+    if (blockId && joistId && finding.id === backingNailFindingId(blockId, joistId)) {
+      openAskedBuildReview({ kind: "backing-nails", blockId, joistId });
+      return;
+    }
+    if (finding.pieceId && finding.id === backingTransferId(finding.pieceId)) {
+      openAskedBuildReview({ kind: "backing-block-load", blockId: finding.pieceId, transfer: true });
+      return;
+    }
+    if (finding.id.startsWith("wood-support-bearing-load-") && finding.pieceId) {
+      const bearing = project.gravityBearingCases?.find((entry) => gravityBearingFindingId(entry) === finding.id);
+      openWoodSupportReview(finding.pieceId, true, bearing?.caseName);
+      return;
+    }
+    if (finding.id.startsWith("deck-stair-landing-")) {
+      const [upperId, landingId, lowerId] = finding.id.slice("deck-stair-landing-".length).split("/");
+      openStairLanding(upperId, lowerId, landingId);
+      return;
+    }
+    if (finding.id.startsWith("deck-stair-")) {
+      const [upperId, lowerId] = finding.id.slice("deck-stair-".length).split("/");
+      openDeckStair(upperId, lowerId);
+      return;
+    }
+    if (finding.id.startsWith("deck-guard-bay-") && finding.pieceId) {
+      openDeckGuardBay(finding.pieceId);
+      return;
+    }
+    if (finding.id.startsWith("deck-guard-") && finding.pieceId) {
+      openDeckGuardCheck(finding.pieceId);
+      return;
+    }
+    if (finding.id.startsWith("floor-bearing-partition-")) {
+      openBearingWallReview(finding.id.slice("floor-bearing-partition-".length));
+      return;
+    }
+    if (finding.id.startsWith("floor-joist-design-")) {
+      const [panelId, joistId] = finding.id.slice("floor-joist-design-".length).split("/");
+      openSubfloorReview(panelId, true, undefined, undefined, false, joistId);
+      return;
+    }
+    if (finding.id.startsWith("floor-opening-")) {
+      openFloorOpeningCheck(finding.id);
+      return;
+    }
+    if (finding.id.startsWith("floor-joist-cut-") && finding.pieceId) {
+      openJoistCutReview(finding.pieceId);
+      return;
+    }
+    if (finding.id.startsWith("floor-joist-restraint-")) {
+      const [panelId, ...restraint] = finding.id.slice("floor-joist-restraint-".length).split("/");
+      openSubfloorReview(panelId, true, undefined, restraint.join("/"));
+      return;
+    }
+    if (/^subfloor-joist-(?:seat|uplift)-/.test(finding.id)) {
+      const [panelId, ...seat] = finding.id.replace(/^subfloor-joist-(?:seat|uplift)-/, "").split("/");
+      openSubfloorReview(panelId, true, seat.join("/"));
+      return;
+    }
+    if (finding.id.startsWith("floor-post-connection-")) {
+      const [reviewId, ...connection] = finding.id.slice("floor-post-connection-".length).split("/");
+      openFloorPostCheck(reviewId, false, connection.join("/"));
+      return;
+    }
+    if (finding.id.startsWith("floor-footing-load-")) {
+      openFloorPostCheck(finding.id.slice("floor-footing-load-".length), true);
+      return;
+    }
+    if (finding.id.startsWith("floor-post-load-")) {
+      openFloorPostCheck(finding.id.slice("floor-post-load-".length));
+      return;
+    }
+    if (finding.id.startsWith("floor-receiver-seat-")) {
+      const [reviewId, supportId] = finding.id.slice("floor-receiver-seat-".length).split("/");
+      openReceivingMemberCheck(reviewId, { supportId });
+      return;
+    }
+    if (finding.id.startsWith("floor-receiver-beam-")) {
+      openReceivingMemberCheck(finding.id.slice("floor-receiver-beam-".length), "beam");
+      return;
+    }
+    if (finding.id.startsWith("floor-receiver-roll-")) {
+      openReceivingMemberCheck(finding.id.slice("floor-receiver-roll-".length), "roll");
+      return;
+    }
+    if (finding.id.startsWith("floor-roll-backing-")) {
+      openFloorRollBacking(finding.id.slice("floor-roll-backing-".length));
+      return;
+    }
+    if (finding.id.startsWith("floor-receiver-interior-ledger-")) {
+      openReceivingMemberCheck(finding.id.slice("floor-receiver-interior-ledger-".length), "interior-ledger");
+      return;
+    }
+    if (finding.id.startsWith("interior-ledger-detached-")) {
+      openInteriorLedgerHistory();
+      return;
+    }
+    if (finding.id.startsWith("floor-receiver-ledger-")) {
+      openReceivingMemberCheck(finding.id.slice("floor-receiver-ledger-".length), "ledger");
+      return;
+    }
+    if (finding.id.startsWith("floor-receiver-lateral-")) {
+      openReceivingMemberCheck(finding.id.slice("floor-receiver-lateral-".length), "lateral");
+      return;
+    }
+    if (finding.roughInFocus) {
+      const focus = finding.roughInFocus;
+      const routeId = project.electricalRoughIn?.routes.find(({ id }) =>
+        focus.routeKeys.includes(roughInKey({ trade: "electrical", id })))?.id;
+      openRoughIn({ routeId }, focus);
+      return;
+    }
     if (finding.drywallPlateSeal) {
       const { id, face } = finding.drywallPlateSeal;
       setTopPlateTarget(id);
@@ -1381,6 +1999,30 @@ export function App() {
       setPanel("part");
     }
   }
+  function openDeckGuardCheck(postId?: string) {
+    setPanel("checks");
+    setGuardPostTarget(({ nonce }) => ({ id: postId, nonce: nonce + 1 }));
+    inspectorFocus.expand();
+    requestAnimationFrame(() => document.getElementById("deck-guard-review")?.scrollIntoView({ block: "start" }));
+  }
+  function openDeckGuardBay(topId?: string) {
+    setPanel("checks");
+    setGuardBayTarget(({ nonce }) => ({ id: topId, nonce: nonce + 1 }));
+    inspectorFocus.expand();
+    requestAnimationFrame(() => document.getElementById("deck-guard-bay-review")?.scrollIntoView({ block: "start" }));
+  }
+  function openDeckStair(upperId?: string, lowerId?: string, risers?: number, widthIn?: number) {
+    setPanel("checks");
+    setDeckStairTarget(({ nonce }) => ({ upperId, lowerId, risers, widthIn, nonce: nonce + 1 }));
+    inspectorFocus.expand();
+    requestAnimationFrame(() => document.getElementById("deck-stair-review")?.scrollIntoView({ block: "start" }));
+  }
+  function openStairLanding(upperId?: string, lowerId?: string, landingId?: string) {
+    setPanel("checks");
+    setStairLandingTarget(({ nonce }) => ({ upperId, landingId, lowerId, nonce: nonce + 1 }));
+    inspectorFocus.expand();
+    requestAnimationFrame(() => document.getElementById("deck-stair-landing")?.scrollIntoView({ block: "start" }));
+  }
   function openPipeAirSeal(planId?: string) {
     setPanel("checks");
     setMode("select");
@@ -1425,7 +2067,6 @@ export function App() {
     setSelectionScope("part");
     setMode("select");
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     inspectorFocus.expand();
     inspectorFocus.scrollRef.current?.scrollTo(0, 0);
@@ -1488,7 +2129,6 @@ export function App() {
       case "field-treatment":
         inspectStock(action.id);
         setStage(null);
-        setPlaying(false);
         setExplode(false);
         setMode("select");
         setShownFieldTreatment({ projectId: project.id, pieceId: action.id });
@@ -1525,7 +2165,6 @@ export function App() {
         setMotionTestSelection({ project, plan: entry.plan, setup, scenarioId: scenario?.id, result });
         setPanel("motion");
         setStage(null);
-        setPlaying(false);
         setExplode(false);
         inspectorFocus.scrollRef.current?.scrollTo(0, 0);
         const value = result.review?.preview(finding.travel ?? 0, undefined, finding.siteFaceId, finding.phase);
@@ -1551,7 +2190,6 @@ export function App() {
         setMode("select");
         setPanel("lid-travel");
         setStage(null);
-        setPlaying(false);
         setExplode(false);
         inspectorFocus.scrollRef.current?.scrollTo(0, 0);
         const value = entry.review && finding.angle !== undefined
@@ -1597,7 +2235,6 @@ export function App() {
     setPanel("site-clearances");
     inspectorFocus.scrollRef.current?.scrollTo(0, 0);
     setStage(null);
-    setPlaying(false);
     setExplode(false);
   }
   useEffect(() => {
@@ -1613,18 +2250,56 @@ export function App() {
     if (mode === "fastener" && (!entrancePick || panel !== entrancePick.panel || stage !== null || explode))
       setMode("select");
   }, [entrancePick, pickedEntrance, panel, mode, project.id, project.pieces, stage, explode]);
-  function openIdea(
-    target: { bindingId: string; entryIds?: string[] } | null = null,
-  ) {
-    setIdeaTarget(target);
-    setModal("idea");
+  function openIdeaChat(starter: string) {
+    setChatStarter({ text: starter });
+    setChatOpen(true);
+    setFocusWorkspace(false);
+    setLibraryOpen(false);
+    if (window.matchMedia("(max-width: 939px)").matches) setDetailsOpen(false);
+    setModal(null);
+    requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>("#workshop-chat textarea")?.focus());
+  }
+  function openIdeaTool(tool: ProjectIdeaTool) {
+    if (!canLeaveWorkingDraft()) return;
+    if (chatRequest.current || activeChatDraft) {
+      notify("Finish the current Workshop request or preview before opening a project tool.", true);
+      return;
+    }
+    setLibraryOpen(false);
+    switch (tool) {
+      case "floor": configureBase(); break;
+      case "paint": setModal("painting"); break;
+      case "plumbing": openPlumbingRoughIn(); break;
+      case "hvac": openAskedBuildReview({ kind: "hvac-layout" }); break;
+      case "adu":
+        if (replace(detachedAduStarter())) openAduWorkflow();
+        break;
+      default: {
+        setModal(null);
+        setDetailsOpen(true);
+        setFocusWorkspace(false);
+        if (window.matchMedia("(max-width: 939px)").matches) setChatOpen(false);
+        const openInspector = { electrical: openRoughIn, stairs: openDeckStair, landing: openStairLanding, guard: openDeckGuardBay };
+        openInspector[tool]();
+      }
+    }
+  }
+  function reviseInChat(target: WorkshopTarget) {
+    chatRequest.current?.abort();
+    setChatTarget(target);
+    setThreadId(project.workspaceChats?.find(({ bindingId }) => bindingId === target.bindingId)?.id ?? null);
+    setChatAnswer(undefined);
+    setChatOpen(true);
+    setFocusWorkspace(false);
+    setLibraryOpen(false);
+    setModal(null);
+    requestAnimationFrame(() => document.querySelector<HTMLTextAreaElement>("#workshop-chat textarea")?.focus());
   }
   function openAttachments(planId: string | null = null) {
     setReturnToConnections(false);
     setSelectedAttachmentPlanId(planId);
     setPanel("attachments");
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     setMode("select");
     setSelectionScope("part");
@@ -1635,7 +2310,6 @@ export function App() {
     setReviewedRestraintPlanId(null);
     setPanel("restraints");
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     setMode("select");
     setSelectionScope("part");
@@ -1647,7 +2321,6 @@ export function App() {
     setSelectedFastenerPlanId(planId);
     setPanel("fasteners");
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     setMode("select");
     setSelectionScope("part");
@@ -1663,7 +2336,7 @@ export function App() {
   }
   function openConnectors(planId: string | null = null) {
     setInitialConnectorPair(null); setSelectedConnectorPlanId(planId); setReturnToConnections(false);
-    setPanel("connectors"); setStage(null); setPlaying(false); setExplode(false); setMode("select");
+    setPanel("connectors"); setStage(null); setExplode(false); setMode("select");
     setSelectionScope("part"); setSelectedSectionId(null);
   }
   function planConnectorPair(baseId: string, postId: string) {
@@ -1675,7 +2348,7 @@ export function App() {
     if (!canLeaveWorkingDraft()) return;
     cancelFittedPick(); setFittedPreview(null); setFittedFaces(null);
     setInitialFittedPair({projectId:project.id,firstId,secondId,nonce:++connectionNavigationNonce.current});
-    setPanel("fit-stock"); setStage(null); setPlaying(false); setExplode(false); setMode("select");
+    setPanel("fit-stock"); setStage(null); setExplode(false); setMode("select");
     setSelectionScope("part"); setSelectedSectionId(null);
     setReturnToConnections(!!liveConnectionContext);
   }
@@ -1683,39 +2356,48 @@ export function App() {
     const backPanel = returnTo ?? (panel === "part" || panel === "step" || panel === "sections" ? panel : "checks");
     setConnectionContext({projectId:project.id,scope:{...scope,memberIds:[...scope.memberIds]},backPanel});
     setBaseRailDraft(null);
-    setReturnToConnections(true); setPanel("connections"); setStage(null); setPlaying(false); setExplode(false); setMode("select"); setSelectionScope("part"); setSelectedSectionId(null);
+    setReturnToConnections(true); setPanel("connections"); setStage(null); setExplode(false); setMode("select"); setSelectionScope("part"); setSelectedSectionId(null);
   }
   function inspectConnectionPiece(id: string) {
     if (!project.pieces.some((piece) => piece.id === id && !piece.offcut)) return;
     setSelected(id); setSelectedSectionId(null); setSelectionScope("part"); setMode("select"); setStage(null);
     inspectWorkspace();
   }
-  function planConnectionPair(headId: string, receiverId: string, compareSides = false) {
+  function planConnectionPair(headId: string, receiverId: string, compareSides = false, layoutRow?: "single" | "staggered" | "compare") {
     if (headId === receiverId || ![headId,receiverId].every((id) => project.pieces.some((piece) => piece.id === id && !piece.offcut && material(piece.material).wood)))
       throw Error("Choose two actual active wood members.");
-    openFasteners(); setSelected(headId); setInitialFastenerPair({projectId:project.id,headId,receiverId,compareSides,nonce:++connectionNavigationNonce.current}); setReturnToConnections(true);
+    openFasteners(); setSelected(headId); setInitialFastenerPair({projectId:project.id,headId,receiverId,compareSides,layoutRow,nonce:++connectionNavigationNonce.current}); setReturnToConnections(true);
   }
   function openAskedConnection(action: ConnectionQuestionAction) {
     if (!canLeaveWorkingDraft()) return;
     const memberIds = action.secondId
       ? [action.firstId, action.secondId]
       : [action.firstId];
-    const live = current.current;
+    const live = shownProposal?.project ?? current.current;
     if (new Set(memberIds).size !== memberIds.length || memberIds.some((id) =>
       !live.pieces.some((piece) => piece.id === id && !piece.offcut && material(piece.material).wood)))
       throw Error("The parts changed. Explore this joint again.");
+    if (shownProposal) {
+      setDraftPicked(memberIds);
+      return;
+    }
     const plan = action.kind === "open-plan"
       ? live.fastenerPlans.find(({ id }) => id === action.planId)
       : undefined;
     if (action.kind === "open-plan" && (!plan ||
         !memberIds.includes(plan.head.pieceId) || !memberIds.includes(plan.receiver.pieceId)))
       throw Error("The screw plan changed. Explore this joint again.");
+    if (action.kind === "floor-methods" && !live.sections.some((section) => section.id === action.sectionId &&
+        section.generator?.type === "foundation" && memberIds.every((id) => section.pieceIds.includes(id))))
+      throw Error("The floor base changed. Explore this joint again.");
     openConnectionReview({
       title: memberIds.map((id) => partLabel(live, id)).join(" and "),
       memberIds,
       focusPair: action.secondId ? [action.firstId, action.secondId] : undefined,
+      ...(action.kind === "floor-methods" && { ownerId: action.sectionId }),
     });
     if (action.kind === "compare") planConnectionPair(action.firstId, action.secondId, true);
+    if (action.kind === "row") planConnectionPair(action.firstId, action.secondId, false, action.pattern);
     if (plan) {
       openFasteners(plan.id);
       setSelected(plan.head.pieceId);
@@ -1735,6 +2417,9 @@ export function App() {
     setModal(null);
     setReturnToPreparation(false);
     switch (action.kind) {
+      case "electrical-rough-in":
+        openRoughIn(action);
+        break;
       case "driver-approach": {
         if (!action.planId) {
           openFasteners();
@@ -1769,7 +2454,6 @@ export function App() {
         setGuidePartFocus(null);
         setMode("select");
         setStage(null);
-        setPlaying(false);
         setExplode(false);
         setView(({ preset, nonce }) => ({ preset: preset === "front" ? "front" : "iso", nonce: nonce + 1 }));
         inspectStock(part.id);
@@ -1781,6 +2465,21 @@ export function App() {
         if (!finding) throw Error("This check changed. Explore the question again.");
         setPanel("checks");
         openWorkspaceFinding(finding, false);
+        break;
+      }
+      case "beam-size-preview":
+        void sendWorkshopMessage(`Preview a 2x${action.nominal} beam for ${action.label}${action.caseName ? ` in case “${action.caseName}”` : ""}`);
+        break;
+      case "concrete-post-base-preview":
+        void sendWorkshopMessage(`Preview ${action.model} for ${action.label}${action.wind ? ` with ${postWindDescription(action.wind)}` : ""}`);
+        break;
+      case "proposal-members": {
+        if (!shownProposal) throw Error("Open the proposal to select its affected parts.");
+        const active = new Set(shownProposal.project.pieces.filter(({ offcut }) => !offcut).map(({ id }) => id));
+        setDraftPicked(action.memberIds.filter((id) => active.has(id)));
+        setPanel("checks");
+        inspectorFocus.expand();
+        setStage(null);
         break;
       }
       case "roof-deck-blocking": {
@@ -1795,16 +2494,106 @@ export function App() {
       }
       case "checks":
         setPanel("checks");
+        if (shownProposal) {
+          setDetailsOpen(true);
+          inspectorFocus.expand();
+        }
+        break;
+      case "project-code":
+        openProjectCodeReferences();
+        break;
+      case "partition-nailing":
+        openPartitionNailing(action.sectionId, action.floor);
+        break;
+      case "backing-nails":
+      case "backing-block-load":
+        setPanel("checks");
+        inspectorFocus.expand();
+        requestAnimationFrame(() => {
+          const form = document.getElementById(action.kind === "backing-nails" ? backingNailFindingId(action.blockId, action.joistId)
+            : action.transfer ? backingTransferId(action.blockId) : backingBlockLoadId(action.blockId));
+          for (let details = form?.closest("details"); details; details = details.parentElement?.closest("details") ?? null)
+            details.open = true;
+          form?.scrollIntoView({ block: "start" });
+        });
+        break;
+      case "floor-load-path":
+        setPanel("checks");
+        inspectorFocus.expand();
+        requestAnimationFrame(() => {
+          const path = action.panelId ? document.getElementById(`floor-load-path-${action.panelId}`) : undefined;
+          if (path instanceof HTMLDetailsElement) path.open = true;
+          const stage = action.panelId && action.stageId ? document.getElementById(floorPathStageId(action.panelId, action.stageId)) : undefined;
+          stage?.focus({ preventScroll: true });
+          (stage ?? path ?? document.getElementById("floor-load-path"))?.scrollIntoView({ block: "start" });
+        });
+        break;
+      case "floor-bearing-partition":
+        openBearingWallReview(action.sectionId);
+        break;
+      case "deck-guard":
+        openDeckGuardCheck(action.postId);
+        break;
+      case "deck-guard-bay":
+        openDeckGuardBay(action.topId);
+        break;
+      case "deck-stair":
+        openDeckStair(action.upperId, action.lowerId, action.risers, action.widthIn);
+        break;
+      case "deck-stair-landing":
+        openStairLanding(action.upperId, action.lowerId, action.landingId);
+        break;
+      case "floor-opening-framing":
+        openFloorOpeningCheck(floorOpeningCheckId(action.id));
+        break;
+      case "floor-hanger-review": {
+        const { joistId, rimId, sectionId } = action;
+        openConnectionReview({ title: `Hanger · ${partLabel(project, joistId)} to ${partLabel(project, rimId)}`,
+          memberIds: [joistId, rimId], focusPair: [joistId, rimId], ownerId: sectionId });
+        break;
+      }
+      case "floor-post-loads":
+        openFloorPostCheck(action.reviewId, action.footing, action.connection, action.caps || action.bases, action.caseName);
+        break;
+      case "cpt44-anchor-trial": {
+        if (shownProposal) throw Error("Apply or discard the Workshop proposal before editing saved anchor evidence.");
+        const { trial } = action;
+        const { posts, postConnections } = floorLoadPathAnalyses(project);
+        const post = posts.find(({ id, postId }) => id === trial.reviewId && postId === trial.postId);
+        const base = post && postConnections.get(post.postId)?.find(({ jointKey }) => jointKey === "base");
+        if (!base || !prepareCpt44AnchorTrial(project, base, trial))
+          throw Error("The footing or connection record changed. Run the Workshop comparison again.");
+        setAnchorTrial({ nonce: uid(), trial });
+        openFloorPostCheck(trial.reviewId, false, "base");
+        break;
+      }
+      case "floor-footing-trial": {
+        if (shownProposal) throw Error("Apply or discard the Workshop proposal before editing saved footing evidence.");
+        const post = footingTrialPost(project, action.trial);
+        if (!post || !prepareFloorFootingTrial(project, post, action.trial))
+          throw Error("The footing or load case changed. Run the comparison again to review a current trial.");
+        setFootingTrial({ nonce: uid(), trial: action.trial });
+        openFloorPostCheck(post.id, false, "footing-trial");
+        break;
+      }
+      case "floor-roll-backing":
+        openFloorRollBacking(action.reviewId);
+        break;
+      case "floor-receiver-loads":
+        openReceivingMemberCheck(action.reviewId, action.supportId ? { supportId: action.supportId }
+          : action.roll ? "roll" : action.beam ? "beam" : action.ledger ? "ledger" : action.interiorLedger ? "interior-ledger" : action.lateral ? "lateral" : undefined);
+        break;
+      case "interior-ledger-history":
+        openInteriorLedgerHistory();
         break;
       case "wood-support":
-        inspectStock(action.id);
-        requestAnimationFrame(() => {
-          const details = inspectorFocus.scrollRef.current?.querySelector<HTMLDetailsElement>("details.wood-support");
-          if (details) {
-            details.open = true;
-            details.scrollIntoView({ block: "nearest" });
-          }
-        });
+        openWoodSupportReview(action.id, action.bearing, action.caseName);
+        break;
+      case "seat-restraint-connections":
+        openConnectionReview({ title: `Transverse blocking ${partLabel(project, action.blockId)}`, memberIds: [action.blockId] });
+        break;
+      case "joist-cuts":
+        openJoistCutReview(action.id);
         break;
       case "shelf-divider":
         setSelectionScope("part");
@@ -1865,7 +2654,6 @@ export function App() {
         }
         setBoardCutDraft({ source: project, next: purchases.length ? planBoardCutGroups(staged, purchases) : staged,
           name: action.name, plan: action.plan, parts });
-        setPlaying(false);
         setStage(null);
         setExplode(false);
         setMode("select");
@@ -1874,7 +2662,7 @@ export function App() {
         break;
       }
       case "board-placement": {
-        const group = groupedMaterials("Lumber").find(({ id }) => id === action.groupId);
+        const group = groupedMaterials("Lumber", "", true).find(({ id }) => id === action.groupId);
         if (!group) throw Error("This material changed. Explore the question again.");
         setPendingMaterial({ projectId: project.id, group, finishedLength: action.length,
           offcutId: action.offcutId, quantity: action.quantity, stock: action.stock });
@@ -1921,7 +2709,6 @@ export function App() {
         setMotionTestSelection(null);
         setStage(null);
         setExplode(false);
-        setPlaying(false);
         setPanel("motion");
         break;
       case "seat-lid-pair":
@@ -1931,7 +2718,6 @@ export function App() {
         setMotionTestSelection(null);
         setStage(null);
         setExplode(false);
-        setPlaying(false);
         setPanel("motion");
         break;
       case "motion-setup":
@@ -1968,7 +2754,6 @@ export function App() {
         setRemovalTarget(null);
         setMotionPreview({ project, value: trial.result.review.preview(0) });
         setStage(null);
-        setPlaying(false);
         setExplode(false);
         setPanel("motion");
         inspectorFocus.expand();
@@ -1987,7 +2772,6 @@ export function App() {
         setRemovalTarget(null);
         setMotionPreview({ project, value });
         setStage(null);
-        setPlaying(false);
         setExplode(false);
         setPanel("motion");
         inspectWorkspace();
@@ -2004,7 +2788,6 @@ export function App() {
         setRemovalTarget(null);
         setMotionPreview(result.review ? { project, value: result.review.preview(0) } : null);
         setStage(null);
-        setPlaying(false);
         setExplode(false);
         setPanel("motion");
         inspectorFocus.expand();
@@ -2031,7 +2814,6 @@ export function App() {
         setShownDrawerMountId(null);
         setMotionPreview({ project, value });
         setStage(null);
-        setPlaying(false);
         setExplode(false);
         setPanel("motion");
         inspectWorkspace();
@@ -2052,7 +2834,6 @@ export function App() {
         setRemovalTarget(null);
         setMotionPreview(null);
         setStage(null);
-        setPlaying(false);
         setExplode(false);
         setPanel("motion");
         inspectorFocus.scrollRef.current?.scrollTo(0, 0);
@@ -2081,8 +2862,9 @@ export function App() {
         setModal("water-fitting");
         break;
       case "subfloor-support":
-        setSubfloorTarget(action.panelId);
-        setModal("subfloor-support");
+        if (shownProposal && (action.joistComparison || action.joistDesign))
+          openAskedBuildReview({ kind: "floor-load-path", panelId: action.panelId, stageId: action.joistDesign ? "joist-design" : "joists" });
+        else openSubfloorReview(action.panelId, action.joists, action.joistSeat, action.joistRestraint, action.joistComparison, action.joistDesign);
         return;
       case "trim-sealant":
         setPanel("materials");
@@ -2126,18 +2908,26 @@ export function App() {
       case "floor-register":
         setStage(null);
         setExplode(false);
-        setPlaying(false);
         setPanel("checks");
         if (action.planId) setShownFloorRegister({ projectId: project.id, id: action.planId });
         setModal("floor-register");
         break;
+      case "hvac-layout":
+        if (shownProposal) {
+          notify("Apply or discard the Workshop proposal before editing rough-in.", true);
+          return;
+        }
+        setStage(null); setExplode(false); setBlueprint(false);
+        if (panel !== "rough-in") setPanel("checks");
+        setModal("hvac-layout");
+        return;
       case "round-duct":
-        setStage(null); setPlaying(false); setExplode(false); setPanel("checks");
+        setStage(null); setExplode(false); setPanel("checks");
         if (action.runId) setShownRoundDuct({ projectId: project.id, id: action.runId });
         setModal("round-duct");
         return;
       case "round-duct-elbow":
-        setStage(null); setPlaying(false); setExplode(false); setPanel("checks"); setModal("round-duct-elbow");
+        setStage(null); setExplode(false); setPanel("checks"); setModal("round-duct-elbow");
         return;
       case "round-duct-seal":
         setPanel("checks");
@@ -2146,6 +2936,9 @@ export function App() {
       case "roof-vent-flashing":
         setPanel("checks");
         setModal("roof-vent-flashing");
+        return;
+      case "plumbing-rough-in":
+        openPlumbingRoughIn();
         return;
       case "sink-drain":
         setSinkDrainTarget(action.drainId);
@@ -2170,7 +2963,6 @@ export function App() {
         setMotionTestSelection({ project, plan, result });
         setMotionPreview(result.review ? { project, value: result.review.preview(0) } : null);
         setStage(null);
-        setPlaying(false);
         setExplode(false);
         inspectorFocus.scrollRef.current?.scrollTo(0, 0);
         setPanel("motion");
@@ -2188,27 +2980,27 @@ export function App() {
   function reviewConnectionIntent(intent: ConnectionIntent, scope?: ConnectionReviewScope) {
     if (scope) openConnectionReview(scope);
     if (intent.kind === "wood-fastener") openFasteners(intent.planId);
+    else if (intent.kind === "partition-nailing") openPartitionNailing(intent.planId);
     else if (intent.kind === "wood-glue") {
       setGlueReview({ projectId: project.id, jointId: intent.planId, nonce: ++connectionNavigationNonce.current });
       setPanel("materials");
       setStage(null);
-      setPlaying(false);
       setExplode(false);
     }
     else if (intent.kind === "angle-connector") openConnectors(intent.planId);
     else if (intent.kind === "shelf-pin") openAttachments(intent.planId);
     else if (intent.kind === "restraint") { openRestraints(); setReviewedRestraintPlanId(intent.planId); }
     else if (intent.kind === "lid-hinge") {
-      setHingeRequest({planId:intent.planId,nonce:++connectionNavigationNonce.current}); setDisplayedHingePlanId(intent.planId); setPanel("hinges"); setStage(null); setPlaying(false); setExplode(false); setMode("select"); setSelectionScope("part");
+      setHingeRequest({planId:intent.planId,nonce:++connectionNavigationNonce.current}); setDisplayedHingePlanId(intent.planId); setPanel("hinges"); setStage(null); setExplode(false); setMode("select"); setSelectionScope("part");
     } else { inspectConnectionPiece(intent.activePieceIds[0] ?? intent.pieceIds[0]); setPanel("part"); }
     setReturnToConnections(true);
   }
   function backToConnectionReview() {
-    setPanel(liveConnectionContext ? "connections" : "part"); setStage(null); setMode("select"); setPlaying(false);
+    setPanel(liveConnectionContext ? "connections" : "part"); setStage(null); setMode("select");
   }
   function openRemovalTest(topId: string, baseId: string) {
     setRemovalTarget({ projectId: project.id, topId, baseId });
-    setMotionPreview(null); setPanel("motion"); setStage(null); setPlaying(false); setExplode(false);
+    setMotionPreview(null); setPanel("motion"); setStage(null); setExplode(false);
     setMode("select"); setSelectionScope("part"); setSelectedSectionId(null); setSelected(topId);
   }
   function backFromConnectionReview() {
@@ -2232,7 +3024,7 @@ export function App() {
       typeof update === "function" ? update(current.current) : update;
     const next = projectSchema.parse(
       ensurePartLabels(
-        recordChanges(current.current, reconcileSections(proposal)),
+        recordChanges(current.current, reconcileSections(refreshSourcedDrywall(current.current, proposal))),
       ),
     );
     undoStack.current.push(current.current);
@@ -2309,6 +3101,18 @@ export function App() {
     if (activeDimensionId === id) clearMeasurement();
     notify("Dimension removed.");
   }
+  function changeBlueprintDimensions(update: (marks: readonly BlueprintDimension[]) => BlueprintDimension[]) {
+    const revise = (live: Project) => ({
+      ...live,
+      blueprintDimensions: blueprintDimensionsSchema.parse(update(live.blueprintDimensions ?? [])),
+    });
+    if (activeChatDraft && shownProposal) {
+      if (!sameWorkshopSource(activeChatDraft.source, current.current))
+        throw Error("The project changed. Reopen the proposal before saving dimensions.");
+      draftTouched.current = true;
+      setChatDraft({ ...activeChatDraft, value: { ...shownProposal, project: revise(shownProposal.project) } });
+    } else change(revise);
+  }
   useEffect(() => {
     api("/api/health")
       .then(setHealth)
@@ -2319,31 +3123,64 @@ export function App() {
         ),
       );
   }, []);
-  function archivePreviousDraft() {
-    if (!archivedDraft.current && boot.resume) {
-      writeBrowserDraft(localStorage, PREVIOUS_DRAFT_KEY, boot.resume);
-      archivedDraft.current = true;
-      setPreviousDraft(boot.resume);
-    }
-  }
-  useEffect(() => {
-    if (!draftTouched.current) return;
-    const timer = setTimeout(() => {
-      try {
-        archivePreviousDraft();
-        writeBrowserDraft(localStorage, DRAFT_KEY, {
-          project,
-          revision: revision.current,
-        });
-      } catch {
-        notify(
-          "Browser storage is full. Export your project to keep a copy.",
-          true,
-        );
+  const flushBrowserDraft = useCallback(() => {
+    const snapshot = latestBrowserDraft.current;
+    if (!pendingBrowserWrite.current || !snapshot) return;
+    pendingBrowserWrite.current = false;
+    try {
+      writeBrowserDraft(localStorage, DRAFT_KEY, snapshot);
+    } catch {
+      if (snapshot.proposal) {
+        try {
+          const { proposal: _preview, ...working } = snapshot;
+          writeBrowserDraft(localStorage, DRAFT_KEY, working);
+          setToast({ text: "The project was saved in this browser. Storage could not fit the open preview.", error: true });
+          return;
+        } catch {
+          // The project itself could not be stored.
+        }
       }
-    }, 350);
+      setToast({ text: "Could not save the browser draft. Export your project to keep a copy.", error: true });
+    }
+  }, []);
+  const libraryRevision = revision.current;
+  useLayoutEffect(() => {
+    if (!draftTouched.current) return;
+    const proposal = chatDraft && sameWorkshopSource(chatDraft.source, project)
+      ? { threadId: chatDraft.threadId, value: { ...chatDraft.value, structuralReview: undefined, buildReview: undefined } } : undefined;
+    const latest = latestBrowserDraft.current;
+    const snapshot: BrowserDraft = {
+      project, revision: libraryRevision, saved, proposal,
+      view: {
+        showModelMeasurements,
+        selectedPartIds: selected && !selectedSectionId ? chatPicked.at(-1) === selected ? chatPicked : [selected] : [],
+        selectedSectionId, threadId, previewPartIds: proposal ? draftPicked : [],
+      },
+    };
+    const unchanged = latest?.project === project && latest.revision === libraryRevision && latest.saved === saved &&
+        latest.proposal?.value === proposal?.value && latest.proposal?.threadId === proposal?.threadId &&
+        JSON.stringify(latest.view) === JSON.stringify(snapshot.view);
+    if (!unchanged) {
+      latestBrowserDraft.current = snapshot;
+      if (!latest && boot.resume && project === boot.project) return;
+      pendingBrowserWrite.current = true;
+    }
+    if (!pendingBrowserWrite.current) return;
+    const timer = setTimeout(flushBrowserDraft, 350);
     return () => clearTimeout(timer);
-  }, [project]);
+  }, [project, libraryRevision, saved, chatDraft, showModelMeasurements, selected, selectedSectionId, chatPicked, threadId, draftPicked, boot, flushBrowserDraft]);
+  useEffect(() => {
+    const flushWhenHidden = () => {
+      if (document.visibilityState === "hidden") flushBrowserDraft();
+    };
+    window.addEventListener("pagehide", flushBrowserDraft);
+    document.addEventListener("visibilitychange", flushWhenHidden);
+    return () => {
+      window.removeEventListener("pagehide", flushBrowserDraft);
+      document.removeEventListener("visibilitychange", flushWhenHidden);
+      flushBrowserDraft();
+    };
+  }, [flushBrowserDraft]);
   useEffect(() => {
     if (modal === "projects") setDraftRecoveries(recoverableDrafts());
   }, [modal]);
@@ -2352,23 +3189,6 @@ export function App() {
     const timer = setTimeout(() => setToast(null), 6000);
     return () => clearTimeout(timer);
   }, [toast]);
-  useEffect(() => {
-    if (!playing) return;
-    const timer = setInterval(
-      () =>
-        setStage((s) => {
-          const next = (s ?? -1) + 1;
-          if (next >= project.steps.length) {
-            setPlaying(false);
-            return null;
-          }
-          setStepId(project.steps[next].id);
-          return next;
-        }),
-      1800,
-    );
-    return () => clearInterval(timer);
-  }, [playing, project.steps]);
   const undo = () => {
     if (!canLeaveWorkingDraft()) return;
     const previous = undoStack.current.pop();
@@ -2405,6 +3225,17 @@ export function App() {
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) return;
+      if (workshopWindow.current?.open) {
+        if (e.key === "Escape" && workshopWindow.current.classList.contains("plumbing-rough-in-backdrop")) {
+          e.preventDefault();
+          setModal(null);
+          setMode("select");
+        }
+        return;
+      }
+      if (e.target instanceof Element && e.target.closest("dialog")) return;
+      if (e.key === "Escape" && exportWindow.current?.matches(":popover-open")) return;
       // The mounted inspector owns its keyboard while focused. Its Escape handler
       // closes only the overlay, preserving measurement/tool state underneath.
       if (inspectorFocus.active.current) {
@@ -2473,10 +3304,20 @@ export function App() {
       [project, inventoryTick],
     );
   const cutSequences = useMemo(() => stockCutSequences(project, rows), [project, rows]);
-  const rectangularCutList = useMemo(() => modal === "export" ? exportCutList(project) : null, [modal, project]);
+  const plumbingPathProject = stage === null && !explode && (modal === "plumbing-rough-in"
+    ? plumbingDraft?.basis === project ? plumbingDraft.preview : project
+    : panel === "checks" && shownPlumbing === project.id ? project : undefined);
+  const plumbingPaths = useMemo(() => plumbingPathProject && plumbingPathProject.plumbingFixture
+    ? plumbingPreviewPaths(plumbingPathProject, plumbingPathProject.plumbingFixture) : undefined, [plumbingPathProject]);
+  const selectedCutReview = useMemo(() => {
+    if (!piece || !(piece.cutPlanes.length || piece.roundOpenings?.length || piece.rectangularOpenings?.length)) return;
+    const context = floorJoistCutContext(project, piece.id);
+    return context && reviewJoistCuts(piece, context);
+  }, [project, piece]);
+  const rectangularCutList = useMemo(() => exportOpen ? exportCutList(project) : null, [exportOpen, project]);
   const snapshotExport = useMemo(
-    () => modal === "export" ? storeSnapshotFile(project) : null,
-    [modal, project, inventoryTick],
+    () => exportOpen ? storeSnapshotFile(project) : null,
+    [exportOpen, project, inventoryTick],
   );
   const pricing = useMemo(
     () => projectPricingCoverage(project, rows, supplyPurchases),
@@ -2505,6 +3346,9 @@ export function App() {
       ? { row, pieceId: piece.id } : null;
   }, [panel, piece, panelReviews, project]);
   const printWoodSupport = useMemo(() => woodSupportGuideLines(project, woodSupport), [project, woodSupport]);
+  const printGravityBearing = useMemo(() => gravityBearingGuideLines(project, woodSupport), [project, woodSupport]);
+  const selectedBearingFocus = gravityBearingFocus?.projectId === project.id && gravityBearingFocus.pieceId === piece?.id
+    ? gravityBearingFocus : undefined;
   const roofBearing = useMemo(() => reviewGreenhouseRafterBearing(project), [project]);
   const printRafterBearing = rafterBearingGuideLines(project, roofBearing);
   const glazingProfiles = useMemo(() => reviewSunliteProfiles(project, glazingEstimate), [project, glazingEstimate]);
@@ -2514,7 +3358,6 @@ export function App() {
     if (!id) return;
     setBandingMark(null);
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     inspectWorkspace();
   }
@@ -2522,7 +3365,7 @@ export function App() {
   const everbiltRodBrackets = useMemo(() => everbiltRodBracketPurchases(project), [project]);
   const rodFlanges = useMemo(() => rodFlangePurchases(project), [project]);
   const rodSockets = useMemo(() => rodSocketPurchases(project), [project]);
-  const saunaSourcing = project.retailer === "home-depot" ? harviaKit : steel6;
+  const saunaSourcing = harviaKit;
   const saunaHeaterStock = useMemo(() => saunaHeaterPurchases(project, saunaSourcing.productId), [project, saunaSourcing]);
   const printSaunaHeater = useMemo(() => saunaHeaterGuideLines(project), [project]);
   const printSaunaVentilation = useMemo(() => saunaVentilationGuideLines(project), [project]);
@@ -2578,7 +3421,6 @@ export function App() {
     setSupportBlockDraft(fit ? { project, fit } : null);
     if (!fit) return;
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     setView((previous) => ({ preset: "iso", nonce: previous.nonce + 1 }));
     inspectWorkspace();
@@ -2687,7 +3529,6 @@ export function App() {
     setShelfDividerDraft(null);
     setMode("select");
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     setView((previous) => ({ preset: "iso", nonce: previous.nonce + 1 }));
     setSupportTraceFocus({ project, pieceId });
@@ -2710,18 +3551,18 @@ export function App() {
     const plan = project.saunaVentilationPlans?.find((row) => row.roomId === shownSaunaVentilationId);
     return panel === "sections" && plan ? saunaVentilationReview(project, plan) : null;
   }, [panel, project, shownSaunaVentilationId]);
-  const reviewScenarios = panel === "prep" || modal === "export" || printingGuide;
+  const reviewScenarios = panel === "prep" || exportOpen || printingGuide;
   const motionReviews = useMemo(
     () => projectMotionReviews(project, reviewScenarios),
     [project, reviewScenarios],
   );
   const reviewLids = hasOpeningLid &&
-    (panel === "prep" || panel === "lid-travel" || modal === "export" || printingGuide);
+    (panel === "prep" || panel === "lid-travel" || exportOpen || printingGuide);
   const lidTravelChecks = useMemo(
     () => reviewLids ? projectLidTravelChecks(project) : [],
     [project, reviewLids],
   );
-  const preparingMotionExport = modal === "export" || printingGuide;
+  const preparingMotionExport = exportOpen || printingGuide;
   const printMotions = useMemo(
     () => motionReviewLines(project, motionReviews, preparingMotionExport),
     [project, motionReviews, preparingMotionExport],
@@ -2735,7 +3576,8 @@ export function App() {
     [project],
   );
   const guideReady = guideIsCurrent(project);
-  const hasBuildParts = project.pieces.some((part) => !part.offcut);
+  const aduReview = useMemo(() => reviewAduWorkflow(project), [project]);
+  const hasBuildParts = project.pieces.some((part) => !part.offcut) || !!project.paintPlans?.length;
   const connectionReview = useMemo(() => connectionCoverage(project), [project]);
   const woodJointDetails = useMemo(() => woodJointDecisionEntries(project), [project]);
   const sillGasketReview = useMemo(() => reviewSillGaskets(project), [project]);
@@ -2764,7 +3606,6 @@ export function App() {
     setShownSubfloor({ projectId: project.id, panelId, view, joists, jointKey });
     setShownPlateSeal(null);
     setShownSillGasketId(null);
-    setPlaying(false);
     setStage(null);
     setExplode(false);
     setMotionPreview(null);
@@ -2787,7 +3628,6 @@ export function App() {
     setShownSubfloor(null);
     setShownPlateSeal({ projectId: project.id, id, drywallFace });
     setShownSillGasketId(null);
-    setPlaying(false);
     setStage(null);
     setExplode(false);
     setMotionPreview(null);
@@ -2807,6 +3647,15 @@ export function App() {
   const floorRegisterMarker = useMemo(() => shownFloorRegister?.projectId === project.id
     ? floorRegisterReviews(project).find(({ plan, issue }) => plan.id === shownFloorRegister.id && !issue)?.layout
     : undefined, [project, shownFloorRegister]);
+  const savedHvacOverlay = useMemo(() => panel === "checks" && shownHvac?.projectId === project.id
+    ? { records: hvacRoughInRecords(project), focused: shownHvac.focus ? [`hvac:${shownHvac.focus}`] : undefined }
+    : undefined, [project, panel, shownHvac]);
+  const hvacOverlay = modal === "hvac-layout"
+    ? hvacPreview?.source === project
+      ? { records: hvacPreview.records, focused: hvacPreview.focus ? [`hvac:${hvacPreview.focus}`] :
+          hvacPreview.records.filter(({ findings }) => findings.length > 0).map(({ id }) => `hvac:${id}`) }
+      : undefined
+    : savedHvacOverlay;
   const roundDuctMarker = useMemo(() => {
     if (shownRoundDuct?.projectId !== project.id) return undefined;
     const run = project.roundDuctRuns?.find(({ id }) => id === shownRoundDuct.id);
@@ -2823,7 +3672,7 @@ export function App() {
   const bearingReview = useMemo(() => bearingConnections(project, woodSupport, connectionReview), [project, woodSupport, connectionReview]);
   const supportBlockJoints = useMemo(() => fittedSupportBlockJoints(project, woodSupport, bearingReview, woodJointDetails),
     [project, woodSupport, bearingReview, woodJointDetails]);
-  const needsWoodContacts = panel === "prep" || modal === "export" || printingGuide ||
+  const needsWoodContacts = panel === "prep" || exportOpen || printingGuide ||
     (panel === "connections" && !!liveConnectionContext?.scope.modeledContactList);
   const modeledContacts = useMemo(() => needsWoodContacts
     ? reviewModeledWoodContacts(project, connectionReview, bearingReview, woodJointDetails) : undefined,
@@ -2879,6 +3728,52 @@ export function App() {
     }
   }, [project, guideReady]);
   const exportGuide = guideExport.project;
+  const printFixtureMounting = inspectFixtureMounting(exportGuide.homeDepotReferences, exportGuide.plumbingFixture?.catalog).mounting;
+  const printFastenerSteps = useMemo(() => fastenerStepsByStage(exportGuide), [exportGuide]);
+  const readingGuide = useMemo(() => guideReadingSteps(exportGuide, printFastenerSteps), [exportGuide, printFastenerSteps]);
+  const printPlacementReviews = useMemo(() => assemblyPlacementReviews(exportGuide), [exportGuide]);
+  const printPainting = useMemo(() => paintGuideLines(exportGuide), [exportGuide]);
+  const printToolRequirements = useMemo(() => exportGuide === project ? toolsReview.requirements
+    : toolChecklist(exportGuide, selectedToolsForProject(exportGuide).tools).requirements, [exportGuide, project, toolsReview]);
+  const printPartDiagrams = useMemo(() => {
+    const byStep = new Map<string, { piece: Piece; label: string }[]>();
+    const labels = new Map(exportGuide.partLabels.map(({ partId, label }) => [partId, label]));
+    for (const piece of exportGuide.pieces) {
+      const label = labels.get(piece.id);
+      if (piece.offcut || !label) continue;
+      const parts = byStep.get(piece.stepId) ?? [];
+      parts.push({ piece, label });
+      byStep.set(piece.stepId, parts);
+    }
+    return new Map([...byStep].map(([id, parts]) => [id, <AssemblyDiagram parts={parts} />]));
+  }, [exportGuide]);
+  const printToolsByStep = useMemo(() => {
+    const guideSteps = guideStepsForTools(exportGuide, printToolRequirements);
+    const byStep = new Map<string, string[]>();
+    for (const row of printToolRequirements) {
+      const onHand = toolOnHand(ownedTools, row.capability);
+      const title = `${row.name}${row.necessity === "conditional" ? " (if required)" : ""}${onHand ? ` · ${onHand}` : ""}`;
+      for (const { id } of guideSteps.get(row.capability) ?? []) {
+        const names = byStep.get(id) ?? [];
+        names.push(title);
+        byStep.set(id, names);
+      }
+    }
+    return byStep;
+  }, [exportGuide, printToolRequirements, ownedTools]);
+  const printPostConnections = useMemo(() => floorPostConnectionGuideLines(exportGuide), [exportGuide]);
+  const printJoistRestraint = useMemo(() => floorJoistRestraintGuideLines(exportGuide), [exportGuide]);
+  const exportJoistCuts = useMemo(() => floorJoistCutReviews(exportGuide), [exportGuide]);
+  const printJoistCuts = floorJoistCutGuideLines(exportGuide, exportJoistCuts);
+  const exportFloorOpenings = useMemo(() => floorOpeningReviews(exportGuide), [exportGuide]);
+  const printFloorOpenings = floorOpeningGuideLines(exportGuide, exportFloorOpenings);
+  const printOpeningHolds = floorOpeningHoldIds(exportFloorOpenings);
+  const printFloorPaths = useMemo(() => exportGuide.floorOpeningLoadPlans?.length || exportGuide.subfloorJoistPlans?.some(({ load }) => load)
+    ? floorLoadPathLines(exportGuide) : [], [exportGuide]);
+  const printDeckGuards = useMemo(() => deckGuardGuideLines(exportGuide), [exportGuide]);
+  const printGuardBays = useMemo(() => guardBayGuideLines(exportGuide), [exportGuide]);
+  const printDeckStairs = useMemo(() => stairGuideLines(exportGuide), [exportGuide]);
+  const printStairLandings = useMemo(() => stairLandingGuideLines(exportGuide), [exportGuide]);
   const printStockAvailability = useMemo(() => offcutAvailability(exportGuide), [exportGuide]);
   const printWaterSupport = useMemo(() => exportGuide.waterRuns?.length
     ? waterSupportGuideLines(waterSupportNetwork(exportGuide))
@@ -2902,7 +3797,7 @@ export function App() {
     setGuidePartFocus({ project, row, isolated: true });
     setStepId(row.stepId);
     setStage(index);
-    setPlaying(false); setExplode(false); setMode("select");
+    setExplode(false); setMode("select");
     setSelectionScope("part"); setSelected(null); setSelectedSectionId(null);
     inspectWorkspace();
   }
@@ -3004,12 +3899,17 @@ export function App() {
   const scribePanels = useMemo(() => scribeSidePanels(project), [project]);
   const bracePosts = useMemo(() => furnitureBracePosts(project), [project]);
   const selectedBrace = project.furnitureBraces?.find(({ partId }) => partId === selected);
+  const printElectrical = useMemo(() => electricalGuideLines(exportGuide), [exportGuide]);
+  const printRoughInOverlaps = useMemo(() => roughInOverlapGuideLines(exportGuide), [exportGuide]);
+  const printHvacLayout = useMemo(() => hvacGuideLines(exportGuide), [exportGuide]);
   const printRoundDuct = useMemo(() => roundDuctGuideLines(exportGuide), [exportGuide]);
   const printDuctElbows = useMemo(() => roundDuctElbowGuideLines(exportGuide), [exportGuide]);
   const printDuctSeal = useMemo(() => roundDuctSealGuidance(exportGuide), [exportGuide]);
   const printRoofVents = useMemo(() => roofVentFlashingGuideLines(exportGuide), [exportGuide]);
   const printOpeningFlashing = useMemo(() => openingFlashingGuideLines(reviewOpeningFlashings(exportGuide)), [exportGuide]);
   const printWindowWalls = useMemo(() => reviewGeneratedWindowWalls(exportGuide), [exportGuide]);
+  const printPartitions = useMemo(() => partitionGuideRows(exportGuide), [exportGuide]);
+  const printBearingWalls = useMemo(() => floorBearingPartitionReviews(exportGuide), [exportGuide]);
   const printDrywallScrews = useMemo(() => drywallScrewReport(exportGuide), [exportGuide]);
   const printDrywallTape = useMemo(() => drywallJointTapeReport(exportGuide), [exportGuide]);
   const printCutSources = useMemo(
@@ -3070,8 +3970,9 @@ export function App() {
         sources.map((sourceId) => cutStockLayoutMarkdown(exportGuide, sourceId, printCutSources)).join("\n\n")
       : "";
   }, [exportGuide, printCutSources]);
-  const printCuts = (x: Piece) =>
-    material(x.material).cuttable || pieceThroughOpenings(x).length
+  const printCuts = (x: Piece) => {
+    const hold = exportJoistCuts.find(({ id, state }) => id === x.id && state !== "within");
+    const instructions = material(x.material).cuttable || pieceThroughOpenings(x).length
       ? cutInstructionsText(
           cutInstructions(x, {
             kerf: pieceCutKerf(x),
@@ -3082,12 +3983,16 @@ export function App() {
           }),
         )
       : "";
+    return [hold && `${joistCutHold} ${hold.details[0]}`, printOpeningHolds.has(x.id) && floorOpeningHold, instructions].filter(Boolean).join("\n");
+  };
   function generateGuide() {
     safe(() => {
       const next = generateBuildGuide(project);
       change(next);
       setStepId(next.steps[0].id);
       setStage(null);
+      setDetailsOpen(true);
+      setFocusWorkspace(false);
       setPanel("step");
       notify(
         "Build guide generated from your layout. Review the inferred assembly order.",
@@ -3123,14 +4028,12 @@ export function App() {
     () => attachmentPurchaseSummaries(project),
     [project],
   );
-  const plannedFastenerPurchases = useMemo(() => fastenerPurchaseSummary(project), [project]);
   const plannedConnectorPurchases = useMemo(() => connectorPurchaseSummary(project), [project]);
   const plannedRestraintPurchases = useMemo(
     () => restraintPurchaseSummary(project),
     [project],
   );
-  const warnings = findings.filter((f) => f.severity !== "info"),
-    completed = project.steps.filter((s) => s.complete).length;
+  const warnings = findings.filter((f) => f.severity !== "info");
   const activeStepId = currentStep.id;
   const activeStepOrder = preparation.find(({ id }) => id === "order")?.items.find(({ id }) => id === activeStepId);
   const baseName =
@@ -3200,7 +4103,6 @@ export function App() {
     setSectionMotionPreview(null);
     setMode("select");
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     setSectionPartPick({ project, ids: new Set() });
   }
@@ -3282,6 +4184,7 @@ export function App() {
   }
   function select(id: string) {
     if (!id) {
+      setChatPicked([]);
       setSelectedSectionId(null);
       setSelected(null);
       return;
@@ -3320,8 +4223,8 @@ export function App() {
       });
       return;
     }
+    setChatPicked([]);
     setSelected(id);
-    setPanel("part");
   }
   const prepareMaterialPieces = useCallback((requests: readonly {
     id: MaterialId; length?: number; stockLengthAxis?: Piece["stockLengthAxis"];
@@ -3404,38 +4307,45 @@ export function App() {
     }
     showMaterialPreview(id, pendingMaterial.position ?? [0, 0, 0], placement, orientation);
   }, [pendingMaterial, project.id, showMaterialPreview]);
-  function add(id: MaterialId, name: string, position: V3 = [0, 0, 0], placement?: BoardPlacement, orientation?: MaterialOrientation) {
+  function add(id: MaterialId, name: string, position: V3 = [0, 0, 0], placement?: BoardPlacement,
+    orientation?: MaterialOrientation, catalogReference?: HomeDepotProjectReference) {
     safe(() => {
       const { next, parts } = prepareMaterial(id, position, placement, orientation);
       for (const part of parts) part.name = name;
       const [added] = parts;
-      if (placement?.kind === "offcut") change(assignOffcutToPart(next, added.id, placement.id));
-      else if (placement?.kind === "stock-cut") change(planDedicatedBoardCuts(next, parts.map(({ id }) => id)));
-      else change(next);
+      const references = next.homeDepotReferences ?? [];
+      const addedReference = catalogReference && !references.some((reference) => homeDepotReferenceKey(reference) === homeDepotReferenceKey(catalogReference))
+        ? homeDepotProjectReferences.safeParse([...references, catalogReference]) : undefined;
+      const withReference = addedReference?.success ? { ...next, homeDepotReferences: addedReference.data } : next;
+      if (placement?.kind === "offcut") change(assignOffcutToPart(withReference, added.id, placement.id));
+      else if (placement?.kind === "stock-cut") change(planDedicatedBoardCuts(withReference, parts.map(({ id }) => id)));
+      else change(withReference);
       setSelectionScope("part");
       setSelectedSectionId(null);
+      setChatPicked([]);
       setSelected(added.id);
-      setPanel("part");
       setMode("select");
       setStage(null);
-      if (modal === "place-material") setModal(null);
+      if (modal === "place-material" || modal === "catalog") setModal(null);
       notify(
         placement?.kind === "offcut" ? `${name} added from the Cut pool. The cut is in the build guide.`
           : parts.length > 1 ? `${parts.length} pieces placed. Review the stock and cut order in the build guide.`
           : placement?.kind === "stock-cut" ? `${name} placed at ${formatStockLength(placement.length)}.`
+          : addedReference?.success ? `${name} added with its Home Depot specifications.`
+          : addedReference ? `${name} added. The project has reached its saved reference limit.`
           : `${name} added.`,
       );
     });
   }
-  function replace(p: Project, rev = 0) {
+  function replace(p: Project, rev = 0, browserDraft?: BrowserDraft) {
     if (!canLeaveWorkingDraft()) return false;
     p = ensurePartLabels(projectSchema.parse(p));
     if (p.id !== current.current.id && draftTouched.current) {
       // Keep the draft being left, including edits waiting for the autosave timer.
-      const previous = { project: current.current, revision: revision.current };
+      const latest = latestBrowserDraft.current;
+      const previous = latest?.project === current.current ? latest : { project: current.current, revision: revision.current, saved };
       try {
         writeBrowserDraft(localStorage, PREVIOUS_DRAFT_KEY, previous);
-        archivedDraft.current = true;
         setPreviousDraft(previous);
       } catch {
         notify(
@@ -3452,14 +4362,29 @@ export function App() {
     revision.current = rev;
     undoStack.current = [];
     redoStack.current = [];
+    chatRequest.current?.abort();
+    chatRequest.current = null;
+    setPendingChat(null);
+    const restored = draftWorkspace(p, browserDraft);
+    setChatDraft(restored.chatDraft);
+    setChatAnswer(undefined);
+    setChatTarget(undefined);
+    setChatStarter(undefined);
+    setDraftPicked(restored.previewPartIds);
+    setThreadId(restored.threadId);
+    setChatPicked(restored.selectedPartIds);
+    if (browserDraft) setShowModelMeasurements(restored.showModelMeasurements);
+    setBookletOpen(false);
+    setTimelineLaunch(null);
+    setDesignTestsOpen(false);
     setProject(p);
     setStepId(p.steps[0].id);
-    setSelected(null);
-    setSelectedSectionId(null);
+    setSelected(restored.selectedPartIds.at(-1) ?? null);
+    setSelectedSectionId(restored.selectedSectionId);
     setAssistantTarget("");
-    setSelectionScope("part");
+    setSelectionScope(restored.selectedSectionId ? "section" : "part");
     setStage(null);
-    setSaved(rev > 0);
+    setSaved(browserDraft?.saved ?? rev > 0);
     setModal(null);
     setView((v) => ({ preset: "iso", nonce: v.nonce + 1 }));
     return true;
@@ -3482,19 +4407,21 @@ export function App() {
         return;
       }
       revision.current = record.revision;
-      setSaved(current.current === snapshot);
-      const savedDraft =
-        current.current === snapshot
-          ? projectSchema.parse(record.project)
-          : current.current;
-      if (current.current === snapshot) setProject(savedDraft);
-      try {
-        archivePreviousDraft();
-        writeBrowserDraft(localStorage, DRAFT_KEY, {
-          project: savedDraft,
-          revision: revision.current,
-        });
-      } catch {}
+      const unchanged = current.current === snapshot;
+      setSaved(unchanged);
+      draftTouched.current = true;
+      const savedDraft = unchanged ? projectSchema.parse(record.project) : current.current;
+      if (unchanged) {
+        setProject(savedDraft);
+        setChatDraft((open) => open && sameWorkshopSource(open.source, snapshot) ? { ...open, source: savedDraft } : open);
+      }
+      const latest = latestBrowserDraft.current;
+      latestBrowserDraft.current = {
+        ...(latest?.project === current.current ? latest : undefined),
+        project: savedDraft, revision: revision.current, saved: unchanged,
+      };
+      pendingBrowserWrite.current = true;
+      flushBrowserDraft();
       notify(browserWorkshop ? "Saved to this browser’s project library" : "Saved to your self-hosted project library");
     } catch (e) {
       notify((e as Error).message, true);
@@ -3593,7 +4520,6 @@ export function App() {
     if (!canLeaveWorkingDraft()) return;
     setPanel("sections");
     setStage(null);
-    setPlaying(false);
     setExplode(false);
     setSelected(null);
     setSelectedSectionId(null);
@@ -3640,24 +4566,12 @@ export function App() {
       if (f.size > 4 * 1024 * 1024)
         throw Error("Use a file smaller than 4 MB.");
       const text = await f.text();
-      if (importKind === "inventory") {
-        const target = current.current;
-        if (target.id !== targetId) throw Error("The project changed while reading the snapshot file. Import it again.");
-        const imported = mergeStoreSnapshots(target, readStoreSnapshotFile(text));
-        if (imported.changed) change(imported.project);
-        setModal(null);
-        notify(
-          `${imported.changed} store ${imported.changed === 1 ? "snapshot" : "snapshots"} imported.${imported.skipped ? ` Skipped ${imported.skipped} duplicate or older rows.` : ""}`,
-        );
-      } else {
-        const lines = parseDxf(text, dxfScale);
-        change((p) => ({ ...p, planLines: lines }));
-        setModal(null);
-        setView((v) => ({ preset: "plan", nonce: v.nonce + 1 }));
-        notify(
-          `${lines.length} DXF reference lines imported.`,
-        );
-      }
+      if (current.current.id !== targetId) throw Error("The project changed while reading the drawing. Import it again.");
+      const lines = parseDxf(text, dxfScale);
+      change((p) => ({ ...p, planLines: lines }));
+      setModal(null);
+      setView((v) => ({ preset: "plan", nonce: v.nonce + 1 }));
+      notify(`${lines.length} DXF reference lines imported.`);
     } catch (e) {
       notify((e as Error).message, true);
     }
@@ -3766,7 +4680,7 @@ export function App() {
     const rect = canvas.getBoundingClientRect();
     return x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom ? canvas : null;
   }
-  const canDropMaterial = !workspaceReviewActive && !activeFastenerLayoutPreview && !activeConnectorPreview &&
+  const canDropMaterial = !blueprint && !shownProposal && !workspaceReviewActive && !activeFastenerLayoutPreview && !activeConnectorPreview &&
     !baseRailPreview && !facePlacementPreview && !sectionTranslationPreview && panel !== "fit-stock" && stage === null && !explode;
   function pointOnWorkspace(pointer: { x: number; y: number }): V3 | undefined {
     const active = workspaceCamera.current;
@@ -3800,6 +4714,7 @@ export function App() {
     return !!point;
   }
   function requestMaterial(group: MaterialGroup, pointer?: { x: number; y: number }) {
+    if (shownProposal) { notify("Apply or discard the proposal before placing stock from the library.", true); return; }
     const target = workspaceCamera.current?.getTarget();
     const inches = (feet: number) => snap ? Math.round(feet * 12) : feet * 12;
     const center: V3 = target ? [inches(target.x), 0, inches(target.z)] : [0, 0, 0];
@@ -3811,6 +4726,7 @@ export function App() {
       return;
     }
     if (!canLeaveWorkingDraft()) return;
+    setLibraryOpen(false);
     const { preferred, canCutToLength, chooseSize } = materialPlacementOptions(group);
     if (!chooseSize && !canCutToLength) {
       add(preferred.id, group.name, position);
@@ -3871,7 +4787,39 @@ export function App() {
   function nudgeSelection(direction: number) {
     moveSelectionVertically(direction * moveIncrement);
   }
+  function openPlumbingRoughIn() {
+    if (!canLeaveWorkingDraft()) return;
+    if (shownProposal) {
+      notify("Apply or discard the Workshop proposal before editing rough-in.", true);
+      return;
+    }
+    setRoughInPick(undefined);
+    setPlumbingDraft(undefined);
+    setStage(null);
+    setExplode(false);
+    setMode("select");
+    if (panel !== "rough-in") setPanel("checks");
+    inspectWorkspace();
+    setModal("plumbing-rough-in");
+  }
   function inspectStock(id:string){setSelectionScope("part");setSelectedSectionId(null);setSelected(id);setPanel("part");inspectWorkspace();}
+  function openJoistCutReview(id: string) {
+    inspectStock(id);
+    requestAnimationFrame(() => {
+      const inspector = inspectorFocus.scrollRef.current;
+      (inspector?.querySelector(".joist-cut-review") ?? inspector?.querySelector(".cut-section"))
+        ?.scrollIntoView({ block: "nearest" });
+    });
+  }
+  function openFloorOpeningCheck(id: string) {
+    setPanel("checks");
+    inspectorFocus.expand();
+    requestAnimationFrame(() => {
+      const check = document.getElementById(id);
+      if (check instanceof HTMLDetailsElement) check.open = true;
+      (check ?? document.getElementById("floor-opening-framing"))?.scrollIntoView({ block: "start" });
+    });
+  }
   function reuseOffcut(id:string){safe(()=>{const old=current.current.pieces.find((p)=>p.id===id&&p.offcut);if(!old)return;const candidate={...old,offcut:false,name:old.name.replace(/^Offcut · /,"Reused · ")};const clear=placeWood(current.current,candidate,candidate.position);if(clear.blocked)throw Error("Choose a clear position for this offcut.");candidate.position=clear.position;change((p)=>({...p,pieces:p.pieces.map((row)=>row.id===id?candidate:row)}));inspectStock(id);notify("Offcut reused. Its original stock source is preserved.");});}
   function openPanelOffcut(offcutId: string, width?: number, length?: number) {
     if (!canLeaveWorkingDraft()) return;
@@ -3879,7 +4827,6 @@ export function App() {
     const center: V3 = target ? [target.x * 12, 0, target.z * 12] : [0, 0, 0];
     setStage(null);
     setExplode(false);
-    setPlaying(false);
     setGuidePartFocus(null);
     setShowOffcuts(false);
     setPanel("part");
@@ -3938,8 +4885,385 @@ export function App() {
       setSelected(null);
     }
   };
+  const selectedForChat = useMemo(() => shownProposal ? draftPicked : selected && !selectedSectionId
+    ? (chatPicked.at(-1) === selected ? chatPicked : [selected]).filter((id) => project.pieces.some((part) => part.id === id && !part.offcut))
+    : [], [shownProposal, draftPicked, selected, selectedSectionId, chatPicked, project.pieces]);
+  const modelDimensions = useMemo(() => showModelMeasurements
+    ? modelMeasurements(shownProposal?.project ?? project, selectedForChat, shownProposal ? null : selectedSectionId)
+    : undefined, [showModelMeasurements, shownProposal, project, selectedForChat, selectedSectionId]);
+  const visibleThread = pendingChat ?? project.workspaceChats?.find(({ id }) => id === threadId);
+  const activeAnswer = chatAnswer?.threadId === visibleThread?.id ? chatAnswer?.value : undefined;
+  function selectForChat(id: string, extend: boolean) {
+    if (!id || !(shownProposal?.project ?? project).pieces.some((part) => part.id === id && !part.offcut)) return;
+    const next = !extend ? [id] : selectedForChat.includes(id) ? selectedForChat.filter((value) => value !== id) : [...selectedForChat, id];
+    if (shownProposal) {
+      setDraftPicked(next);
+      return;
+    }
+    setSelectedSectionId(null);
+    setSelectionScope("part");
+    setChatPicked(next);
+    setSelected(next.at(-1) ?? null);
+  }
+  function clearChatSelection() {
+    if (shownProposal) { setDraftPicked([]); return; }
+    setChatPicked([]);
+    setSelected(null);
+    setSelectedSectionId(null);
+  }
+  function saveChatOnly(thread: SavedWorkshopChat) {
+    const next = saveWorkspaceThread(current.current, thread);
+    draftTouched.current = true;
+    current.current = next;
+    setProject(next);
+    setSaved(false);
+    return next;
+  }
+  function replyTo(thread: SavedWorkshopChat, text: string, pendingRequest?: string) {
+    return { ...thread, pendingRequest,
+      messages: [...thread.messages, { role: "assistant" as const, text: text.trim().slice(0, 4000) }].slice(-200) };
+  }
+  function previewGrid(input: CabinetGridInput) {
+    if (!visibleThread || chatRequest.current || !canLeaveWorkingDraft()) return;
+    if (activeChatDraft) throw Error("Apply or discard the current preview first.");
+    const source = current.current;
+    const { proposal, text } = cabinetGridProposal(source, input);
+    const recorded = saveChatOnly(replyTo(visibleThread, [text, workshopProposalReview(source, proposal, ownedTools)].filter(Boolean).join("\n\n")));
+    setChatDraft({ source: recorded, threadId: visibleThread.id, value: proposal });
+    setChatAnswer(undefined);
+    setDraftPicked([]);
+    setStage(null);
+    setExplode(false);
+    setMode("select");
+    setView(({ nonce }) => ({ preset: "iso", nonce: nonce + 1 }));
+  }
+  const legacyShelfTarget = !shownProposal ? project.ideaBindings.map((binding) => ({
+    bindingId: binding.id,
+    entryIds: binding.entries.filter(({ spec }) => spec.type === "furniture" && spec.recipe.kind === "shelf" && !spec.recipe.shelfRails).map(({ id }) => id),
+  })).find(({ entryIds }) => entryIds.length > 0) : undefined;
+  const draftChecks = useMemo(() => shownProposal && panel === "checks"
+    ? { findings: shownProposal.buildReview?.findings ?? validate(shownProposal.project), coverage: connectionCoverage(shownProposal.project) } : undefined,
+  [shownProposal, panel]);
+  const draftMaterials = useMemo(() => shownProposal && panel === "materials"
+    ? { rows: bom(shownProposal.project), supplies: supplyRows(shownProposal.project) } : undefined,
+  [shownProposal, panel]);
+  const measuredShelves = project.ideaBindings.flatMap((binding) => binding.entries.flatMap(({ id, spec, sections }) => {
+    if (spec.type !== "furniture" || !spec.recipe.bins) return [];
+    const { name, bins, width, height, depth } = spec.recipe;
+    return [{
+      id, name, bins, dimensions: { width, height, depth },
+      target: { bindingId: binding.id, entryIds: [id] }, sections,
+    }];
+  }));
+  const selectedShelfSection = selectedSectionId ??
+    (selected ? project.sections.find(({ pieceIds }) => pieceIds.includes(selected))?.id : undefined);
+  const selectedShelf = measuredShelves.find(({ sections }) => sections.some(({ sectionId }) => sectionId === selectedShelfSection));
+  const measuredShelf = selectedShelf ?? (measuredShelves.length === 1 ? measuredShelves[0] : undefined);
+  const shelfCutListStepId = measuredShelves.length
+    ? project.steps.find(({ generated }) => generated?.kind === "project-preparation")?.id
+    : undefined;
+  const emptyWorkshop = !hasBuildParts && !project.pieces.length && !shownProposal;
+  const startMeasuredShelf = emptyWorkshop && !pendingChat;
+  const showChatPanel = chatOpen && !focusWorkspace;
+  const chatActionLabel = showChatPanel ? "Hide chat" : emptyWorkshop ? "Design in chat" : "Show chat";
+  const shelfDimensionsButton = measuredShelf && !shownProposal && !pendingChat &&
+    <button type="button" className="button secondary" data-shelf-dimensions onClick={(event) => {
+      event.currentTarget.focus({ preventScroll: true });
+      shelfFormInvoker.current = event.currentTarget;
+      setModal("shelf-dimensions");
+    }}><Ruler size={15} /><span>Edit shelf dimensions</span></button>;
+  const workspaceProposal = !chatOpen || focusWorkspace ? shownProposal : undefined;
+  const showPartQuickTools = !shownProposal && !workspaceReviewActive && !activeFastenerLayoutPreview &&
+    !activeConnectorPreview && panel !== "fit-stock" && mode !== "measure" && mode !== "fastener";
+
+  function toggleWorkshopInspector() {
+    const opening = focusWorkspace || !detailsOpen;
+    if (opening && window.matchMedia("(max-width: 939px)").matches) {
+      setChatOpen(false);
+      setLibraryOpen(false);
+      enterDockedInspector.current = true;
+    }
+    setDetailsOpen(opening);
+    setFocusWorkspace(false);
+  }
+
+  function openWorkshopInspector(next: "checks" | "part" | "step", invoker: HTMLButtonElement) {
+    if (!canLeaveWorkingDraft()) return;
+    setReturnToConnections(false);
+    setReturnToPreparation(false);
+    setPanel(next);
+    setFocusWorkspace(false);
+    if (inspectorFocus.compact) inspectorFocus.expand(invoker);
+    else {
+      setDetailsOpen(true);
+      if (window.matchMedia("(max-width: 939px)").matches) setChatOpen(false);
+      requestAnimationFrame(() => {
+        inspectorFocus.inspectorRef.current?.focus({ preventScroll: true });
+        inspectorFocus.inspectorRef.current?.scrollIntoView({ block: "nearest" });
+      });
+    }
+    inspectorFocus.scrollRef.current?.scrollTo(0, 0);
+  }
+
+  function stageShelfProposal(value: WorkshopProposal, text: string, target?: WorkshopTarget, fromForm = false) {
+    const source = current.current;
+    const prior = target && source.workspaceChats?.find(({ bindingId }) => bindingId === target.bindingId);
+    const thread = prior ?? newWorkspaceThread(value.title, [], target?.bindingId);
+    const recorded = saveChatOnly(replyTo(thread, [text, workshopProposalReview(source, value, ownedTools)].filter(Boolean).join("\n\n")));
+    setChatDraft({ source: recorded, threadId: thread.id, value });
+    setChatAnswer(undefined);
+    setThreadId(thread.id);
+    setChatTarget(target);
+    setDraftPicked(fromForm ? value.focusAfterApply ?? [] : []);
+    const compact = window.matchMedia("(max-width: 939px)").matches;
+    setChatOpen(!fromForm || !compact);
+    if (fromForm && compact) setDetailsOpen(false);
+    setFocusWorkspace(false);
+    setStage(null);
+    setExplode(false);
+    setMode("select");
+    setView(({ nonce }) => ({ preset: "iso", nonce: nonce + 1 }));
+  }
+
+  function previewShelfChange(target: WorkshopTarget, bins?: ShelfBins) {
+    if (chatRequest.current || !canLeaveWorkingDraft()) return;
+    safe(() => {
+      if (activeChatDraft) throw Error("Apply or discard the current preview first.");
+      const source = current.current;
+      const value = bins ? shelfSizingProposal(source, target, bins) : shelfRepairProposal(source, target);
+      stageShelfProposal(value, bins ? value.plan?.summary ?? "" : "I added rails and bearing blocks under the shelves in this preview.", target);
+    });
+  }
+
+  function previewMeasuredShelf(dimensions: ShelfDimensions, bins: ShelfBins) {
+    if (chatRequest.current || activeChatDraft)
+      throw Error("Finish the current Workshop request or preview first.");
+    if (!canLeaveWorkingDraft()) return;
+    const existing = modal === "shelf-dimensions" ? measuredShelf : undefined;
+    if (modal === "shelf-dimensions" && !existing) throw Error("Select a measured shelf and reopen its dimensions.");
+    const changed = existing ? (["width", "height", "depth"] as const).flatMap((axis) => {
+      const before = existing.dimensions[axis];
+      const after = dimensions[axis];
+      return before !== after && before !== undefined && after !== undefined
+        ? [`${axis[0].toUpperCase() + axis.slice(1)}: ${formatPreciseInches(before)} → ${formatPreciseInches(after)}`] : [];
+    }) : [];
+    if (existing && !changed.length) throw Error("Change a shelf dimension before previewing.");
+    const source = current.current;
+    const value = shelfSizingProposal(source, existing?.target, bins, dimensions);
+    const shelfDimensionChanges = changed.length ? changed.join(" · ") : undefined;
+    shelfPreviewInvoker.current = shelfFormInvoker.current;
+    const focusAfterApply = shelfSelectionAfterSizing(source, value.project, selectedForChat);
+    stageShelfProposal({ ...value, shelfDimensionChanges, focusAfterApply },
+      value.plan?.summary ?? "", existing?.target, true);
+    setModal(null);
+    requestAnimationFrame(() => {
+      const region = document.querySelector(".workshop-canvas-proposal") ??
+        document.querySelector(".workshop-proposal-actions");
+      (region?.querySelector<HTMLButtonElement>("button:not(:disabled)"))?.focus({ preventScroll: true });
+    });
+  }
+
+  function restoreShelfPreviewFocus() {
+    const invoker = shelfPreviewInvoker.current;
+    if (!invoker) return;
+    shelfPreviewInvoker.current = null;
+    const closingFocus = document.activeElement;
+    requestAnimationFrame(() => {
+      const active = document.activeElement;
+      // A newly focused control takes precedence over restoring the shelf launcher.
+      if (active !== document.body && active !== closingFocus) return;
+      const target = invoker.isConnected ? invoker
+        : document.querySelector<HTMLButtonElement>("[data-shelf-dimensions], [data-start-measured-shelf]");
+      (target ?? projectHeading.current?.querySelector("button"))?.focus({ preventScroll: true });
+    });
+  }
+  function applyChatProposal(thread = visibleThread) {
+    if (!thread || !activeChatDraft) return;
+    safe(() => {
+      if (!sameWorkshopSource(activeChatDraft.source, current.current)) throw Error("The project changed. Discard this preview and request the layout again.");
+      const { value } = activeChatDraft;
+      if (value.blocked) throw Error(value.blocked);
+      const candidate = value.project;
+      const applied = value.shelfDimensionChanges ?? "Applied the proposal to the workshop.";
+      const guideMessage = !guideIsCurrent(candidate) ? " Open Guide to retry generation."
+        : value.buildReview?.requiresReview ? " The build guide is updated. Resolve the review findings before building."
+          : " The build guide is updated.";
+      const next = change(saveWorkspaceThread({ ...candidate, workspaceChats: current.current.workspaceChats }, replyTo({
+        ...thread,
+        bindingId: value.bindingId ?? thread.bindingId,
+        sectionIds: value.sectionIds ?? thread.sectionIds,
+      }, `${applied}${value.shelfDimensionChanges ? "." : ""}${guideMessage}`)));
+      setStepId(next.steps[0].id);
+      setChatDraft(undefined);
+      setDraftPicked([]);
+      setChatAnswer(undefined);
+      const focus = value.focusAfterApply?.filter((id) => next.pieces.some((piece) => piece.id === id && !piece.offcut)) ?? [];
+      setChatPicked(focus);
+      setSelected(focus.at(-1) ?? null);
+      setSelectedSectionId(value.shelfDimensionChanges && next.sections.some(({ id }) => id === selectedSectionId) ? selectedSectionId : null);
+      setStage(null);
+      setMode("select");
+      if (value.shelfDimensionChanges) setToast({ text: `${applied}.${guideMessage}`, aboveWorkflow: true });
+      const sites = value.concreteBaseSites?.filter(({ wind }) => !!wind) ?? [];
+      restoreShelfPreviewFocus();
+      if (sites.length) {
+        const { posts, postConnections } = floorLoadPathAnalyses(next);
+        const drafts = sites.flatMap(({ baseId, postId, wind }) => {
+          const post = posts.find((row) => row.postId === postId);
+          const joint = postConnections.get(postId)?.find(({ jointKey, otherId }) => jointKey === "base" && otherId === baseId);
+          const draft = post && joint && wind && createFloorPostWindDraft(next, post.id, joint, wind);
+          return draft ? [draft] : [];
+        });
+        const focus = drafts.at(-1);
+        setPostWindDrafts((previous) => [...previous.filter(({ reviewId }) => !drafts.some((draft) => draft.reviewId === reviewId)), ...drafts]);
+        if (focus) openFloorPostCheck(focus.reviewId, false, "base");
+      }
+    });
+  }
+  function discardChatProposal(thread = visibleThread) {
+    if (!thread) return;
+    saveChatOnly(replyTo(thread, "The proposal was discarded."));
+    setChatDraft(undefined);
+    setDraftPicked([]);
+    setChatAnswer(undefined);
+    restoreShelfPreviewFocus();
+  }
+  async function sendWorkshopMessage(text: string, floorBacking?: { sectionId: string; layout: FloorNailLayout }, images?: PlannerImage[]) {
+    if (chatRequest.current || !canLeaveWorkingDraft()) return;
+    const source = current.current;
+    const prior = visibleThread ?? newWorkspaceThread(text, [], chatTarget?.bindingId);
+    const message: ChatMessage = { role: "user", text, ...(images?.length ? { imageNames: images.map(({ name }) => name) } : {}) };
+    const thread: SavedWorkshopChat = { ...prior, messages: [...prior.messages, message].slice(-199) };
+    const request = text.trim().replace(/[.!]+$/, "");
+    if (!images?.length && activeChatDraft && /^(?:apply(?: the (?:proposal|plan|changes))?|add it|accept(?: the proposal)?)$/i.test(request)) {
+      applyChatProposal(thread);
+      return;
+    }
+    if (!images?.length && activeChatDraft && /^(?:discard|cancel)(?: (?:it|the (?:proposal|plan)))?$/i.test(request)) {
+      discardChatProposal(thread);
+      return;
+    }
+    const controller = new AbortController();
+    chatRequest.current = controller;
+    setChatAnswer(undefined);
+    setPendingChat(thread);
+    try {
+      const target = chatTarget ?? (prior.bindingId && source.ideaBindings.some(({ id }) => id === prior.bindingId) ? { bindingId: prior.bindingId } : undefined);
+      const reply = floorBacking ? partitionBackingTurn(source, shownProposal, floorBacking.sectionId, undefined, floorBacking.layout)
+        : await workshopTurn({ project: source, proposal: shownProposal, target, prompt: text, images,
+        thread: prior, cabinetGrid: activeAnswer?.kind === "cabinet-grid" ? activeAnswer.value : undefined,
+        selected: selectedForChat, stepId: activeStepId, findings,
+        selectedSectionId: selectedSectionId ?? source.sections.find(({ pieceIds }) => selected && pieceIds.includes(selected))?.id ?? null,
+        signal: controller.signal, owned: ownedTools });
+      if (controller.signal.aborted || current.current.id !== source.id) return;
+      if (current.current !== source) throw Error("The project changed while I was working. Send the request again against the current model.");
+      const summary = reply.proposal && reply.proposal !== shownProposal ? workshopProposalReview(source, reply.proposal, ownedTools) : "";
+      const response = replyTo(thread, [reply.text, summary].filter(Boolean).join("\n\n"), reply.pendingRequest);
+      const recorded = saveChatOnly(response);
+      if (reply.proposal || shownProposal) setChatDraft({ source: recorded, threadId: thread.id, value: (reply.proposal ?? shownProposal)! });
+      if (reply.proposal && !shownProposal) {
+        setStage(null);
+        setExplode(false);
+        setMode("select");
+        setView(({ nonce }) => ({ preset: "iso", nonce: nonce + 1 }));
+      }
+      if (reply.selected) {
+        if (reply.proposal || shownProposal) setDraftPicked(reply.selected);
+        else {
+          setChatPicked(reply.selected);
+          setSelected(reply.selected.at(-1) ?? null);
+          setSelectedSectionId(null);
+          setSelectionScope("part");
+          setMode("select");
+          setStage(null);
+        }
+      }
+      if (reply.answer) setChatAnswer({ threadId: thread.id, value: reply.answer });
+      setThreadId(thread.id);
+    } catch (error) {
+      if (!controller.signal.aborted && current.current.id === source.id) {
+        const canKeepPreview = current.current === source;
+        const recorded = saveChatOnly(replyTo(thread, error instanceof Error ? error.message : "I couldn't complete that request.", prior.pendingRequest));
+        if (shownProposal && canKeepPreview)
+          setChatDraft({ source: recorded, threadId: thread.id, value: shownProposal });
+        setThreadId(thread.id);
+      }
+    } finally {
+      if (chatRequest.current === controller) {
+        chatRequest.current = null;
+        setPendingChat(null);
+      }
+    }
+  }
+  function playSelectedMotion(opening: boolean) {
+    if (!quickMotionPlan || shownProposal) return;
+    safe(() => {
+      const result = runMotionTest(project, quickMotionPlan, quickMotionPlan.testSetup);
+      if (!result.review) throw Error(result.error ?? "Check the motion setup first.");
+      const review = result.review;
+      const end = motionReviewTravel(review);
+      const from = activeQuickMotion?.value.travel ?? 0;
+      const stop = review.playbackLimit(from, opening ? end : 0);
+      const show = (travel: number, finished: boolean) => setQuickMotion({
+        project, planId: quickMotionPlan.id, opening, moving: !finished,
+        value: {
+          ...review.preview(travel, finished ? stop.inspectAt : undefined, finished ? stop.siteFaceId : undefined, finished ? stop.phase : undefined),
+          uncertainLimit: finished && stop.uncertain,
+          clearanceStop: finished ? stop.clearanceStop : undefined,
+          gapEndpoints: finished ? stop.gapEndpoints : undefined,
+        },
+      });
+      setStage(null);
+      setExplode(false);
+      setMotionPreview(null);
+      setLidMotionPreview(null);
+      setSectionMotionPreview(null);
+      show(from, from === stop.travel);
+      quickPlayback.play(from, stop.travel, end, show);
+    });
+  }
+  function launchTimeline(id?: string, returnToBooklet = false, partId?: string) {
+    setBookletOpen(false);
+    setTimelineLaunch({ stepId: id, partId, returnToBooklet });
+  }
+  function showGuideStep(id: string) {
+    setBookletOpen(false);
+    setDetailsOpen(true);
+    setFocusWorkspace(false);
+    if (guidePartFocus) exitGuidePartView();
+    setStepId(id);
+    setPanel("step");
+    setStage(project.steps.findIndex((step) => step.id === id));
+  }
+  const notification = toast && ((modal !== "cut" && modal !== "board-cut-list") || toast.error) && (
+    <div className={`toast ${toast.error ? "error" : ""}`} role="status">
+      {toast.error ? (
+        <AlertTriangle size={17} />
+      ) : (
+        <CheckCircle2 size={17} />
+      )}
+      <span>{toast.text}</span>
+      <button
+        aria-label="Dismiss notification"
+        onClick={() => setToast(null)}
+      >
+        <X size={14} />
+      </button>
+    </div>
+  );
+  const checkProject = shownProposal?.project ?? project;
+  const showStairPlanner = deckStairTarget.nonce > 0 || !!checkProject.deckStairFlights?.length;
+  const stairPlanner = <DeckStairPanel key={`${project.id}/stairs/${deckStairTarget.nonce}`} project={checkProject}
+    initial={deckStairTarget} focused={deckStairTarget.nonce > 0}
+    onSplit={openStairLanding}
+    onSave={shownProposal ? undefined : (upper, lower, input) => safe(() => change((live) => saveDeckStair(live, upper, lower, input)))} />;
   return (
     <div className={`app-shell${labelPrint ? " printing-part-labels" : ""}`}
+      data-chat-open={chatOpen && !focusWorkspace}
+      data-details-open={detailsOpen && !focusWorkspace}
+      data-bottom-open={bottomOpen && !focusWorkspace}
+      data-workspace-focus={focusWorkspace}
+      data-chat-proposal={!!shownProposal}
       onDragEnter={projectDrag}
       onDragOver={projectDrag}
       onDragLeave={(event) => {
@@ -3989,7 +5313,14 @@ export function App() {
             <Settings2 size={18} />
           </button>
           <button
-            onClick={() => setModal("export")}
+            type="button"
+            popoverTarget={nativePopover ? "workshop-export" : undefined}
+            aria-controls="workshop-export"
+            aria-expanded={exportOpen}
+            onClick={(event) => {
+              exportTrigger.current = event.currentTarget;
+              if (!nativePopover) setExportOpen(!exportOpen);
+            }}
             className="button secondary"
             aria-label="Export"
           >
@@ -4008,20 +5339,36 @@ export function App() {
           </button>
         </div>
       </header>
-      <aside className="library">
+      <WorkshopChat project={shownProposal?.project ?? project} saved={project.workspaceChats ?? []} thread={visibleThread} selected={selectedForChat} busy={!!pendingChat}
+        starter={chatStarter} onBrowseIdeas={() => setModal("project-ideas")}
+        onSelect={selectForChat} onClear={clearChatSelection} onThread={(id) => {
+          setChatTarget(undefined); setChatAnswer(undefined); setDraftPicked([]); setThreadId(id);
+        }}
+        answer={activeAnswer?.kind === "build" ? <BuildQuestionResult answer={activeAnswer.value} compact onAction={(action) => safe(() => openAskedBuildReview(action))} />
+          : activeAnswer?.kind === "connection" ? <ConnectionQuestionResult answer={activeAnswer.value} preview={!!shownProposal} onAction={(action) => safe(() => openAskedConnection(action))} />
+          : activeAnswer?.kind === "cabinet-grid" ? <CabinetGridForm key={visibleThread?.messages.length} initial={activeAnswer.value} onPreview={previewGrid} />
+          : shownProposal?.buildReview ? <BuildQuestionResult answer={shownProposal.buildReview.answer} compact onAction={(action) => safe(() => openAskedBuildReview(action))} /> : undefined}
+        proposal={shownProposal ?? (activeChatDraft ? { title: activeChatDraft.value.title, blocked: "The project changed. Discard this preview before applying another proposal." } : undefined)}
+        reviewRequired={shownProposal?.buildReview?.requiresReview}
+        onRestorePlacements={shownProposal && restorableProposalPlacements(project, shownProposal.project, selectedForChat).length
+          ? () => void sendWorkshopMessage("Restore selected placements") : undefined}
+        onApply={() => applyChatProposal()} onDiscard={() => discardChatProposal()}
+        onSubmit={(text, images) => void sendWorkshopMessage(text, undefined, images)} onCancel={() => chatRequest.current?.abort()} />
+      <aside id="workshop-library" className="library workshop-library" hidden={!libraryOpen}>
         <div className="library-heading">
           <h2>Library</h2>
-          <button
-            className="icon-button"
-            aria-label="Import a plan"
-          onClick={() => {
-            setImportKind("project");
-            setModal("import");
-          }}
-          >
-            <ArrowDownToLine size={18} />
-          </button>
+          <button type="button" className="icon-button" aria-label="Close library" onClick={() => setLibraryOpen(false)}><X size={16} /></button>
+
         </div>
+        <button type="button" className="button secondary cabinet-grid-start" onClick={() => setModal("project-ideas")}>
+          <Search size={15} /> Browse home projects
+        </button>
+        <button type="button" className="button secondary cabinet-grid-start" disabled={!!pendingChat} onClick={() => {
+          setLibraryOpen(false);
+          setChatOpen(true);
+          setFocusWorkspace(false);
+          void sendWorkshopMessage("Plan a cabinet grid");
+        }}><Layers3 size={15} /> Cabinet grid</button>
         <div className="segmented">
           <button
             className={library === "parts" ? "active" : ""}
@@ -4132,12 +5479,12 @@ export function App() {
             </button>
             <button
               className="button secondary full"
-              onClick={() => setModal("studies")}
+              onClick={() => { setStudyId("storage-banquette"); setModal("studies"); }}
             >
               <Layers3 size={16} />
-              Explore whole builds
+              Browse example builds
             </button>
-            <button className="text-button" onClick={() => setModal("new")}>
+            <button className="text-button" onClick={() => replace(blank())}>
               <Plus size={15} />
               Start a new project
             </button>
@@ -4145,12 +5492,8 @@ export function App() {
         )}
       </aside>
       <main className="workbench">
-        <div className="project-heading">
+        <div className="project-heading" ref={projectHeading}>
           <div>
-            <div className="eyebrow">
-              <span className="green-dot" />
-              YOUR NEXT GOOD BUILD
-            </div>
             <h1 aria-label={project.name}>
               {project.name}
               <button
@@ -4158,12 +5501,12 @@ export function App() {
                 title="Project settings"
                 onClick={() => setModal("settings")}
               >
-                <ChevronDown size={18} />
+                <Settings2 size={16} />
               </button>
             </h1>
-            <p>Big ideas start with the first piece.</p>
           </div>
-          <div className="design-actions">
+          <div className="design-actions" data-empty-workshop={emptyWorkshop || undefined}
+            data-inspector-returnable={inspectorFocus.returnable || undefined}>
             <button
               className="button secondary zone-button"
               onClick={() => setModal("zone")}
@@ -4173,17 +5516,45 @@ export function App() {
                 ? `${format(project.workZone.width)} W × ${format(project.workZone.depth)} D × ${format(project.workZone.height)} H`
                 : "Set work zone"}
             </button>
-            <button className="button ai-button" onClick={() => openIdea()}>
-              <Sparkles size={16} />
-              Plan an idea
+            <button type="button" className="icon-button workshop-view-toggle workshop-empty-entry" aria-label="Import a plan"
+              onClick={() => {
+                setImportKind("project"); setLibraryOpen(false); setModal("import");
+              }}><ArrowDownToLine size={16} /><span>Import a plan</span></button>
+            <button type="button" className="icon-button workshop-view-toggle workshop-empty-entry" aria-label={chatActionLabel}
+              aria-controls="workshop-chat" aria-expanded={showChatPanel}
+              onClick={() => {
+                const opening = !showChatPanel;
+                if (opening && window.matchMedia("(max-width: 939px)").matches) {
+                  setDetailsOpen(false);
+                  setLibraryOpen(false);
+                }
+                enterEmptyChat.current = opening && emptyWorkshop;
+                setChatOpen(opening);
+                setFocusWorkspace(false);
+              }}><MessageSquare size={17} /><span>{chatActionLabel}</span></button>
+            <button type="button" className="button secondary workshop-add" aria-controls="workshop-library" aria-expanded={libraryOpen}
+              onClick={() => setLibraryOpen((open) => !open)}><Plus size={16} /> Add <ChevronDown size={13} /></button>
+            <button type="button" className="icon-button workshop-view-toggle workshop-inspector-toggle"
+              ref={inspectorLauncher} data-inspector-launcher
+              aria-label={detailsOpen && !focusWorkspace ? "Hide inspector" : "Show inspector"}
+              aria-controls="workshop-inspector" aria-expanded={detailsOpen && !focusWorkspace}
+              onClick={toggleWorkshopInspector}><PanelRight size={17} /><span>Inspector</span></button>
+            <button type="button" className="icon-button workshop-view-toggle" aria-label={focusWorkspace ? "Exit focus mode" : "Focus workspace"}
+              aria-pressed={focusWorkspace} onClick={() => { setFocusWorkspace(!focusWorkspace); setLibraryOpen(false); }}>
+              {focusWorkspace ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
             </button>
-            <button
-              type="button"
-              className="button secondary inspector-focus-toggle"
-              aria-controls="workshop-inspector"
-              aria-expanded={inspectorFocus.focused}
+            <button type="button" className="button secondary inspector-focus-toggle"
+              data-inspector-return={inspectorFocus.returnable || undefined}
+              aria-controls="workshop-inspector" aria-expanded={inspectorFocus.focused}
               title={inspectorFocus.returnable ? "Return to inspector" : "Expand inspector"}
-              onClick={inspectorFocus.expand}
+              onClick={(event) => {
+                setFocusWorkspace(false);
+                if (inspectorFocus.returnable) inspectorFocus.expand();
+                else {
+                  setDetailsOpen(true);
+                  inspectorFocus.expand(event.currentTarget);
+                }
+              }}
             ><Expand size={14} />{inspectorFocus.returnable ? "Return to inspector" : "Expand inspector"}</button>
           </div>
         </div>
@@ -4197,6 +5568,8 @@ export function App() {
                   : `Layout preview · ${activeFastenerLayoutPreview.candidateIds.length} new positions · ${activeFastenerLayoutPreview.selectedCandidateIds.length} selected`}
               </span>
               <button type="button" onClick={() => {
+                setFocusWorkspace(false);
+                setDetailsOpen(true);
                 inspectorFocus.expand();
                 const section = centeredEntryPreview ? ".fastener-centered-preview" : contactRowPreview ? ".fastener-strip-preview" : ".fastener-layout-panel";
                 requestAnimationFrame(() => document.querySelector(section)?.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -4334,7 +5707,13 @@ export function App() {
                   Edit obstruction
                 </button>
               )}
-              {panel === "motion" && !activeRemoval && (
+              {activeQuickMotion && <div className="quick-door-actions" role="group" aria-label={movingPart === "door" ? "Door motion" : "Drawer motion"}>
+                <button type="button" disabled={activeQuickMotion.moving && activeQuickMotion.opening}
+                  onClick={() => playSelectedMotion(true)}>Open {movingPart}</button>
+                <button type="button" disabled={(activeQuickMotion.moving && !activeQuickMotion.opening) || (!activeQuickMotion.moving && activeQuickMotion.value.travel === 0)}
+                  onClick={() => playSelectedMotion(false)}>Close {movingPart}</button>
+              </div>}
+              {panel === "motion" && !activeRemoval && !activeQuickMotion && (
                 <button type="button" onClick={() => inspectorFocus.expand()}>Return to motion controls</button>
               )}
               {activeRemoval && <button type="button" onClick={() => inspectorFocus.expand()}>Return to removal controls</button>}
@@ -4344,6 +5723,8 @@ export function App() {
                 requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }));
               }}>{{ bench: "Return to bench carry-in", casework: "Return to casework tip-up", route: "Return to installation route", banding: "Return to edge banding" }[activeSectionMotion.target]}</button>}
               <button type="button" className="button" onClick={() => {
+                quickPlayback.cancel();
+                setQuickMotion(undefined);
                 setMotionPreview(null);
                 setSectionMotionPreview(null);
               }}>Exit preview</button>
@@ -4388,8 +5769,7 @@ export function App() {
               })}>Add fitted blocking</button>
               <button type="button" className="button" onClick={() => {
                 setSubfloorBlockDraft(null);
-                setSubfloorTarget(subfloorBlock.panelId);
-                setModal("subfloor-support");
+                openSubfloorReview(subfloorBlock.panelId);
               }}>Back to support check</button>
             </section>
           )}
@@ -4431,7 +5811,7 @@ export function App() {
               </button>
             </div>
           )}
-        <div className="workspace-toolbar" data-preview={workspaceReviewActive || !!activeFastenerLayoutPreview || !!activeConnectorPreview || panel === "fit-stock"}>
+        <div className="workspace-toolbar" data-preview={blueprint || workspaceReviewActive || !!activeFastenerLayoutPreview || !!activeConnectorPreview || panel === "fit-stock"}>
           <div className="scene-tools" role="toolbar" aria-label="Model tools">
             {(
               [
@@ -4476,6 +5856,19 @@ export function App() {
                 <t.icon size={18} />
               </button>
             ))}
+            <button type="button" aria-label="Show measurements" title="Show overall or selected part measurements"
+              aria-pressed={showModelMeasurements} className={showModelMeasurements ? "active" : ""}
+              onClick={() => {
+                draftTouched.current = true;
+                setShowModelMeasurements((value) => !value);
+                if (!showModelMeasurements) {
+                  if (mode === "measure" || mode === "trace-wall") setMode("select");
+                  setStage(null);
+                  setExplode(false);
+                }
+              }}>
+              <Ruler size={16} /> <span className="model-measurement-toggle-label">Dimensions</span>
+            </button>
             <button
               aria-label="Select whole sections"
               title="Select and transform an entire section"
@@ -4491,7 +5884,7 @@ export function App() {
             </button>
             <button type="button" aria-label="Test movement" title="Test door, lid or drawer movement"
               className={panel === "motion" ? "active" : ""}
-              onClick={() => { if (activeRemoval) setMotionPreview(null); setRemovalTarget(null); setPanel("motion"); setStage(null); setPlaying(false); setExplode(false); }}>
+              onClick={() => { if (activeRemoval) setMotionPreview(null); setRemovalTarget(null); setPanel("motion"); setStage(null); setExplode(false); }}>
               <DoorOpen size={18} />
             </button>
             <i />
@@ -4521,7 +5914,43 @@ export function App() {
               <Magnet size={18} />
             </button>
           </div>
-          <div className="view-tools">
+          <div className="view-tools" role="group" aria-label="View controls">
+            <button type="button" className="design-tests-toggle" title="Test airflow, heat, rain, water, and paint"
+              disabled={!!shownProposal} onClick={() => setDesignTestsOpen(true)}>
+              <FlaskConical size={15} aria-hidden="true" /> Design Tests
+            </button>
+            <button type="button" className="blueprint-toggle" aria-pressed={blueprint}
+              title="Toggle blueprint view" onClick={() => setBlueprint((enabled) => !enabled)}>
+              <DraftingCompass size={16} aria-hidden="true" /> Blueprint
+            </button>
+            {!blueprint && <>
+            {!shownProposal && project.fastenerPlans.length > 0 && panel !== "fasteners" && (
+              <select className="fastener-surface-select" aria-label="Fastener display"
+                title="Show planned head finishes or drilling marks"
+                value={fastenerSurfaceView} onChange={(event) => {
+                  if (event.target.value === "edit") openFasteners();
+                  else setFastenerSurfaceView(event.target.value as FastenerSurfaceView);
+                }}>
+                <option value="finished">Screw heads</option>
+                <option value="drilling">Drilling marks</option>
+                <option value="off">Hide fasteners</option>
+                <option value="edit">Edit screw plans</option>
+              </select>
+            )}
+            {!shownProposal && cabinetMotions.length > 0 && <select className="cabinet-motion-select" aria-label="Test a cabinet door or drawer"
+              value={cabinetMotions.some(({ id }) => id === quickMotionPlan?.id) ? quickMotionPlan?.id : ""}
+              onChange={(event) => {
+                const plan = cabinetMotions.find(({ id }) => id === event.target.value);
+                setSelectionScope("part");
+                setSelectedSectionId(null);
+                setSelected(plan?.memberIds[0] ?? null);
+                setStage(null);
+                setMode("select");
+                setExplode(false);
+              }}>
+              <option value="">Test a door or drawer</option>
+              {cabinetMotions.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            </select>}
             <button type="button" aria-label="Trace a wall" title="Frame a wall along two points"
               className={mode === "trace-wall" && !readingOutline ? "active" : ""}
               aria-pressed={mode === "trace-wall" && !readingOutline}
@@ -4565,15 +5994,33 @@ export function App() {
             >
               <Expand size={16} />
             </button>
+            </>}
           </div>
         </div>
         <div
           className="canvas-wrap"
+          data-blueprint={blueprint || undefined}
           ref={viewport}
         >
-          <SceneBoundary>
+          {blueprint && <BlueprintSheet key={project.id} project={shownProposal?.project ?? project}
+            selection={selectedForChat} onSelect={selectForChat}
+            proposal={!!shownProposal} onChangeDimensions={changeBlueprintDimensions} />}
+          <div className="workspace-model" inert={blueprint}>
+          {shownProposal ? <SceneBoundary fallback={shownProposal.project.pieces.some(isCabinetElevationPart)
+            ? <CabinetElevation pieces={shownProposal.project.pieces} /> : undefined}>
+            <Scene project={shownProposal.project} mode="rotate" selected={null}
+              modelDimensions={modelDimensions?.dimensions}
+              selectedPartIds={new Set(selectedForChat)} selectedSectionId={null}
+              onSelect={(id) => id ? selectForChat(id, false) : clearChatSelection()}
+              onToggleSelection={(id) => selectForChat(id, true)}
+              onMove={() => {}} onSectionMove={() => {}} onCamera={() => {}}
+              snap={false} explode={false} xray={xray} stage={null} view={view} fitToView animateView />
+            <div className="workshop-proposal-badge" role="status">Proposal preview</div>
+          </SceneBoundary> : <SceneBoundary fallback={project.pieces.some(isCabinetElevationPart)
+            ? <CabinetElevation pieces={project.pieces} poses={activeMotionPreview?.pieces} /> : undefined}>
             <Scene
               project={project}
+              modelDimensions={mode !== "measure" && !explode && stage === null ? modelDimensions?.dimensions : undefined}
               materialDropMarker={materialDropMarker}
               showOffcuts={!shownCheckArea && !pickingSectionParts && showOffcuts}
               readOnly={!!shownCheckArea || !!activeGuidePart || !!activeFastenerLayoutPreview || !!activeConnectorPreview || !!baseRailPreview || !!facePlacementPreview || !!partElevationPreview || !!sectionTranslationPreview || (panel === "fit-stock" && mode !== "fit-face")}
@@ -4629,11 +6076,16 @@ export function App() {
               shownRimSeal={visibleRimSeal?.cuts}
               shownRoofValley={panel === "checks" && roofValleyMarker ? [roofValleyMarker.start, roofValleyMarker.end] : undefined}
               floorRegister={modal === "floor-register" ? floorRegisterDraft : panel === "checks" ? floorRegisterMarker : undefined}
-              roundDuct={modal === "round-duct" ? roundDuctDraft : panel === "checks" ? roundDuctMarker : undefined}
+              roughIn={panel === "rough-in" && modal === "plumbing-rough-in"
+                ? { ...roughIn.scene, records: roughIn.scene.records.filter(({ trade, reference }) => trade !== "plumbing" || reference) }
+                : panel === "rough-in" ? roughIn.scene : undefined}
+              hvacOverlay={hvacOverlay}
+              roundDuct={modal === "round-duct" ? roundDuctDraft : panel === "checks" && !hvacOverlay ? roundDuctMarker : undefined}
               ductElbow={modal === "round-duct-elbow" ? ductElbowDraft : panel === "checks" ? ductElbowMarker : undefined}
               shownRoofVent={panel === "checks" ? roofVentMarker : undefined}
               shownOpeningFlashing={panel === "opening-flashing" && openingFlashingPreview?.project === project
                 ? openingFlashingPreview.value : undefined}
+              plumbingPaths={shownProposal ? undefined : plumbingPaths}
               shownPlumbingVentLayout={shownVentDatums}
               shownDryerDuctLayout={shownDryerDuct}
               shownCheckArea={shownCheckArea}
@@ -4641,6 +6093,8 @@ export function App() {
               showRestraints={panel === "restraints"}
               driverAccessPreview={activeDriverPreview}
               showFasteners={panel === "fasteners" && !explode && stage === null}
+              fastenerSurfaceView={!shownProposal && !explode && stage === null && !workspaceReviewActive && !guidePartFocus
+                ? fastenerSurfaceView : "off"}
               fastenerLayoutPreview={activeFastenerLayoutPreview}
               focusedFastenerLocationId={focusedFastenerLocation?.projectId === project.id && focusedFastenerLocation.planId === selectedFastenerPlanId ? focusedFastenerLocation.locationId : null}
               selectedFastenerPlanId={project.fastenerPlans.some((plan) => plan.id === selectedFastenerPlanId) ? selectedFastenerPlanId : null}
@@ -4666,7 +6120,7 @@ export function App() {
                 setSelectedSectionId(null);
                 setSelectionScope("part");
               }}
-              selected={activeGuidePart?.row.pieceId ?? (shownCheckArea ? null : selected)}
+              selected={activeGuidePart?.row.pieceId ?? (panel === "rough-in" ? roughIn.scene.partId ?? null : shownCheckArea ? null : selected)}
               selectedSectionId={shownCheckArea ? null : selectedSectionId}
               onSectionMove={(id, origin, delta, previewed) => safe(() => {
                 const active = current.current;
@@ -4676,6 +6130,8 @@ export function App() {
                 moveWholeSection(id, snap && !previewed ? snapSectionOrigin(active, id, origin, rotation) : origin, rotation);
               })}
               onSelect={pickingSectionParts ? toggleSectionPart : select}
+              selectedPartIds={new Set(selectedForChat)}
+              onToggleSelection={!pickingSectionParts && mode === "select" && selectionScope === "part" ? (id) => selectForChat(id, true) : undefined}
               groupPartIds={pickingSectionParts?.ids}
               onMove={(id, position, rotation) => move(id, position, rotation, true)}
               interferenceIds={activeDriverPreview?.blockerIds ?? findings.find((finding)=>finding.id==="collision")?.pieceIds}
@@ -4689,12 +6145,15 @@ export function App() {
               } : undefined}
               outlineReferenceLines={readingOutline && outlineTrace.source === "pdf" ? pdfPlanLines : undefined}
               onWallTracePoint={pickWallTracePoint}
-              measurement={mode === "measure"
+              measurement={pickingRoughIn ? undefined : mode === "measure"
                 ? { ...measurement, label: activeDimension?.name }
                 : !workspaceReviewActive && !explode && stage === null && activeDimensionPoints?.a && activeDimensionPoints.b
                   ? { a: activeDimensionPoints.a, b: activeDimensionPoints.b, label: activeDimension?.name }
                   : undefined}
-              onMeasurePoint={pickMeasurementPoint}
+              onMeasurePoint={pickingRoughIn ? (point, anchor) => {
+                pickRoughInPoint();
+                pickingRoughIn(point, anchor);
+              } : pickMeasurementPoint}
               snap={snap}
               explode={explode}
               xray={xray}
@@ -4702,7 +6161,19 @@ export function App() {
               view={view}
               onCamera={onCamera}
             />
-          </SceneBoundary>
+          </SceneBoundary>}
+
+          {modelDimensions && mode !== "measure" && !explode && stage === null && (
+            <aside className="model-measurement-summary" aria-label="Model measurements" data-scope={modelDimensions.scope}>
+              <strong>{modelDimensions.title}</strong>
+              {modelDimensions.dimensions.length ? <ul>
+                {modelDimensions.dimensions.map((dimension) => <li key={dimension.key}>
+                  {modelDimensionText(dimension)} {dimension.detail && <small>{dimension.detail}</small>}
+                </li>)}
+              </ul> : <p>Add a part to see its measurements.</p>}
+            </aside>
+          )}
+
           <div className="scene-bottom">
             <div className="view-switch">
               {["iso", "front", "top"].map((v) => (
@@ -4724,7 +6195,7 @@ export function App() {
               ))}
             </div>
             <span className="orbit-hint">
-              {fittedFacePick ? `Click a retained face of ${partLabel(project, fittedFacePick.pieceId)}. Escape cancels.` : workspaceReviewActive || activeFastenerLayoutPreview || activeConnectorPreview || panel === "fit-stock" ? "Drag to orbit · Scroll to zoom" : entrancePick ? `Click a retained face of ${partLabel(project, entrancePick.headPieceId)}. Escape cancels.` : mode === "lift" ? "Drag a part up/down to lift · Alt + ↑/↓ to nudge" : mode === "trace-wall" ? "Right-drag to orbit · Scroll to zoom" : "Drag to move · Alt-drag to lift · Shift-drag to rotate · Right-drag to orbit"}
+              {pickingRoughIn ? "Click a point on the canvas · Right-drag to orbit" : fittedFacePick ? `Click a retained face of ${partLabel(project, fittedFacePick.pieceId)}. Escape cancels.` : workspaceReviewActive || activeFastenerLayoutPreview || activeConnectorPreview || panel === "fit-stock" ? "Drag to orbit · Scroll to zoom" : entrancePick ? `Click a retained face of ${partLabel(project, entrancePick.headPieceId)}. Escape cancels.` : mode === "lift" ? "Drag a part up/down to lift · Alt + ↑/↓ to nudge" : mode === "trace-wall" ? "Right-drag to orbit · Scroll to zoom" : "Drag to move · Right-drag to turn the view"}
             </span>
             {entrancePick && (
               <button className="button secondary" style={{padding:"5px 8px",fontSize:11}} aria-label="Cancel entrance pick" onClick={() => { setEntrancePick(null); setMode("select"); }}>
@@ -4739,8 +6210,15 @@ export function App() {
               <CircleHelp size={17} />
             </button>
           </div>
-          {!project.pieces.length && !project.workZone && !project.planLines.length && !project.drawingReference?.calibration.visible && !shownVentDatums && !shownDryerDuct && mode === "select" && (
-            <p className="empty-workspace">Drag a material onto the grid.</p>
+          {startMeasuredShelf && !shownVentDatums && !shownDryerDuct && mode === "select" && (
+            <div className="empty-workspace">
+              <button type="button" className="button secondary" data-start-measured-shelf
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  shelfFormInvoker.current = event.currentTarget;
+                  setModal("start-measured-shelf");
+                }}><Ruler size={15} /> Start a measured shelf</button>
+            </div>
           )}
           {mode === "trace-wall" && (
             <div className="wall-trace-hint">
@@ -4750,10 +6228,10 @@ export function App() {
                 ? "Click point A on the floor or drawing."
                 : !wallTrace.b?.every(Number.isFinite) ? "Click point B to finish the run."
                   : "Wall run marked. Click again to start a different run."}</span>
-              {inspectorFocus.compact && <button type="button" className="text-button" onClick={inspectorFocus.expand}>Wall settings</button>}
+              {inspectorFocus.compact && <button type="button" className="text-button" onClick={(event) => inspectorFocus.expand(event.currentTarget)}>Wall settings</button>}
             </div>
           )}
-          {!workspaceReviewActive && mode === "measure" && (
+          {!workspaceReviewActive && mode === "measure" && !pickingRoughIn && (
             <div className="measurement-panel" aria-label="Measurement">
               <strong>
                 <Ruler size={14} /> Measure distances
@@ -4848,7 +6326,6 @@ export function App() {
               Step {stage + 1} of {project.steps.length}
               <button
                 onClick={() => {
-                  setPlaying(false);
                   setStage(null);
                 }}
               >
@@ -4856,17 +6333,15 @@ export function App() {
               </button>
             </div>
           )}
+          </div>
         </div>
-        {!workspaceReviewActive && !activeFastenerLayoutPreview && !activeConnectorPreview && panel !== "fit-stock" &&
-          piece && mode !== "measure" && mode !== "fastener" && (
+        {showPartQuickTools && piece && (
             <div className="part-quick-tools" role="toolbar" aria-label="Selected part tools">
               <strong>{piece.name}</strong>
-              <button type="button" aria-controls="workshop-inspector" onClick={() => {
-                setPanel("part");
-                inspectorFocus.scrollRef.current?.scrollTo(0, 0);
-                inspectorFocus.inspectorRef.current?.focus({ preventScroll: true });
-                if (inspectorFocus.compact) inspectorFocus.inspectorRef.current?.scrollIntoView({ block: "nearest" });
-              }}>
+              {selectedShelf && shelfDimensionsButton}
+              {quickMotionPlan && !activeQuickMotion && <button type="button" onClick={() => playSelectedMotion(true)}><DoorOpen size={16} /><span>Open {movingPart}</span></button>}
+              <button type="button" aria-controls="workshop-inspector"
+                onClick={(event) => openWorkshopInspector("part", event.currentTarget)}>
                 <Settings2 size={15} /> <span>Part details</span>
               </button>
               {(material(piece.material).cuttable || canEditThroughOpenings(piece)) && (
@@ -4894,42 +6369,71 @@ export function App() {
               </button>
             </div>
           )}
-        <section className="build-timeline" data-empty={!hasBuildParts}>
+        {workspaceProposal && <section className="workshop-canvas-proposal" aria-label="Current proposal">
+          <div role="status"><strong>{workspaceProposal.title}</strong>
+            {workspaceProposal.shelfDimensionChanges && <p>{workspaceProposal.shelfDimensionChanges}</p>}
+            {workspaceProposal.blocked ? <p>{workspaceProposal.blocked}</p> : <>
+              {!workspaceProposal.shelfDimensionChanges && workspaceProposal.plan?.summary && <p>{workspaceProposal.plan.summary}</p>}
+              {workspaceProposal.buildReview?.requiresReview && <p>Resolve the review findings before building.</p>}
+            </>}
+          </div>
+          <div className="button-row">
+            <button type="button" className="button primary" disabled={!!pendingChat || !!workspaceProposal.blocked}
+              onClick={() => applyChatProposal()}>{workspaceProposal.requiresRebuild ? "Apply reviewed changes" : "Apply proposal"}</button>
+            <button type="button" className="button secondary" disabled={!!pendingChat} onClick={() => discardChatProposal()}>Discard</button>
+          </div>
+        </section>}
+        <nav className="workshop-bottom-bar" aria-label="Build workflow">
+          {!modal && toast?.aboveWorkflow && notification}
+          {(!showPartQuickTools || !piece || !selectedShelf) && shelfDimensionsButton}
+          {aduReview && !shownProposal && <button type="button" className="button secondary" onClick={openAduWorkflow}>
+            <ClipboardList size={15} /> ADU build sequence
+          </button>}
+          <button type="button" className="button secondary" aria-controls="workshop-inspector"
+            onClick={(event) => openWorkshopInspector("checks", event.currentTarget)}><ShieldCheck size={15} /> Fit &amp; assembly</button>
+          {!shownProposal && <button type="button" className="button secondary" onClick={() => setModal("shopping-checklist")}>
+            <Package size={15} /> Shopping
+          </button>}
+          <button type="button" className="button secondary" aria-label={guideReady ? undefined : "Open build guide"}
+            onClick={(event) => guideReady ? setBookletOpen(shelfCutListStepId ? "cut-list" : true) : openWorkshopInspector("step", event.currentTarget)}>
+            <BookOpen size={15} /> {guideReady ? shelfCutListStepId ? "Cuts & booklet" : "Open booklet" : "Guide"}
+          </button>
+          {guideReady && <button type="button" className="button secondary workshop-timeline-launch" aria-label="Build timeline"
+            onClick={() => launchTimeline()}><Play size={15} /><span>Build timeline</span></button>}
+          <button type="button" className="icon-button workshop-view-toggle" aria-expanded={bottomOpen && !focusWorkspace}
+            aria-controls="workshop-build-panel" aria-label={bottomOpen && !focusWorkspace ? "Collapse build panel" : "Expand build panel"}
+            onClick={() => { setBottomOpen(focusWorkspace || !bottomOpen); setFocusWorkspace(false); }}><PanelBottom size={17} /></button>
+        </nav>
+        <section id="workshop-build-panel" className="build-timeline" data-empty={!hasBuildParts}>
           <div className="timeline-heading">
             <div>
-              <span className="eyebrow">DESIGN FIRST · GUIDE WHEN READY</span>
-              <h3>
-                {guideReady
-                  ? "Your generated build guide"
-                  : "Build it your way."}
-              </h3>
-              <p className="muted">
-                {guideReady
-                  ? "Stages follow the saved assembly. Review order and connections."
-                  : project.guideFingerprint
-                    ? "Your layout changed. Regenerate the guide to include your latest design."
-                    : "Place, rotate, cut and connect parts. Your steps are generated from the finished layout."}
-              </p>
+              <h3>Build guide</h3>
+              {!guideReady && <p className="muted">
+                {project.guideFingerprint
+                  ? "The layout changed. Regenerate the guide to include your latest design."
+                  : "Add and connect parts to generate a guide."}
+              </p>}
             </div>
             <button
               className="button primary small"
-              disabled={!hasBuildParts}
-              onClick={generateGuide}
+              disabled={shownProposal ? !!shownProposal.blocked : !hasBuildParts}
+              onClick={shownProposal ? () => applyChatProposal() : generateGuide}
             >
               <Layers3 size={15} />
-              {guideReady ? "Regenerate guide" : "Generate build guide"}
+              {shownProposal ? "Apply and generate guide" : guideReady ? "Regenerate guide" : "Generate build guide"}
             </button>
           </div>
           {guideReady && (
             <>
               <div className="step-track">
-                {project.steps.map((s, i) => (
+                {readingGuide.steps.map((s, i) => (
                   <button
                     key={s.id}
-                    className={`step-chip ${s.id === activeStepId ? "active" : ""}`}
+                    className={`step-chip ${s.id === (readingGuide.redirects.get(activeStepId) ?? activeStepId) ? "active" : ""}`}
                     onClick={() => {
                       if (guidePartFocus) exitGuidePartView();
                       setStepId(s.id);
+                      setDetailsOpen(true);
                       setPanel("step");
                     }}
                   >
@@ -4949,17 +6453,7 @@ export function App() {
                 ))}
               </div>
               <div className="timeline-foot">
-                <span>{completed} steps reviewed</span>
-                <button
-                  onClick={() => {
-                    setGuidePartFocus(null);
-                    setStage(-1);
-                    setPlaying(true);
-                  }}
-                >
-                  Preview build
-                </button>
-                <button onClick={() => setModal("export")}>Export guide</button>
+                <span>{readingGuide.steps.filter(({ complete }) => complete).length} steps reviewed</span>
               </div>
             </>
           )}
@@ -4975,40 +6469,45 @@ export function App() {
         tabIndex={-1}
         data-inspector-focused={String(inspectorFocus.focused)}
         data-inspector-returnable={String(inspectorFocus.returnable)}
+        onKeyDown={(event) => {
+          if (event.key !== "Escape" || event.defaultPrevented || event.nativeEvent.isComposing ||
+            inspectorFocus.focused || !window.matchMedia("(max-width: 939px)").matches) return;
+          event.preventDefault();
+          event.stopPropagation();
+          setDetailsOpen(false);
+          inspectorLauncher.current?.focus({ preventScroll: true });
+        }}
       >
         <div className="inspector-focus-heading">
           <strong>Inspector</strong>
           <button type="button" className="button secondary" data-inspector-close onClick={inspectorFocus.close}><ArrowLeft size={15} />Back to workspace</button>
         </div>
+        <div className="inspector-dock-actions">
+          <button type="button" className="button secondary" onClick={(event) => inspectorFocus.expand(event.currentTarget)}>
+            <Expand size={14} /> Expand inspector
+          </button>
+        </div>
         <div className="inspector-tabs">
           {(
             [
-              { id: "part", icon: Settings2, label: "Part" },
               { id: "checks", icon: ShieldCheck, label: "Checks" },
               { id: "materials", icon: ClipboardList, label: "List" },
               { id: "step", icon: Layers3, label: "Guide" },
-              { id: "sections", icon: Cuboid, label: "Sections" },
               { id: "tools", icon: Wrench, label: "Tools" },
             ] as const
           ).map((t) => (
             <button
               key={t.id}
               className={panel === t.id ? "active" : ""}
+              aria-pressed={panel === t.id}
               onClick={() => {
                 setReturnToConnections(false);
                 setReturnToPreparation(false);
                 setPanel(t.id);
-                if (t.id === "part") {
-                  setSelectionScope("part");
-                  setSelectedSectionId(null);
-                }
               }}
             >
               <t.icon size={16} />
               <span>{t.label}</span>
-              {t.id === "checks" && warnings.length > 0 && (
-                <b>{warnings.length}</b>
-              )}
             </button>
           ))}
         </div>
@@ -5021,6 +6520,10 @@ export function App() {
               <ConnectionReviewPanel project={project} scope={liveConnectionContext.scope} bearingReview={bearingReview} onBack={backFromConnectionReview}
                 supportBlock={supportBlockJoints.find(({ block }) => block.id === liveConnectionContext.scope.bearingPartId)}
                 onSaveHangers={(id, plan) => safe(() => change((p) => saveFloorHangerPlan(p, id, plan)))}
+                onSaveHangerCapacity={(id, pair, detail) => safe(() => {
+                  change((p) => saveFloorHangerCapacity(p, id, pair, detail));
+                  notify(detail ? "Hanger capacity evidence saved." : "Hanger capacity evidence removed.");
+                })}
                 onSaveCaseworkRows={(preview) => safe(() => {
                   change((current) => {
                     if (current !== preview.source) throw Error("The project changed. Preview the screw rows again.");
@@ -5044,7 +6547,7 @@ export function App() {
                 onShowTrimSeam={(marker) => {
                   const pair = liveConnectionContext.scope.focusPair;
                   if (!marker || !pair) { setShownTrimSeam(null); return; }
-                  setStage(null); setPlaying(false); setExplode(false); setMode("select");
+                  setStage(null); setExplode(false); setMode("select");
                   setShownTrimSeam({ project, pair: [...pair].sort().join("/"), marker });
                   inspectWorkspace();
                 }}
@@ -5061,7 +6564,7 @@ export function App() {
                   draft: activeBaseRailDraft,
                   preview: (entryId, sideId) => {
                     const fit = previewGreenhouseRailFit(project, entryId, sideId);
-                    setMode("select"); setStage(null); setPlaying(false); setExplode(false);
+                    setMode("select"); setStage(null); setExplode(false);
                     setSelected(sideId); setSelectedSectionId(null);
                     setBaseRailDraft({ project, entryId, sideId, fit });
                   },
@@ -5102,13 +6605,15 @@ export function App() {
                 if (value) {
                   setFastenerLayoutPreview(null);
                   setStage(null);
-                  setPlaying(false);
                   setExplode(false);
                   setMode("select");
                   inspectWorkspace();
                 }
               }}
-              onInspectLayout={inspectWorkspace}
+              onInspectLayout={() => {
+                if (window.matchMedia("(max-width: 939px)").matches) setFocusWorkspace(true);
+                inspectWorkspace();
+              }}
               initialPair={initialFastenerPair?.projectId === project.id ? initialFastenerPair : undefined}
               backLabel={returnToConnections && liveConnectionContext ? "Back to connections" : returnToPreparation ? "Back to build preparation" : "Back to part"}
               onBack={returnToConnections && liveConnectionContext ? backToConnectionReview : () => {
@@ -5125,7 +6630,6 @@ export function App() {
                 setEntrancePick({...request, projectId: project.id, panel:"fasteners"});
                 setMode("fastener");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 inspectWorkspace();
               }}
@@ -5149,7 +6653,7 @@ export function App() {
             } : null}
             onRequestEntrancePick={(request) => {
               setPickedEntrance(null); setEntrancePick({projectId:project.id,panel:"connectors",planId:request.planId,locationId:request.entryId,headPieceId:request.memberId});
-              setMode("fastener"); setStage(null); setPlaying(false); setExplode(false); inspectWorkspace();
+              setMode("fastener"); setStage(null); setExplode(false); inspectWorkspace();
             }}
             onCancelEntrancePick={() => { setEntrancePick(null); setPickedEntrance(null); setMode("select"); }}
           />}
@@ -5163,7 +6667,7 @@ export function App() {
             onInspectPreview={inspectWorkspace}
             onRequestFacePick={({which,pieceId}) => {
               setPickedFittedFace(null); setFittedFacePick({project,which,pieceId});
-              setMode("fit-face"); setStage(null); setPlaying(false); setExplode(false);
+              setMode("fit-face"); setStage(null); setExplode(false);
               inspectWorkspace();
             }}
             onApply={(preview) => {
@@ -5210,10 +6714,21 @@ export function App() {
           )}
           {panel === "tools" && (
             <ToolsPanel
-              project={project}
-              onChange={(next) => safe(() => change(next))}
+              project={shownProposal?.project ?? project}
+              onChange={shownProposal ? undefined : (next) => safe(() => change(next))}
+              owned={ownedTools}
+              onSetOperationOwned={(capability, have) => updateOwnedTools((inventory) => ({ ...inventory,
+                operations: [...inventory.operations.filter((id) => id !== capability), ...(have ? [capability] : [])],
+              }))}
+              onOpenOwnedTools={() => setModal("owned-tools")}
             />
           )}
+          {panel === "tools" && <details className="workshop-advanced">
+            <summary>Workspace tools</summary>
+            <button type="button" className="button secondary full" onClick={() => setPanel("sections")}>Manage assemblies</button>
+            <p className="small-note">Move, rotate or revise a group of parts together.</p>
+            {!shownProposal && <button type="button" className="button secondary full" onClick={() => setModal("trim-kits")}>Trim kits</button>}
+          </details>}
           {activeRemoval && (
             <RemovalMotionPanel key={`${activeRemoval.topId}/${activeRemoval.baseId}`} project={project}
               contact={activeRemovalContact}
@@ -5253,7 +6768,6 @@ export function App() {
                 setShownDrawerMountId(id);
                 if (id) {
                   setStage(null);
-                  setPlaying(false);
                   setExplode(false);
                   inspectWorkspace();
                 }
@@ -5263,7 +6777,6 @@ export function App() {
                 setShownLatchId(id);
                 if (id) {
                   setStage(null);
-                  setPlaying(false);
                   setExplode(false);
                   inspectWorkspace();
                 }
@@ -5330,7 +6843,6 @@ export function App() {
                   if (value) {
                     setStage(null);
                     setExplode(false);
-                    setPlaying(false);
                     setMode("select");
                     inspectWorkspace();
                   }
@@ -5408,7 +6920,7 @@ export function App() {
               <AppliedDesignsPanel
                 project={project}
                 onRevise={(bindingId, entryIds) =>
-                  openIdea({ bindingId, entryIds })
+                  reviseInChat({ bindingId, entryIds })
                 }
                 onDetach={(bindingId) =>
                   safe(() => {
@@ -5439,12 +6951,15 @@ export function App() {
                 <button type="button" className="button secondary full" onClick={() => setModal("casing-seal")}>Seal fitted casing</button>}
               {project.sections.some(({ generator }) => generator?.type === "wall") &&
                 <button type="button" className="button secondary full" onClick={() => setModal("wall-drywall")}>Plan wall drywall</button>}
+              {project.sections.some(({ generator }) => generator?.type === "wall") &&
+                <button type="button" className="button secondary full" onClick={() => setModal("wall-siding")}>Plan wall siding</button>}
               <button type="button" className="button secondary full" onClick={() => { setWaterRunTarget(undefined); setModal("wall-water"); }}>Plan a wall water line</button>
               {((project.waterRuns?.length ?? 0) >= 2 || !!project.waterFittings?.length) &&
                 <button type="button" className="button secondary full" onClick={() => { setWaterFittingTarget(undefined); setWaterFittingTee(false); setModal("water-fitting"); }}>Connect PEX runs</button>}
               {!!(project.waterRuns?.some(({ materialId }) => materialId === waterStop.pipe) || project.waterStops?.length) &&
                 <button type="button" className="button secondary full" onClick={() => { setWaterStopTarget(undefined); setModal("water-stop"); }}>Fit a fixture shutoff</button>}
               <button type="button" className="button secondary full" onClick={() => { setSinkDrainTarget(undefined); setModal("sink-drain"); }}>Fit a sink drain</button>
+              {!shownProposal && <button type="button" className="button secondary full" onClick={openPlumbingRoughIn}>Fixture rough-in</button>}
               {!!(project.waterRuns?.length || project.waterPressureTests?.length) &&
                 <button type="button" className="button secondary full" onClick={() => { setWaterPressureTarget(undefined); setModal("water-pressure"); }}>Water pressure test</button>}
               {!!project.waterRuns?.length &&
@@ -5468,8 +6983,7 @@ export function App() {
                 }}>Plan rim air sealing</button>}
               {visibleRimSeal && <button type="button" className="text-button" onClick={() => setShownRimSeal(undefined)}>Hide rim foam cuts</button>}
               <button type="button" className="button secondary full" onClick={() => {
-                setSubfloorTarget(shownSubfloor?.projectId === project.id ? shownSubfloor.panelId : selected ?? undefined);
-                setModal("subfloor-support");
+                openSubfloorReview(shownSubfloor?.projectId === project.id ? shownSubfloor.panelId : selected ?? undefined);
               }}>Check subfloor support</button>
               {visibleSubfloorJoint && <button type="button" className="button secondary full" onClick={() => {
                 openBuildPreparationItem({ kind: "part", id: visibleSubfloorJoint.panelId }, false);
@@ -5486,7 +7000,6 @@ export function App() {
                   if (id) {
                     if (guidePartFocus) exitGuidePartView();
                     setStage(null);
-                    setPlaying(false);
                     setExplode(false);
                     setMotionPreview(null);
                     setLidMotionPreview(null);
@@ -5523,7 +7036,6 @@ export function App() {
                   setShownCountertopSeam(marker ? { project, marker } : null);
                   if (marker) {
                     setStage(null);
-                    setPlaying(false);
                     setExplode(false);
                     setSectionMotionPreview(null);
                     inspectWorkspace();
@@ -5541,7 +7053,7 @@ export function App() {
                 onShow={(id) => {
                   setShownSaunaHeaterId(id);
                   if (id) setShownSaunaVentilationId(null);
-                  if (id) { setStage(null); setPlaying(false); setExplode(false); inspectWorkspace(); }
+                  if (id) { setStage(null); setExplode(false); inspectWorkspace(); }
                 }}
               />
               <SaunaVentilationPanel key={`sauna-vents-${project.id}`} project={project} onChange={change} shownId={shownSaunaVentilationId}
@@ -5550,7 +7062,6 @@ export function App() {
                   if (id) {
                     setShownSaunaHeaterId(null);
                     setStage(null);
-                    setPlaying(false);
                     setExplode(false);
                     inspectWorkspace();
                   }
@@ -5559,7 +7070,7 @@ export function App() {
               <RodFitsPanel key={`rod-fits-${project.id}`} project={project} onChange={change} shownId={shownRodSupportId}
                 onShow={(id) => {
                   setShownRodSupportId(id);
-                  if (id) { setStage(null); setPlaying(false); setExplode(false); inspectWorkspace(); }
+                  if (id) { setStage(null); setExplode(false); inspectWorkspace(); }
                 }}
               />
               {selectedSectionId && movementTools}
@@ -5596,7 +7107,6 @@ export function App() {
                   if (preview) {
                     setMode("select");
                     setStage(null);
-                    setPlaying(false);
                     setExplode(false);
                     setLidMotionPreview(null);
                     setSectionMotionPreview(null);
@@ -5627,16 +7137,164 @@ export function App() {
               />
             </>
           )}
+          {panel === "adu" && project.aduWorkflow && aduReview && !shownProposal && <AduWorkflowPanel key={project.id}
+            workflow={project.aduWorkflow} review={aduReview} onChecks={() => setPanel("checks")} onCode={openProjectCodeReferences}
+            view={aduView} onView={setAduView} utilityPanel={<AduUtilitiesPanel utilities={project.aduWorkflow.utilities} review={aduReview.utilities}
+              onSave={(utilities) => safe(() => {
+                change((live) => saveAduUtilities(live, utilities));
+                notify("Utility connections saved.");
+              })}
+              onShow={(id) => openRoughIn(undefined, { routeKeys: [roughInKey({ trade: aduUtilityTrade(id), id: aduUtilityRecordId(id) })] })} />}
+            onRoughIn={() => openRoughIn()}
+            onRevision={(value) => safe(() => {
+              change((live) => saveAduDrawingRevision(live, value));
+              notify("Drawing revision saved.");
+            })}
+            onRecord={(id, reference, basis) => safe(() => change((live) => saveAduEvidence(live, id, reference, basis)))}
+            onReopen={(id) => safe(() => change((live) => reopenAduEvidence(live, id)))}
+            onSaveGap={(id, progress) => safe(() => {
+              change((live) => saveAduGap(live, id, progress));
+              notify("Tracking item saved.");
+            })}
+            onAddGap={(title) => safe(() => {
+              change((live) => addAduGap(live, title));
+              notify("Tracking item added.");
+            })} />}
+          {panel === "rough-in" && shownProposal && <section className="workshop-overview" aria-label="Rough-in">
+            <h2>Rough-in</h2>
+            <p>Apply or discard the Workshop proposal before editing rough-in.</p>
+            <button type="button" className="text-button" onClick={() => setPanel("checks")}>Back to Checks</button>
+          </section>}
+          {panel === "rough-in" && !shownProposal && <RoughInPanel records={roughIn.records} findings={roughIn.findings}
+            visible={roughIn.visible} focus={roughIn.focus} onFocus={showRoughInFocus}
+            onVisibility={roughIn.setVisibility}
+            onBack={() => setPanel("checks")}>
+            {aduReview && <button type="button" className="button secondary full" onClick={openAduWorkflow}>Return to ADU sequence</button>}
+            {aduReview && <button type="button" className="button secondary full" onClick={() => showAduWorkflow("utilities")}>Edit ADU utility connections</button>}
+            <button type="button" className="button secondary full" onClick={openPlumbingRoughIn}>Fixture rough-in</button>
+            <ElectricalRoughInEditor key={`${project.id}:${roughIn.entry.nonce}`}
+              project={project} entry={roughIn.entry} preview={roughIn.preview}
+              picking={!!pickingRoughIn} onPick={pickRoughInPoint} onPreview={roughIn.setPreview}
+              onFocus={(id) => showRoughInFocus({ routeKeys: [roughInKey({ trade: "electrical", id })] })}
+              onApply={(preview) => {
+                if (preview.source !== current.current || preview !== roughIn.preview)
+                  throw Error("The project changed. Preview the electrical layout again.");
+                change({ ...preview.source, electricalRoughIn: preview.layout });
+                roughIn.setPreview(undefined);
+                notify("Electrical rough-in saved.");
+              }} />
+            <button type="button" className="button secondary full" onClick={() => openAskedBuildReview({ kind: "hvac-layout" })}>
+              HVAC duct layout
+            </button>
+          </RoughInPanel>}
           {panel === "checks" && (
             <>
-              <div className="panel-intro">
-                <div className="round-icon">
-                  <ShieldCheck size={22} />
-                </div>
-                <span className="eyebrow">A SECOND SET OF EYES</span>
-                <h2>Make every piece count.</h2>
-                <p>Catch planning issues before you get the tools out.</p>
-              </div>
+              {aduReview && !shownProposal && <section className="workshop-check-card" aria-label="ADU milestones">
+                <button type="button" className="button secondary full" onClick={openAduWorkflow}>Review ADU milestones</button>
+                <p>{aduReview.next ? `Next milestone · ${aduReview.next.title}.` : "Occupancy evidence recorded."}</p>
+              </section>}
+              {shownProposal?.buildReview && (!chatOpen || inspectorFocus.focused) &&
+                <BuildQuestionResult answer={shownProposal.buildReview.answer} onAction={(action) => safe(() => openAskedBuildReview(action))} />}
+              <WorkshopChecks findings={draftChecks?.findings ?? findings} coverage={draftChecks?.coverage ?? connectionReview}
+                preview={!!shownProposal} onFinding={(finding) => openWorkspaceFinding(finding)}
+                onConnections={() => openConnectionReview({ title: "Connections in this project", memberIds: connectionReview.parts.map(({ pieceId }) => pieceId), ownerId: project.id, stageKey: "all-connections" })}
+                onRepair={legacyShelfTarget ? () => previewShelfChange(legacyShelfTarget) : undefined} />
+              {!shownProposal && printPlacementReviews.some(({ path }) => path.obstruction) &&
+                <section className="workshop-check-card" aria-label="Assembly placement checks">
+                  <header><Move3D size={16} /><strong>Assembly placement</strong></header>
+                  {printPlacementReviews.filter(({ path }) => path.obstruction).map(({ piece, label, detail }) => (
+                    <div key={piece.id}>
+                      <button type="button" className="workshop-check-link" onClick={() => launchTimeline(undefined, false, piece.id)}>
+                        Blocked placement · {label} · {piece.name}<ChevronRight size={13} />
+                      </button>
+                      <small>{detail}</small>
+                    </div>
+                  ))}
+                </section>}
+              {!shownProposal && <section className="workshop-check-card" aria-label="Plumbing checks">
+                <button type="button" className="button secondary full" onClick={openPlumbingRoughIn}>Fixture rough-in</button>
+                {project.plumbingFixture && <button type="button" className="text-button"
+                  aria-pressed={shownPlumbing === project.id} onClick={() => {
+                    setStage(null); setExplode(false);
+                    setShownPlumbing((id) => id === project.id ? undefined : project.id);
+                  }}>{shownPlumbing === project.id ? "Hide fixture routes" : "Show fixture routes"}</button>}
+              </section>}
+              {!shownProposal && <div className="motion-actions">
+                <button type="button" className="button secondary" onClick={() => openAskedBuildReview({ kind: "hvac-layout" })}>
+                  HVAC duct layout
+                </button>
+                {(savedHvacOverlay || !!project.hvacLayout?.fittings.length) && <button type="button" className="text-button"
+                  onClick={() => {
+                    if (savedHvacOverlay) setShownHvac(undefined);
+                    else {
+                      setShownHvac({ projectId: project.id });
+                      setStage(null); setExplode(false);
+                      inspectWorkspace();
+                    }
+                  }}>{savedHvacOverlay ? "Hide HVAC layout" : "Show saved HVAC layout in 3D"}</button>}
+              </div>}
+              {!shownProposal && <button type="button" className="button secondary full" onClick={() => openRoughIn()}>Open Rough-in</button>}
+              {!shownProposal && measuredShelves.map(({ id, name, bins, target }) =>
+                <BinMeasurements key={`${id}/${JSON.stringify(bins)}`} name={name} bins={bins}
+                  onPreview={(input) => previewShelfChange(target, input)} />)}
+              <DeckGuardPanel key={`${project.id}/deck-guard/${guardPostTarget.nonce}`} project={shownProposal?.project ?? project}
+                initial={guardPostTarget.id} focused={guardPostTarget.nonce > 0}
+                onSave={shownProposal ? undefined : (id, input) => safe(() => change((live) => saveDeckGuard(live, id, input)))} />
+              <DeckGuardBayPanel key={`${project.id}/guard-bay/${guardBayTarget.nonce}`} project={shownProposal?.project ?? project}
+                initial={guardBayTarget.id} focused={guardBayTarget.nonce > 0}
+                onSave={shownProposal ? undefined : (id, input) => safe(() => change((live) => saveGuardBay(live, id, input)))} />
+              {showStairPlanner && stairPlanner}
+              <DeckStairLandingPanel key={`${project.id}/stair-landings/${stairLandingTarget.nonce}`} project={shownProposal?.project ?? project}
+                initial={stairLandingTarget} focused={stairLandingTarget.nonce > 0}
+                openFlight={({ upperId, lowerId, risers, widthIn }) => openDeckStair(upperId, lowerId, risers, widthIn)}
+                onSave={shownProposal ? undefined : (upper, landing, lower, input) => safe(() => change((live) => saveStairLanding(live, upper, landing, lower, input)))} />
+              <FloorReceiverLoadPanel project={shownProposal?.project ?? project}
+                wood={shownProposal ? undefined : woodSupport} onPart={shownProposal ? undefined : inspectStock}
+                onFastenerPlan={shownProposal ? undefined : (id) => openFasteners(id)}
+                windDrafts={!shownProposal ? postWindDrafts.filter(({ projectId }) => projectId === project.id).map((draft) => ({ draft,
+                  onClose: () => setPostWindDrafts((previous) => previous.filter((row) => row !== draft)),
+                })) : undefined}
+                anchorTrial={!shownProposal && anchorTrial?.trial.projectId === project.id ? { ...anchorTrial,
+                  onClose: () => setAnchorTrial(undefined),
+                  onFooting: () => openFloorPostCheck(anchorTrial.trial.reviewId, true),
+                } : undefined}
+                footingTrial={!shownProposal && footingTrial?.trial.projectId === project.id ? { ...footingTrial,
+                  onClose: () => setFootingTrial(undefined),
+                  onSave: (footing, concrete) => safe(() => {
+                    const live = current.current;
+                    const post = footingTrialPost(live, footingTrial.trial);
+                    if (!post) throw Error("The post load case changed. Run the footing comparison again.");
+                    change(saveFloorFootingTrial(live, post, footingTrial.trial, footing, concrete));
+                    setFootingTrial(undefined);
+                    openFloorPostCheck(post.id, false, "footing-concrete");
+                  }),
+                } : undefined}
+                onReview={shownProposal ? undefined : (action) => safe(() => openAskedBuildReview(action))}
+                onChange={shownProposal ? undefined : (next) => safe(() => change(next))} />
+              <FloorOpeningPanel project={shownProposal?.project ?? project} onPart={shownProposal ? undefined : inspectStock}
+                onLoad={shownProposal ? undefined : (opening, load) => safe(() => change((live) => {
+                  const current = floorOpeningReviews(live, opening.panelId).find(({ load: review }) => review.cutKey === opening.load.cutKey);
+                  if (!current || current.load.membersKey !== opening.load.membersKey)
+                    throw Error("The opening framing changed. Confirm the load case again.");
+                  return saveFloorOpeningLoad(live, current.load, load);
+                }))}
+                onAllowance={shownProposal ? undefined : (opening, pair, joint, allowance) => safe(() => change((live) => {
+                  const current = floorOpeningReviews(live, opening.panelId).find(({ load: review }) => review.cutKey === opening.load.cutKey);
+                  if (!current) throw Error("The opening changed. Reopen its framing review.");
+                  return saveFloorOpeningAllowance(live, current.load, pair, joint, allowance);
+                }))}
+                onPair={shownProposal ? undefined : (memberIds, title) => openConnectionReview({ title, memberIds, focusPair: memberIds }, "checks")} />
+              <FloorBearingPartitionPanel project={shownProposal?.project ?? project} key={`${project.id}/floor-bearing-partition/${bearingWallTarget.nonce}`}
+                initial={bearingWallTarget.id} onSave={shownProposal ? undefined : (id, input) => safe(() => {
+                  change((live) => saveFloorBearingPartition(live, id, input));
+                })} onPair={shownProposal ? undefined : (memberIds, title) => openConnectionReview({ title, memberIds, focusPair: memberIds }, "checks")} />
+              <PartitionFramingPanel project={shownProposal?.project ?? project} coverage={draftChecks?.coverage ?? connectionReview}
+                onChange={shownProposal ? undefined : (next) => safe(() => change(next))}
+                onPreviewBacking={(sectionId, layout) => { void sendWorkshopMessage("Preview bottom plate blocking", { sectionId, layout }); }}
+                onPair={shownProposal ? undefined : (memberIds, title) => openConnectionReview({ title, memberIds, focusPair: memberIds })} />
+              <details className="workshop-advanced" open={areaFinding || pipeAirSealFocus || shownVentDatums || shownDryerDuct ? true : undefined}>
+                <summary>More checks and tools</summary>
+                {!showStairPlanner && stairPlanner}
               <ProjectCodePanel
                 key={project.id}
                 project={project}
@@ -5650,7 +7308,6 @@ export function App() {
                   if (show) {
                     setVentDatumProjectId(null);
                     setStage(null);
-                    setPlaying(false);
                     setExplode(false);
                     setView((previous) => ({ preset: "iso", nonce: previous.nonce + 1 }));
                     inspectWorkspace();
@@ -5669,22 +7326,22 @@ export function App() {
               />
               {(project.pieces.some(isFloorRegisterPanel) || !!project.floorRegisterPlans?.length) &&
                 <button type="button" className="button secondary" onClick={() => {
-                  setStage(null); setExplode(false); setPlaying(false); setModal("floor-register");
+                  setStage(null); setExplode(false); setModal("floor-register");
                 }}>Plan floor register</button>}
               {floorRegisterMarker && <button type="button" className="text-button" onClick={() => setShownFloorRegister(undefined)}>
                 Hide floor register layout
               </button>}
               <button type="button" className="button secondary" onClick={() => {
-                setStage(null); setExplode(false); setPlaying(false); setModal("round-duct");
+                setStage(null); setExplode(false); setModal("round-duct");
               }}>Plan round duct run</button>
               {roundDuctMarker && <button type="button" className="text-button" onClick={() => setShownRoundDuct(undefined)}>Hide duct run</button>}
               {((project.roundDuctRuns?.length ?? 0) >= 2 || !!project.roundDuctElbows?.length) &&
                 <button className="button secondary" type="button" onClick={() => {
-                  setStage(null); setExplode(false); setPlaying(false); setModal("round-duct-elbow");
+                  setStage(null); setExplode(false); setModal("round-duct-elbow");
                 }}>Fit round duct elbow</button>}
               {ductElbowMarker && <button type="button" className="text-button"
                 onClick={() => setShownDuctElbow(undefined)}>Hide duct elbow</button>}
-              {!!project.roundDuctRuns?.length && <button type="button" className="button secondary"
+              {project.roundDuctRuns?.some(({ input }) => hasReviewedRoundDuctStock(input)) && <button type="button" className="button secondary"
                 onClick={() => setModal("round-duct-seal")}>Plan duct sealing</button>}
               {(project.projectCode?.trades.includes("roofing") || !!project.roofValleys?.length) &&
                 <button type="button" className="button secondary full" onClick={() => setModal("roof-valley")}>Plan roof valley lining</button>}
@@ -5706,7 +7363,6 @@ export function App() {
                   setShownPipeSeal(marker ? { project, marker } : null);
                   if (marker) {
                     setStage(null);
-                    setPlaying(false);
                     setExplode(false);
                     setSectionMotionPreview(null);
                     inspectWorkspace();
@@ -5731,7 +7387,6 @@ export function App() {
                   if (!fit?.outlines.length) return;
                   setShownAreaFinding(null);
                   setStage(null);
-                  setPlaying(false);
                   setExplode(false);
                   setView((previous) => ({ preset: "iso", nonce: previous.nonce + 1 }));
                   inspectWorkspace();
@@ -5799,6 +7454,7 @@ export function App() {
                   </Fragment>
                 ))}
               </div>
+              </details>
             </>
           )}
           {panel === "part" && clearanceRetest?.projectId === project.id && (
@@ -5819,17 +7475,6 @@ export function App() {
                   Select a part in the workspace to change dimensions, make a
                   cut, or specify a connection.
                 </p>
-                <button
-                  className="button secondary"
-                  onClick={() => {
-                    setLibrary("assemblies");
-                    setAssistantTarget("");
-                    openIdea();
-                  }}
-                >
-                  <Plus size={15} />
-                  Plan an idea
-                </button>
               </div>
             ) : (
               <>
@@ -5898,7 +7543,6 @@ export function App() {
                     if (value) {
                       setMode("select");
                       setStage(null);
-                      setPlaying(false);
                       setExplode(false);
                       if (inspectorFocus.focused) inspectWorkspace();
                     }
@@ -6103,6 +7747,7 @@ export function App() {
                     )}
                   </div>
                 )}
+                {selectedCutReview && <JoistCutSummary result={selectedCutReview} />}
                 {piece.offcut && <button className="button secondary full" onClick={()=>reuseOffcut(piece.id)}>Use offcut in build</button>}
                 {selectedBackingBlock && selectedBackingPlan && <section className="field-section" aria-label="Backing connections">
                   <h4>Backing connections</h4>
@@ -6139,6 +7784,11 @@ export function App() {
                     || bearingReview.withoutContact.some(({ topId, baseId }) => piece.id === topId || piece.id === baseId)
                     ? () => openConnectionReview({ title: `Bearing joints for ${partLabel(project, piece.id)}`, memberIds: [piece.id], bearingPartId: piece.id })
                     : undefined}>
+                  <GravityBearingPanel key={`${project.id}/${piece.id}/${selectedBearingFocus?.nonce ?? 0}`}
+                    project={project} pieceId={piece.id} wood={woodSupport} requestedCase={selectedBearingFocus?.caseName}
+                    onSave={(input, caseName) => safe(() => change((current) => saveGravityBearing(current, piece.id, input, caseName)))}
+                    onOpenBearing={(id, caseName) => openWoodSupportReview(id, true, caseName)}
+                    onOpenScrews={(supportId, id) => safe(() => id ? openFasteners(id) : planConnectionPair(piece.id, supportId, true))} />
                   {supportTargets.length > 0 && <PanelSupportBlockFields
                     key={JSON.stringify([piece.id, supportTargets.map(({ id }) => id)])}
                     project={project} target={{ kind: "part", id: piece.id }} stops={supportTargets}
@@ -6151,7 +7801,6 @@ export function App() {
                     setShelfDividerDraft(fit ? { project, fit } : null);
                     if (!fit) return;
                     setStage(null);
-                    setPlaying(false);
                     setExplode(false);
                     setView((previous) => ({ preset: "iso", nonce: previous.nonce + 1 }));
                   }}
@@ -6300,19 +7949,27 @@ export function App() {
             ))}
           {panel === "materials" && (
             <>
-              <div className="panel-intro">
-                <h2>Material list</h2>
-              </div>
-              {project.fastenerPlans.length > 0 && (
-                <details className="field-section">
-                  <summary>Planned wood-fastener purchases</summary>
-                  {plannedFastenerPurchases.products.filter((row) => row.plannedScrews || row.selectedPacks || row.excludedLocations).map((row) => (
-                    <p key={row.productId}>{row.productName}: {row.plannedScrews} provisional screws · {row.requiredPacks} required packs · {row.selectedPacks} selected · {row.shortfallPacks} missing. {row.excludedLocations} locations excluded.</p>
-                  ))}
-                  <p>Supply rows alone purchase complete packs. Review pending geometry, exact fasteners and any legacy connection quantities.</p>
-                  <button className="button secondary full" onClick={() => openFasteners()}>Review wood-fastener locations</button>
-                </details>
-              )}
+              <WorkshopMaterialList project={shownProposal?.project ?? project} rows={draftMaterials?.rows ?? rows}
+                supplies={draftMaterials?.supplies ?? supplyPurchases} onRoughIn={shownProposal ? undefined : () => openRoughIn()}
+                onAddFastenerPacks={shownProposal ? undefined : (id) => safe(() => change((live) => {
+                  const next = addMissingFastenerPacks(live, id);
+                  return next !== live && guideIsCurrent(live) ? generateBuildGuide(next) : next;
+                }))}
+                onReviewFasteners={shownProposal ? undefined : () => openFasteners()} />
+              {!shownProposal && <button type="button" className="button primary full" onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                setModal("shopping-checklist");
+              }}>
+                <Package size={14} /> Shopping checklist
+              </button>}
+              {!shownProposal && <button type="button" className="button secondary full" onClick={() => setModal("trim-kits")}>
+                Trim kits{project.sections.some(({ trimKit }) => trimKit) ? ` · ${project.sections.filter(({ trimKit }) => trimKit).length} added` : ""}
+              </button>}
+              {!shownProposal && <button type="button" className="button secondary full" onClick={() => setModal("painting")}>
+                Plan painting{project.paintPlans?.length ? ` · ${project.paintPlans.length} saved` : ""}
+              </button>}
+              {!shownProposal && <details className="workshop-advanced">
+                <summary>Cut lists, pricing and shopping</summary>
               {project.connectorPlans.length > 0 && <details className="field-section">
                 <summary>Planned A21Z connector purchases</summary>
                 {plannedConnectorPurchases.products.filter((row) => row.requiredUnits || row.selectedPacks || row.excludedUnits).map((row) => <p key={row.productId}>{row.productName}: {row.requiredUnits} provisional units · {row.requiredPacks} required packs · {row.selectedPacks} selected · {row.shortfallPacks} missing. {row.excludedUnits} units excluded.</p>)}
@@ -6420,7 +8077,6 @@ export function App() {
                       setSectionMotionPreview(null);
                       setShownProfileRunId(null);
                       setStage(null);
-                      setPlaying(false);
                       setExplode(false);
                       inspectWorkspace();
                     }
@@ -6453,14 +8109,14 @@ export function App() {
                   {project.saunaHeaterPlans.some((plan) => plan.productId === saunaSourcing.productId) ? (
                     <>
                       <p className="small-note">
-                        {saunaSourcing === harviaKit ? "Package candidates" : "Modeled layouts within reviewed ranges"} {saunaHeaterStock.needed} · Selected {saunaHeaterStock.selected}.
+                        Package candidates {saunaHeaterStock.needed} · Selected {saunaHeaterStock.selected}.
                       </p>
                       <p className="small-note">
                         <a href={saunaSourcing.listing} target="_blank" rel="noreferrer">
-                          {saunaSourcing === harviaKit ? "Home Depot · KITJH60-HD" : "Bathing Brands on Lowe’s marketplace"}
+                          Home Depot · KITJH60-HD
                         </a>
                       </p>
-                      {saunaSourcing === harviaKit && <p className="small-note">{harviaKit.installationReview}</p>}
+                      <p className="small-note">{harviaKit.installationReview}</p>
                     </>
                   ) : (
                     <p className="small-note">The saved heater has no verified package reference at the selected retailer.</p>
@@ -6498,15 +8154,7 @@ export function App() {
                     Project Source 23723PHSLG · {rodFlanges.needed} pairs planned · {rodFlanges.selected} selected.
                     Each pair contains one open and one closed flange.
                   </p>
-                  {rodFlanges.missing > 0 && project.retailer === "lowes" && (
-                    <button className="button secondary full"
-                      onClick={() => safe(() => change(addMissingRodFlanges(project)))}>
-                      Add missing closet flange pairs
-                    </button>
-                  )}
-                  {rodFlanges.missing > 0 && project.retailer !== "lowes" && (
-                    <p className="small-note">The reviewed 23723PHSLG pair is listed at Lowe’s.</p>
-                  )}
+                  {rodFlanges.missing > 0 && <p className="small-note">No reviewed Home Depot listing for this exact hardware.</p>}
                 </details>
               )}
               {(rodBrackets.needed > 0 || rodBrackets.selected > 0) && (
@@ -6516,15 +8164,7 @@ export function App() {
                     Project Source 27587PHLLG · Planned positions {rodBrackets.needed} · Selected {rodBrackets.selected}.
                     The bracket includes the rod clip. Fasteners are separate.
                   </p>
-                  {rodBrackets.missing > 0 && project.retailer === "lowes" && (
-                    <button className="button secondary full"
-                      onClick={() => safe(() => change(addMissingRodBrackets(project)))}>
-                      Add missing rod brackets
-                    </button>
-                  )}
-                  {rodBrackets.missing > 0 && project.retailer !== "lowes" && (
-                    <p className="small-note">The reviewed 27587PHLLG bracket is listed at Lowe’s.</p>
-                  )}
+                  {rodBrackets.missing > 0 && <p className="small-note">No reviewed Home Depot listing for this exact hardware.</p>}
                 </details>
               )}
               {(everbiltRodBrackets.needed > 0 || everbiltRodBrackets.selected > 0) && (
@@ -6547,7 +8187,6 @@ export function App() {
                       setGlueFaceMark(marker ? { project, marker } : null);
                       if (marker) {
                         setStage(null);
-                        setPlaying(false);
                         setExplode(false);
                         setMode("select");
                         inspectWorkspace();
@@ -6632,7 +8271,7 @@ export function App() {
                         onReleaseCut={releaseStockCuts}
                         onSelectPart={(id) => {
                           setSelected(id); setSelectedSectionId(null); setSelectionScope("part");
-                          setPanel("part"); setStage(null); setPlaying(false); setMode("select");
+                          setPanel("part"); setStage(null); setMode("select");
                         }} />
                     </details>
                   ))}
@@ -6757,6 +8396,7 @@ export function App() {
                 }}>Record store snapshot</button>
                 <button className="text-button" onClick={() => setModal("catalog")}>Review product references</button>
               </div>
+              </details>}
             </>
           )}
           {returnToPreparation && ["part", "materials", "tools", "checks"].includes(panel) && (
@@ -6765,7 +8405,7 @@ export function App() {
               setPanel("prep");
             }}>← Back to build preparation</button>
           )}
-          {panel === "step" && (preparation.length > 0 || hasOpeningLid) && (
+          {panel === "step" && !shownProposal && (preparation.length > 0 || hasOpeningLid) && (
             <button type="button" className="button secondary full" onClick={() => setPanel("prep")}>
               Review build preparation
             </button>
@@ -6773,21 +8413,19 @@ export function App() {
           {panel === "prep" && (
             <BuildPreparationPanel groups={preparation} onOpen={openBuildPreparationItem} onBack={() => setPanel("step")} />
           )}
-          {panel === "step" && !guideReady && (
+          {panel === "step" && (!guideReady || shownProposal) && (
             <>
               <div className="panel-intro">
                 <Layers3 size={28} />
-                <h2>Your guide comes last.</h2>
-                <p>
-                  Build your layout first. Generate the sequence when you are
-                  ready; no manual steps are required.
-                </p>
+                <h2>Build guide</h2>
+                <p>{shownProposal ? "Apply the proposal to make a guide with cuts, placement and fastening instructions."
+                  : "Generate the guide from the parts in your workbench."}</p>
                 <button
                   className="button primary full"
-                  disabled={!project.pieces.length}
-                  onClick={generateGuide}
+                  disabled={shownProposal ? !!shownProposal.blocked : !hasBuildParts}
+                  onClick={shownProposal ? () => applyChatProposal() : generateGuide}
                 >
-                  Generate build guide
+                  {shownProposal ? "Apply and generate guide" : "Generate build guide"}
                 </button>
               </div>
               <button type="button" className="button secondary full" disabled={!canReviewConnections} onClick={() => openConnectionReview({title:"Connections in this project",memberIds:connectionReview.parts.map((part) => part.pieceId),ownerId:project.id,stageKey:"all-connections"})}>Review connection decisions</button>
@@ -6811,20 +8449,26 @@ export function App() {
               </div>
             </>
           )}
-          {panel === "step" && guideReady && (
+          {panel === "step" && guideReady && !shownProposal && (
             <>
+              <div className="button-row">
+                <button type="button" className="button secondary" onClick={() => setBookletOpen(true)}>Read booklet</button>
+                <button type="button" className="button secondary" onClick={() => launchTimeline(activeStepId)}>Play this step</button>
+              </div>
               <GuidePartLabels project={project} stepId={activeStepId}
                 focusedId={activeGuidePart?.row.pieceId} onLocate={locateGuidePart}
                 onPrint={(id) => printPartLabels(project, id)} />
               <div className="part-title">
-                <span className="eyebrow">
-                  STEP{" "}
-                  {project.steps.findIndex((s) => s.id === activeStepId) + 1} OF{" "}
-                  {project.steps.length}
-                </span>
-                <h2>{currentStep.title}</h2>
+                <h2>{readingGuide.steps.find(({ id }) => id === activeStepId)?.title ?? currentStep.title}</h2>
               </div>
+              {[...readingGuide.redirects.values()].includes(activeStepId) && <details className="field-section">
+                <summary>Saved instructions for this step</summary>
+                {project.steps.filter(({ id }) => readingGuide.redirects.get(id) === activeStepId).map((step) =>
+                  <button key={step.id} className="text-button" type="button" onClick={() => setStepId(step.id)}>{step.title}</button>)}
+              </details>}
               <StepStockPanel rows={stockByStep.get(activeStepId)} onInspect={openPartStockPlan} onOpenOffcutCuts={openOffcutCutOrder} />
+              {currentStep.generated?.kind === "electrical-rough-in-review" &&
+                <button type="button" className="button secondary" onClick={() => openRoughIn()}>Review electrical layout</button>}
               {activeStepOrder && <p className="placement-warning" role="status">{activeStepOrder.detail}</p>}
               {liningBackingContent && currentStep.generated?.kind === "assembly-stage" &&
                 currentStep.generated.stageKey === "cedar-lining" && (
@@ -6878,6 +8522,7 @@ export function App() {
                   }
                 />
               </label>
+              <GuideFastenerSchedule actions={printFastenerSteps.get(activeStepId)} />
               <GuideConnectionSchedule
                 project={project}
                 stepId={activeStepId}
@@ -6944,7 +8589,6 @@ export function App() {
                 className="text-button"
                 onClick={() => {
                   setGuidePartFocus(null);
-                  setPlaying(false);
                   setStage(
                     project.steps.findIndex((s) => s.id === activeStepId),
                   );
@@ -7050,41 +8694,206 @@ export function App() {
           Made for the making <ArrowRight size={12} />
         </button>
       </footer>
-      {toast && ((modal !== "cut" && modal !== "board-cut-list") || toast.error) && (
-        <div className={`toast ${toast.error ? "error" : ""}`} role="status">
-          {toast.error ? (
-            <AlertTriangle size={17} />
-          ) : (
-            <CheckCircle2 size={17} />
-          )}
-          <span>{toast.text}</span>
+      {!modal && !toast?.aboveWorkflow && notification}
+      {bookletPrint && <PrintableBuildBooklet project={bookletPrint} />}
+      <BuildBooklet key={project.id} project={project} open={!!bookletOpen && guideReady} onClose={() => setBookletOpen(false)}
+        cutListStepId={shelfCutListStepId} startAtCutList={bookletOpen === "cut-list"}
+        stepId={activeStepId} stockByStep={stockByStep} coverage={connectionReview} fieldChecks={binShelfGuideLines(project, findings)} toolsByStep={printToolsByStep}
+        onShowStep={showGuideStep} onLocatePart={(row) => { setBookletOpen(false); setDetailsOpen(true); setFocusWorkspace(false); setPanel("step"); locateGuidePart(row); }}
+        onToggleComplete={(id) => safe(() => change((live) => ({
+          ...live, steps: live.steps.map((step) => step.id === id ? { ...step, complete: !step.complete } : step),
+        })))}
+        onPlayStep={(id, partId) => launchTimeline(id, true, partId)} onInspectStock={(id) => { setBookletOpen(false); openPartStockPlan(id); }} onPrint={() => window.print()} />
+      {designTestsOpen && <DesignTests key={project.id} project={project} selection={selected}
+        onKeepSettings={(settings) => change((live) => ({ ...live, designTestSettings: settings }))}
+        onClose={() => setDesignTestsOpen(false)} onTimeline={() => { setDesignTestsOpen(false); launchTimeline(); }} />}
+      <BuildTimeline project={exportGuide} coverage={connectionReview} open={!!timelineLaunch} onClose={() => {
+        if (timelineLaunch?.returnToBooklet) setBookletOpen(true);
+        setTimelineLaunch(null);
+      }} initialStepId={timelineLaunch?.stepId} initialPartId={timelineLaunch?.partId} />
+      <dialog ref={exportWindow} id="workshop-export" className="modal export-dropdown" aria-labelledby="workshop-export-title"
+        popover={nativePopover ? "auto" : undefined} open={!nativePopover && exportOpen ? true : undefined}
+        onToggle={(event) => setExportOpen(event.newState === "open")}
+        onKeyDown={(event) => {
+          event.stopPropagation();
+          if (!nativePopover && event.key === "Escape") closeExport(true);
+        }}>
+        <button className="modal-close icon-button" type="button" aria-label="Close dialog" onClick={() => closeExport(true)}><X size={18} /></button>
+        <h2 id="workshop-export-title">Export project</h2>
+        {guideExport.error && (
+          <p className="form-error" role="alert">
+            {guideExport.error} JSON and shopping exports remain
+            available.
+          </p>
+        )}
+        {[
+          {
+            title: "Editable project",
+            description:
+              `${connectorDraftDirty ? "Save the connector draft to include its edits; this export contains the current project. " : ""}JSON · reopen in Yardwork`,
+            icon: Box,
+            action: () =>
+              download(
+                `${baseName}.json`,
+                JSON.stringify(project, null, 2),
+                "application/json",
+              ),
+          },
+          {
+            title: "Shopping list",
+            description:
+              "CSV · quantities and product links",
+            icon: ClipboardList,
+            action: () =>
+              download(
+                `${baseName}-shopping.csv`,
+                shoppingCsv(project),
+                "text/csv",
+              ),
+          },
+          ...(rectangularCutList?.count ? [{
+            title: "Rectangular cut list",
+            description: "Importable CSV · " + rectangularCutList.count + " board and sheet blanks" +
+              (rectangularCutList.skipped ? " · " + rectangularCutList.skipped + " active parts outside this format" : ""),
+            icon: ClipboardList,
+            action: () => download(`${baseName}-cut-list.csv`, rectangularCutList.text, "text/csv"),
+          }] : []),
+          ...(snapshotExport ? [{
+            title: "Store snapshots",
+            description: `JSON · ${snapshotExport.count} observations at the selected Home Depot store${snapshotExport.excluded ? ` · ${snapshotExport.excluded} unusable observations excluded` : ""}`,
+            icon: Download,
+            action: () => download(`${baseName}-store-snapshots.json`, snapshotExport.text, "application/json"),
+          }] : []),
+          {
+            title: `Prepare ${retailerName(project.retailer)} list`,
+            description:
+              "Shopping checklist and product matches",
+            icon: ExternalLink,
+            action: () => setModal("handoff"),
+          },
+          {
+            title: "Print / save booklet as PDF",
+            description: "Illustrated assembly steps and parts list",
+            icon: BookOpen,
+            action: () => {
+              closeExport(true);
+              setBookletPrint(exportGuide);
+            },
+          },
+          {
+            title: "Build guide",
+            description:
+              "Markdown · steps and part sizes",
+            icon: Layers3,
+            action: () =>
+              download(
+                `${baseName}-guide.md`,
+                guideMarkdown(exportGuide, { workshopOrder: true }) +
+                  toolGuideMarkdown(exportGuide, Date.now(), ownedTools) +
+                  sheetPlansMarkdown(printStockRows, exportGuide) +
+                  recordedSourceMarkdown,
+                "text/markdown",
+              ),
+          },
+          {
+            title: "Print technical report",
+            description: "Detailed checks, measurements, and schedules",
+            icon: Download,
+            action: () => {
+              closeExport(true);
+              setTimeout(() => window.print(), 100);
+            },
+          },
+          ...(exportGuide.pieces.some((piece) => !piece.offcut) && !guideExport.error ? [{
+            title: "Print part labels",
+            description: "Cut-out tags with part IDs, dimensions, and build steps",
+            icon: Download,
+            action: () => {
+              closeExport(true);
+              printPartLabels(exportGuide);
+            },
+          }] : []),
+          ...(project.attachmentPlans.length
+            ? [
+                {
+                  title: "Shelf support schedule CSV",
+                  description:
+                    "CSV · shelf support positions and measurements",
+                  icon: Ruler,
+                  action: () =>
+                    download(
+                      `${baseName}-shelf-supports.csv`,
+                      attachmentScheduleCsv(project),
+                      "text/csv",
+                    ),
+                },
+              ]
+            : []),
+          ...(connectionReview.parts.length || connectionReview.intents.length ? [{
+            title: "Connection review CSV",
+            description: "CSV · parts and connection status",
+            icon: ClipboardList,
+            action: () => download(`${baseName}-connection-review.csv`, connectionCoverageCsv(project, connectionReview), "text/csv"),
+          }] : []),
+          ...(project.fastenerPlans.length ? [{
+            title: "Wood-fastener schedule CSV",
+            description: "CSV · screw positions and paths",
+            icon: Ruler,
+            action: () => download(`${baseName}-wood-fasteners.csv`, fastenerScheduleCsv(project), "text/csv"),
+          }] : []),
+          ...(project.connectorPlans.length ? [{
+            title: "Connector wood-entry CSV",
+            description: "CSV · connector screw and nail positions",
+            icon: Ruler,
+            action: () => download(`${baseName}-connectors.csv`, connectorScheduleCsv(project), "text/csv"),
+          }] : []),
+          ...(project.lidHingePlans.length || project.hingeStockSources.length ? [{
+            title: "Measured hinge schedule CSV",
+            description: "CSV · hinge cuts and mount points",
+            icon: Ruler,
+            action: () => download(`${baseName}-hinges.csv`, hingeScheduleCsv(project), "text/csv"),
+          }] : []),
+        ].map((item) => (
           <button
-            aria-label="Dismiss notification"
-            onClick={() => setToast(null)}
+            className="export-choice"
+            disabled={
+              !!guideExport.error &&
+              ["Build guide", "Print / save booklet as PDF", "Print technical report"].includes(
+                item.title,
+              )
+            }
+            key={item.title}
+            onClick={item.action}
           >
-            <X size={14} />
+            <item.icon size={22} />
+            <div>
+              <strong>{item.title}</strong>
+              <small>{item.description}</small>
+            </div>
+            <ArrowUpFromLine size={16} />
           </button>
-        </div>
-      )}
+        ))}
+      </dialog>
       {modal && (
-        <div
+        <dialog
           className={[
             "modal-backdrop",
-            ["place-material", "board-cut-list", "panel-offcut", "floor-register", "round-duct", "round-duct-elbow"].includes(modal) ? "placement-backdrop" : "",
+            modal === "place-material" ? "workshop-placement-backdrop" : "",
+            modal === "plumbing-rough-in" ? "placement-backdrop plumbing-rough-in-backdrop" : "",
+            ["place-material", "board-cut-list", "panel-offcut", "floor-register", "round-duct", "round-duct-elbow", "hvac-layout"].includes(modal) ? "placement-backdrop" : "",
             modal === "place-material" || modal === "panel-offcut" ? "material-placement-backdrop" : "",
           ].filter(Boolean).join(" ")}
-          ref={materialPlacementBackdrop}
-          onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setModal(null);
+          ref={workshopWindow}
+          aria-labelledby="modal-title"
+          onCancel={(event) => { event.preventDefault(); setModal(null); }}
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setModal(null);
           }}
         >
           <section
             key={modal}
-            className={`modal ${modal === "assistant" || modal === "idea" || modal === "drawer-cabinet" || modal === "drawer-balance" || modal === "cabinet-doors" || modal === "wall-drywall" || modal === "scribe-filler" || modal === "cabinet-backing" || modal === "furniture-brace" || modal === "door-casing" || modal === "door-hardware" || modal === "floor-door-stop" || modal === "casing-seal" || modal === "drawing" || modal === "doorway" || modal === "wall-water" || modal === "water-fitting" || modal === "water-stop" || modal === "sink-drain" || modal === "bottom-plate-seal" || modal === "rim-air-seal" || modal === "roof-valley" || modal === "roof-vent-flashing" || modal === "subfloor-support" || modal === "water-pressure" || modal === "water-support" || (modal === "import" && (importKind === "drawing" || importKind === "cut-list")) || modal === "cut" || modal === "part-stock" || modal === "offcut-reuse" || modal === "offcut-release" || modal === "handoff" || modal === "studies" ? "wide" : ""}`}
+            className={`modal ${modal === "assistant" || modal === "drawer-cabinet" || modal === "drawer-balance" || modal === "cabinet-doors" || modal === "wall-drywall" || modal === "wall-siding" || modal === "scribe-filler" || modal === "cabinet-backing" || modal === "furniture-brace" || modal === "door-casing" || modal === "trim-kits" || modal === "door-hardware" || modal === "floor-door-stop" || modal === "casing-seal" || modal === "drawing" || modal === "doorway" || modal === "wall-water" || modal === "water-fitting" || modal === "water-stop" || modal === "sink-drain" || modal === "bottom-plate-seal" || modal === "rim-air-seal" || modal === "roof-valley" || modal === "roof-vent-flashing" || modal === "subfloor-support" || modal === "water-pressure" || modal === "water-support" || (modal === "import" && (importKind === "drawing" || importKind === "cut-list")) || modal === "cut" || modal === "part-stock" || modal === "offcut-reuse" || modal === "offcut-release" || modal === "handoff" || modal === "studies" ? "wide" : ""} ${modal === "project-ideas" ? "project-ideas-modal" : ""}`}
             data-material-placement={modal === "place-material" || modal === "panel-offcut" || undefined}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-title"
           >
             <button
               className="modal-close icon-button"
@@ -7116,33 +8925,8 @@ export function App() {
                   add(id, name, pendingMaterial.position, placement, orientation);
                 })} />
             )}
-            {modal === "idea" && (
-              <IdeaPlanner
-                project={project}
-                connectedPlanner={health?.ai === "ollama"}
-                initialTarget={ideaTarget}
-                selectedSectionId={selectedSectionId ?? project.sections.find((section) => selected && section.pieceIds.includes(selected))?.id}
-                onConnectionAction={(action) => safe(() => openAskedConnection(action))}
-                findings={findings}
-                onBuildQuestionAction={(action) => safe(() => openAskedBuildReview(action))}
-                onApply={(next, source) => {
-                  safe(() => {
-                    change((live) => {
-                      if (live !== source) throw Error("The workspace changed. Review the current proposal before applying it.");
-                      return next;
-                    });
-                    setStage(null);
-                    setSelected(null);
-                    setSelectedSectionId(null);
-                    setView((v) => ({ preset: "iso", nonce: v.nonce + 1 }));
-                    setModal(null);
-                    notify(
-                      "Design saved as editable parts. Review assumptions and checks before building.",
-                    );
-                  });
-                }}
-                onClose={() => setModal(null)}
-              />
+            {(modal === "start-measured-shelf" || modal === "shelf-dimensions") && (
+              <MeasuredShelfForm initial={modal === "shelf-dimensions" ? measuredShelf : undefined} onPreview={previewMeasuredShelf} />
             )}
             {modal === "drawer-cabinet" && drawerCabinet?.projectId === project.id && (
               <DrawerCabinetPanel project={project} request={drawerCabinet.request} onApply={(candidate, source, planId) => {
@@ -7155,7 +8939,6 @@ export function App() {
                 const plan = next.motionPlans!.find(({ id }) => id === planId)!;
                 const result = runMotionTest(next, plan);
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setMode("select");
                 setSelected(null);
@@ -7183,7 +8966,6 @@ export function App() {
               const next = change(candidate);
               const plan = next.motionPlans?.find(({ id }) => id === planId);
               setStage(null);
-              setPlaying(false);
               setExplode(false);
               setMode("select");
               setSelected(null);
@@ -7219,7 +9001,6 @@ export function App() {
                 setSelected(null);
                 setMode("select");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setModal(null);
                 if (plan) {
@@ -7241,7 +9022,6 @@ export function App() {
                 setSelected(null);
                 setMode("select");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setModal(null);
                 setPanel("motion");
@@ -7258,11 +9038,35 @@ export function App() {
                 setSelected(null);
                 setSelectionScope("section");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setMode("select");
                 setModal(null);
                 notify("Casing added. Review the miter cuts and door swing in the build guide.");
+              }} />}
+            {modal === "trim-kits" && <TrimKitsPanel project={project}
+              selectedParts={selectedForChat} selectedSection={selectedSectionId}
+              onDoorCasing={project.sections.some(({ generator }) => generator?.doorUnit) ? () => setModal("door-casing") : undefined}
+              onInspect={(sectionId) => {
+                setSelectedSectionId(sectionId);
+                setSelected(null);
+                setSelectionScope("section");
+                setStage(null);
+                setExplode(false);
+                setMode("select");
+                setModal(null);
+                setPanel("sections");
+              }}
+              onApply={(candidate, source, sectionId) => {
+                if (current.current !== source) throw Error("The project changed. Preview the trim again.");
+                change(generateBuildGuide(candidate));
+                setSelectedSectionId(sectionId);
+                setSelected(null);
+                setSelectionScope("section");
+                setStage(null);
+                setExplode(false);
+                setMode("select");
+                setModal(null);
+                notify("Trim kit added to the model, materials list and build guide.");
               }} />}
             {modal === "scribe-filler" && <ScribeFillerPanel project={project} initialPanelId={initialScribePanel}
               onApply={(candidate, source, partId) => {
@@ -7273,7 +9077,6 @@ export function App() {
                 setSelectionScope("part");
                 setMode("select");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setModal(null);
                 setPanel("part");
@@ -7286,7 +9089,6 @@ export function App() {
                 change(draft.project);
                 setMode("select");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 if (draft.blocks.length) {
                   setSelected(draft.blocks[0].block.id);
@@ -7314,13 +9116,23 @@ export function App() {
                 setSelectionScope("part");
                 setMode("select");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setModal(null);
                 setPanel("part");
                 notify("Brace added. Review both ends before planning the fasteners.");
               }} />}
+            {modal === "wall-siding" && <WallSidingPanel project={project} initialWall={selectedSectionId}
+              onBrowse={() => setModal("catalog")}
+              onApply={(wall, plan) => safe(() => {
+                change((live) => ({ ...live, guideFingerprint: null,
+                  sections: live.sections.map((section) => section.id === wall.id ? { ...section, wallSiding: plan } : section),
+                }));
+                setModal(null);
+                setSelectedSectionId(wall.id);
+                notify("Siding plan saved.");
+              })} />}
             {modal === "wall-drywall" && <WallDrywallPanel project={project} initialWall={selectedSectionId}
+              onBrowse={() => setModal("catalog")}
               start={askedDrywall?.projectId === project.id ? askedDrywall.request : undefined}
               onApply={(candidate, source, sectionId) => {
                 if (current.current !== source) throw Error("The project changed. Preview the drywall again.");
@@ -7329,7 +9141,6 @@ export function App() {
                 setSelected(null);
                 setSelectionScope("section");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setMode("select");
                 setModal(null);
@@ -7343,7 +9154,6 @@ export function App() {
               setSelected(null);
               setSelectionScope("section");
               setStage(null);
-              setPlaying(false);
               setExplode(false);
               setMode("select");
               setModal(null);
@@ -7360,7 +9170,6 @@ export function App() {
                 if (current.current !== project) throw Error("The workspace changed. Preview the water line again.");
                 change(draft.project);
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setMode("select");
                 setSelected(draft.run.pipeId);
@@ -7383,7 +9192,6 @@ export function App() {
                 if (current.current !== project) throw Error("The workspace changed. Preview the connection again.");
                 change(draft.project);
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setMode("select");
                 setSelected(draft.fitting.pieceId);
@@ -7401,7 +9209,8 @@ export function App() {
                 setModal(null);
                 notify("Fitting removed. The pipe cuts stay in the plan.");
               })} />}
-            {modal === "subfloor-support" && <SubfloorPanel project={project} initialId={subfloorTarget}
+            {modal === "subfloor-support" && <SubfloorPanel project={project} initialId={subfloorTarget} initialJoistSeat={subfloorSeatTarget}
+              initialJoistRestraint={subfloorRestraintTarget} initialJoistDesign={subfloorDesignTarget}
               onShow={showSubfloor} onShowJoint={(id, key) => showSubfloor(id, "joint", undefined, key)} onPreviewBlock={(fit) => {
                 showSubfloor(fit.panelId);
                 setSubfloorBlockDraft({ project, fit });
@@ -7415,9 +9224,50 @@ export function App() {
               })} onShowFastening={showSubfloor} onFastening={(id, plan) => safe(() => {
                 change((live) => saveSubfloorFastening(live, id, plan));
                 notify(plan ? "Subfloor fastener plan saved." : "Subfloor fastener plan removed.");
-              })} onShowJoists={(id, preview) => showSubfloor(id, "joists", preview)} onJoists={(id, selection) => safe(() => {
+              })} onInspectJoistSupport={(id) => { setModal(null); inspectStock(id); }}
+              onJoistRestraint={(panelId, key, input) => safe(() => {
+                change((live) => {
+                  const reviews = subfloorJoistReviews(live, undefined, floorReviewPanels(live));
+                  const row = floorJoistRestraintChecks(live, reviews).get(panelId)?.find((end) => end.key === key);
+                  if (!row) throw Error("This joist end changed. Open the restraint review again.");
+                  return saveFloorJoistRestraint(live, row, input);
+                });
+                notify(input ? "Joist restraint detail saved." : "Joist restraint detail removed.");
+              })}
+              onJoistSeat={(panelId, key, input) => safe(() => {
+                change((live) => {
+                  const reviews = subfloorJoistReviews(live);
+                  const review = reviews.find((row) => row.panelId === panelId);
+                  if (!review) throw Error("The saved subfloor review changed. Open the joist seat again.");
+                  return saveFloorJoistSeatEvidence(live, review, key, input, floorJoistSeatConflicts(reviews));
+                });
+                notify(input ? "Joist bearing limits saved." : "Joist bearing limits removed.");
+              })}
+              onJoistUplift={(panelId, key, input) => safe(() => {
+                change((live) => {
+                  const reviews = subfloorJoistReviews(live);
+                  const review = reviews.find((row) => row.panelId === panelId);
+                  if (!review?.load) throw Error("The saved floor load case changed. Open the joist seat again.");
+                  const tie = review.rows.flatMap(({ uplift }) => uplift ?? []).find((row) => row.key === key);
+                  if (input && tie && floorJoistSeatConflicts(reviews).has(floorJoistCaseMemberKey(floorServiceCaseKey(review.load), tie.joistId)))
+                    throw Error("Reconcile the tributary widths before recording a tie for this joist load case.");
+                  return saveFloorJoistUplift(live, review, key, input);
+                });
+                notify(input ? "Joist uplift tie saved." : "Joist uplift tie removed.");
+              })}
+              onJoistDesign={(panelId, joistId, input) => safe(() => {
+                change((live) => {
+                  const reviews = subfloorJoistReviews(live);
+                  const review = reviews.find((row) => row.panelId === panelId);
+                  if (!review) throw Error("The saved floor load case changed. Open the joist design review again.");
+                  return saveFloorJoistDesign(live, review, joistId, input, floorJoistSeatConflicts(reviews));
+                });
+                notify(input ? "Joist design values saved." : "Joist design values removed.");
+              })}
+              onShowJoists={(id, preview) => showSubfloor(id, "joists", preview)} onJoists={(id, selection) => safe(() => {
                 change((live) => saveSubfloorJoists(live, id, selection));
-                notify(selection ? "Joist check saved." : "Joist check removed.");
+                notify(selection?.load ? "Joist loads saved." : selection?.load === null ? "Joist loads removed."
+                  : selection ? "Joist check saved." : "Joist check removed.");
               })} />}
             {modal === "floor-register" && <FloorRegisterPanel key={project.id} project={project} panelId={selected ?? undefined}
               initialId={shownFloorRegister?.projectId === project.id ? shownFloorRegister.id : undefined}
@@ -7442,8 +9292,20 @@ export function App() {
               })}
               onShow={(id) => {
                 setShownFloorRegister({ projectId: project.id, id });
-                setStage(null); setPlaying(false); setExplode(false); setPanel("checks"); setModal(null);
+                setStage(null); setExplode(false); setPanel("checks"); setModal(null);
               }} />}
+            {modal === "hvac-layout" && <HvacLayoutPanel key={project.id} project={project} measurement={measurement.a}
+              onFocus={(partId) => setSelected(partId ?? null)}
+              onPreview={(records, focus) => setHvacPreview(records && { source: project, records, focus })}
+              onApply={(source, layout, note) => safe(() => {
+                change((live) => {
+                  if (live !== source) throw Error("The project changed. Preview the HVAC layout again.");
+                  return applyHvacLayout(live, layout, note);
+                });
+                setShownHvac({ projectId: project.id });
+                setModal(null);
+                notify("HVAC duct layout saved.");
+              })} />}
             {modal === "round-duct" && <RoundDuctPanel key={project.id} project={project} measurement={measurement}
               initialId={shownRoundDuct?.projectId === project.id ? shownRoundDuct.id : undefined}
               onPreview={setRoundDuctDraft}
@@ -7452,7 +9314,7 @@ export function App() {
                 const run = next.roundDuctRuns?.at(-1);
                 if (run) setShownRoundDuct({ projectId: project.id, id: run.id });
                 setModal(null);
-                notify("Duct run and cut list saved.");
+                notify(hasReviewedRoundDuctStock(input) ? "Duct run and cut list saved." : "Measured duct run saved.");
               })}
               onRemove={(id) => safe(() => {
                 change((live) => removeRoundDuct(live, id));
@@ -7460,7 +9322,7 @@ export function App() {
               })}
               onShow={(id) => {
                 setShownRoundDuct({ projectId: project.id, id });
-                setStage(null); setPlaying(false); setExplode(false); setPanel("checks"); setModal(null);
+                setStage(null); setExplode(false); setPanel("checks"); setModal(null);
               }} />}
             {modal === "round-duct-elbow" && <RoundDuctElbowPanel key={project.id} project={project}
               onPreview={setDuctElbowDraft}
@@ -7496,7 +9358,6 @@ export function App() {
                 setShownRoofVent({ projectId: project.id, id });
                 setPanel("checks");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setLidMotionPreview(null);
                 setMotionPreview(null);
@@ -7515,7 +9376,6 @@ export function App() {
                 setShownRoofValley({ projectId: project.id, id });
                 setPanel("checks");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setLidMotionPreview(null);
                 setMotionPreview(null);
@@ -7538,7 +9398,6 @@ export function App() {
                 setShownRimSeal({ projectId: project.id, key: rimAirSealKey(target) });
                 setPanel("sections");
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setLidMotionPreview(null);
                 setMotionPreview(null);
@@ -7578,12 +9437,25 @@ export function App() {
                   notify("Drywall plate seal removed.");
                 })} />;
             })()}
+            {modal === "plumbing-rough-in" && <PlumbingRoughInPanel key={project.id} project={project} measurement={measurement}
+              anchorIds={dimensionDraft.followParts || mode === "measure" ?
+                { a: dimensionDraft.anchors?.a?.pieceId, b: dimensionDraft.anchors?.b?.pieceId } : undefined}
+              onMeasure={() => setMode("measure")}
+              onPreview={(draft) => setPlumbingDraft(draft ? { basis: project, preview: draft.project } : undefined)}
+              onApply={(draft) => safe(() => {
+                if (current.current !== project) throw Error("The workspace changed. Preview the fixture again.");
+                change(draft.project);
+                setShownPlumbing(project.id);
+                setMode("select");
+                setModal(null);
+                notify("Fixture rough-in saved.");
+              })}
+              onPressure={(id) => { setWaterPressureTarget(id); setModal("water-pressure"); }} />}
             {modal === "sink-drain" && <SinkDrainPanel project={project} measurement={measurement} initialDrain={sinkDrainTarget}
               onApply={(draft) => safe(() => {
                 if (current.current !== project) throw Error("The workspace changed. Preview the sink drain again.");
                 change(draft.project);
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setMode("select");
                 inspectStock(draft.record.bodyId);
@@ -7603,7 +9475,6 @@ export function App() {
                 if (current.current !== project) throw Error("The workspace changed. Preview the shutoff again.");
                 change(draft.project);
                 setStage(null);
-                setPlaying(false);
                 setExplode(false);
                 setMode("select");
                 inspectStock(draft.stop.pieceId);
@@ -7623,13 +9494,66 @@ export function App() {
             {modal === "water-support" && <WaterSupportPanel project={project}
               onPlanRun={(runId) => { setWaterRunTarget(runId); setModal("wall-water"); }}
               onInspect={(pieceId) => {
-                setModal(null); setStage(null); setPlaying(false); setExplode(false); setMode("select");
+                setModal(null); setStage(null); setExplode(false); setMode("select");
                 inspectStock(pieceId);
               }} />}
-            {modal === "catalog" && <CatalogReferences />}
+            {modal === "catalog" && <CatalogReferences project={project}
+              onUsePickup={(observation) => safe(() => {
+                change((live) => recordHomeDepotCatalogPickup(live, observation));
+                notify("Home Depot pickup snapshot saved to the purchase list.");
+              })}
+              onPlace={(id, reference) => {
+                if (shownProposal) { notify("Apply or discard the proposal before placing stock.", true); return; }
+                if (!canLeaveWorkingDraft()) return;
+                const target = workspaceCamera.current?.getTarget();
+                const inches = (feet: number) => snap ? Math.round(feet * 12) : feet * 12;
+                add(id, materialStockDisplayName(id), target ? [inches(target.x), 0, inches(target.z)] : [0, 0, 0],
+                  undefined, undefined, reference);
+              }}
+              onSave={(reference) => safe(() => {
+                change((live) => ({
+                  ...live,
+                  homeDepotReferences: [...(live.homeDepotReferences ?? []).filter((item) =>
+                    homeDepotReferenceKey(item) !== homeDepotReferenceKey(reference)), reference],
+                }));
+                notify("Home Depot product saved to the project.");
+              })}
+              onRemove={(id) => safe(() => {
+                change((live) => ({ ...live, homeDepotReferences: live.homeDepotReferences?.filter((item) => homeDepotReferenceKey(item) !== id) }));
+                notify("Home Depot product reference removed.");
+              })} />}
+            {modal === "project-ideas" && (
+              <ProjectIdeas
+                savedMeasurements={project.homeImprovementMeasurements}
+                onStudy={(id) => { setStudyId(id); setModal("studies"); }}
+                onWorkshop={openIdeaChat}
+                onTool={openIdeaTool}
+                onSaveBrief={(brief, improvement) => {
+                  const { notes, homeImprovementMeasurements } = current.current;
+                  const previous = improvement && homeImprovementMeasurements?.[improvement.title];
+                  const changed = improvement && (previous?.current !== improvement.values.current ||
+                    previous?.target !== improvement.values.target || previous?.actual !== improvement.values.actual);
+                  const alreadyInNotes = notes.includes(brief);
+                  if (alreadyInNotes && !changed) return "Already in project notes.";
+                  const nextNotes = alreadyInNotes ? notes : [notes, brief].filter(Boolean).join("\n\n");
+                  if (nextNotes.length > 10000) return "Project notes are full. Free up space in Project settings.";
+                  if (!canLeaveWorkingDraft()) return "Finish the current edit before adding to project notes.";
+                  if (chatRequest.current || activeChatDraft) return "Finish the current Workshop request or preview before adding to project notes.";
+                  change((live) => ({
+                    ...live,
+                    notes: nextNotes,
+                    ...(improvement && { homeImprovementMeasurements: {
+                      ...live.homeImprovementMeasurements, [improvement.title]: improvement.values,
+                    } }),
+                  }));
+                  return "Added to project notes.";
+                }}
+              />
+            )}
             {modal === "studies" && (
               <BuildStudies
                 project={project}
+                initialStudy={studyId}
                 onOpen={(next) => {
                   if (replace(next))
                     notify(
@@ -7798,9 +9722,9 @@ export function App() {
                 <h2 id="modal-title">What are we building?</h2>
                 <p>
                   Revise a wall or base using dimensions. For furniture and
-                  broader ideas, use Plan an idea.
+                  broader ideas, use Workshop chat.
                 </p>
-                {health?.ai === "ollama" ? <PlannerConnection /> : <div className="provider-pill">
+                {!browserWorkshop ? <PlannerConnection /> : <div className="provider-pill">
                   <span className="green-dot" />
                   Local dimensioned templates
                 </div>}
@@ -7887,7 +9811,7 @@ export function App() {
                   )}
                   Preview proposal
                 </button>
-                {health?.ai === "ollama" && <button type="button" className="text-button"
+                {!browserWorkshop && <button type="button" className="text-button"
                   disabled={busy || !prompt.trim()} onClick={() => void generate(true)}>
                   Use built-in template
                 </button>}
@@ -8048,37 +9972,27 @@ export function App() {
                   </div>
                 )}
                 {modal === "assistant" && <p className="small-note">
-                  Ollama can be configured on your server for natural-language
-                  interpretation. All proposals pass through the same dimension
-                  checks; they do not certify structure.
+                  Choose an AI provider in Project settings for broader requests.
                 </p>}
               </>
             )}
             {modal === "settings" && (
               <>
-                <h2 id="modal-title">Make it your project.</h2>
-                <label className="field">
-                  Retailer
-                  <select
-                    aria-label="Project retailer"
-                    value={project.retailer ?? "home-depot"}
-                    onChange={(e) =>
-                      change((p) => ({
-                        ...p,
-                        retailer: e.target.value as Retailer,
-                        store: "",
-                      }))
-                    }
-                  >
-                    <option value="home-depot">Home Depot</option>
-                    <option value="lowes">Lowe's</option>
-                  </select>
-                </label>
+                <h2 id="modal-title">Project settings</h2>
+                {!aduReview && !shownProposal && <button type="button" className="button secondary full" onClick={() => safe(() => {
+                  change(addAduWorkflow);
+                  setModal(null);
+                  openAduWorkflow();
+                })}>Add detached ADU workflow</button>}
+                <button type="button" className="button secondary full" onClick={() => setModal("owned-tools")}>
+                  <Wrench size={15} /> Tools you own
+                </button>
+                {!browserWorkshop && <div className="field-section"><h3>Planner connection</h3><PlannerConnection /></div>}
                 <button
                   className="button secondary full"
                   onClick={() => setModal("zone")}
                 >
-                  Configure work zone
+                  Set work zone
                 </button>
                 <label className="field">
                   Project name
@@ -8103,7 +10017,7 @@ export function App() {
                     <small>Default: 84121</small>
                   </label>
                   <label className="field">
-                    Exact store number
+                    Store number
                     <input
                       aria-label="Exact store number"
                       value={project.store}
@@ -8115,9 +10029,11 @@ export function App() {
                         }))
                       }
                     />
-                    <small>Use the retailer's store ID.</small>
+                    <small>Use the Home Depot store number.</small>
                   </label>
                 </div>
+                {!browserWorkshop && <HomeDepotStoreChooser store={project.store} zip={project.zip}
+                  onSelect={({ store, zip }) => change((p) => ({ ...p, store, zip }))} />}
                 <label className="field">
                   Project notes
                   <textarea
@@ -8136,28 +10052,16 @@ export function App() {
                   <p>
                     {health?.catalog
                       ? "A catalog provider is configured. Refresh checks its data for your exact store."
-                      : "Live retailer inventory is not connected. Use verified inventory snapshots, or configure an authorized provider in the server environment."}
+                      : "Browse reviewed products and check store availability on the retailer’s site."}
                   </p>
                 </div>
-                <div className="inline">
-                  <button
-                    className="button secondary"
-                    onClick={() => {
-                      setImportKind("inventory");
-                      setModal("import");
-                    }}
-                  >
-                    <ArrowDownToLine size={14} />
-                    Import inventory
+                <div className="project-library-actions">
+                  <button type="button" className="button secondary" onClick={() => setModal("catalog")}>
+                    <Package size={14} /> Browse product catalog
                   </button>
-                  <button
-                    className="button secondary"
-                    disabled={busy}
-                    onClick={refreshCatalog}
-                  >
-                    <RotateCcw size={14} />
-                    Refresh provider
-                  </button>
+                  {health?.catalog && <button type="button" className="button secondary" disabled={busy} onClick={refreshCatalog}>
+                    <RotateCcw size={14} /> Refresh store availability
+                  </button>}
                 </div>
                 <button
                   className="button primary full"
@@ -8167,6 +10071,8 @@ export function App() {
                 </button>
               </>
             )}
+            {modal === "owned-tools" && <OwnedToolsSettings inventory={ownedTools} onChange={updateOwnedTools}
+              onDone={() => setModal(null)} />}
             {modal === "inventory" && (
               <InventoryForm
                 project={project}
@@ -8186,20 +10092,23 @@ export function App() {
             )}
             {modal === "projects" && (
               <>
-                <h2 id="modal-title">Your workshop.</h2>
+                <h2 id="modal-title">Projects</h2>
                 <p>
                   {browserWorkshop
                     ? "Projects and drafts are saved in this browser. Export an editable project to move it to another device."
                     : "Projects saved on this server. Browser drafts stay on this device until you save or export them."}
                 </p>
-                <div className="inline">
+                <div className="project-library-actions">
                   <button
                     className="button primary"
-                    onClick={() => setModal("new")}
+                    onClick={() => replace(blank())}
                   >
                     <Plus size={15} />
                     New project
                   </button>
+                  <button type="button" className="button secondary" onClick={() => {
+                    if (replace(detachedAduStarter())) openAduWorkflow();
+                  }}><Plus size={15} /> New detached ADU</button>
                   <button
                     className="button secondary"
                     onClick={() => {
@@ -8219,31 +10128,12 @@ export function App() {
                     </a>
                   )}
                 </div>
-                {resumeDraft && (
-                  <button
-                    className="template-choice"
-                    onClick={() => {
-                      replace(resumeDraft.project, resumeDraft.revision);
-                      setResumeDraft(null);
-                    }}
-                  >
-                    <FolderOpen size={22} />
-                    <div>
-                      <strong>Resume previous browser draft</strong>
-                      <small>
-                        {resumeDraft.project.name} ·{" "}
-                        {resumeDraft.project.pieces.length} parts
-                      </small>
-                    </div>
-                  </button>
-                )}
                 {previousDraft &&
-                  previousDraft.project.id !== resumeDraft?.project.id && (
+                  previousDraft.project.id !== project.id && (
                     <button
                       className="template-choice"
                       onClick={() => {
-                        setPreviousDraft(null);
-                        replace(previousDraft.project, previousDraft.revision);
+                        replace(previousDraft.project, previousDraft.revision, previousDraft);
                       }}
                     >
                       <FolderOpen size={22} />
@@ -8360,26 +10250,6 @@ export function App() {
                 </div>
               </>
             )}
-            {modal === "new" && (
-              <>
-                <h2 id="modal-title">Start with a little possibility.</h2>
-                <p>
-                  Choose a starting point. Your current draft will be replaced;
-                  save it first to keep it.
-                </p>
-                <button
-                  className="template-choice"
-                  onClick={() => replace(blank())}
-                >
-                  <Square size={27} />
-                  <div>
-                    <strong>A blank canvas</strong>
-                    <small>Your materials. Your dimensions. Your idea.</small>
-                  </div>
-                  <ArrowRight size={17} />
-                </button>
-              </>
-            )}
             {modal === "step" && (
               <>
                 <h2 id="modal-title">One step closer.</h2>
@@ -8432,7 +10302,7 @@ export function App() {
             )}
             {modal === "import" && (
               <>
-                <h2 id="modal-title">Bring a plan along.</h2>
+                <h2 id="modal-title">Import a plan</h2>
                 <p>
                   Open a saved project, import a cut list, or add a scaled drawing.
                 </p>
@@ -8452,9 +10322,6 @@ export function App() {
                       2D plan reference · ASCII DXF linework
                     </option>
                     <option value="drawing">Drawing reference · PDF or image</option>
-                    <option value="inventory">
-                      Store inventory snapshot · JSON
-                    </option>
                   </select>
                 </label>
                 {importKind === "drawing" ? (
@@ -8491,25 +10358,6 @@ export function App() {
                       download
                     >
                       Download example DXF <Download size={13} />
-                    </a>
-                  </>
-                ) : importKind === "inventory" ? (
-                  <>
-                    <div className="notice">
-                      <Info size={16} />
-                      <p>
-                        Import a Yardwork snapshot file with materials, hardware
-                        and tools, or a material snapshot array. The file keeps
-                        its original check times. Newer observations update
-                        matching products and locations.
-                      </p>
-                    </div>
-                    <a
-                      className="download-example"
-                      href={workshopAsset("/examples/inventory.json")}
-                      download
-                    >
-                      Download inventory format example <Download size={13} />
                     </a>
                   </>
                 ) : (
@@ -8552,7 +10400,21 @@ export function App() {
                 </>}
               </>
             )}
-            {modal === "handoff" && (
+            {modal === "painting" && <PaintingPanel key={project.id} project={project} selected={selectedForChat}
+              onSave={(input, id) => change((live) => generateBuildGuide(savePaintPlan(live, input, id)))}
+              onRemove={(id) => safe(() => change((live) => generateBuildGuide({
+                ...live, paintPlans: live.paintPlans?.filter((plan) => plan.id !== id),
+              })))} />}
+            {(modal === "shopping-checklist" || (modal === "handoff" && project.retailer === "lowes")) && (
+              <ShoppingChecklist key={`${project.id}/${project.retailer}`} project={project} inventoryTick={inventoryTick}
+                onRetailer={(retailer) => safe(() => change((live) => {
+                  if (live.retailer === retailer) return live;
+                  const next = { ...live, retailer, store: "" };
+                  return guideIsCurrent(live) ? generateBuildGuide(next) : next;
+                }))}
+                onDownload={(text) => download(`${baseName}-${project.retailer}-checklist.txt`, text, "text/plain")} />
+            )}
+            {modal === "handoff" && project.retailer === "home-depot" && (
               <HomeDepotHandoff
                 project={project}
                 inventoryTick={inventoryTick}
@@ -8584,170 +10446,12 @@ export function App() {
                 }
               />
             )}
-            {modal === "export" && (
-              <>
-                <h2 id="modal-title">From screen to workbench.</h2>
-                {guideExport.error && (
-                  <p className="form-error" role="alert">
-                    {guideExport.error} JSON and shopping exports remain
-                    available.
-                  </p>
-                )}
-                <p>
-                  Keep an editable plan, take a shopping list, or print your
-                  build steps.
-                </p>
-                {[
-                  {
-                    title: "Editable project",
-                    description:
-                      `${connectorDraftDirty ? "Save the connector draft to include its edits; this export contains the current project. " : ""}Format ${PROJECT_FORMAT_VERSION} JSON · labeled parts, cuts, assembly stages, measured hinges, fastener history, A21Z connector references and wood entries, supports, restraints, steps and inventory. Opens in Yardwork with format ${PROJECT_FORMAT_VERSION} support.`,
-                    icon: Box,
-                    action: () =>
-                      download(
-                        `${baseName}.json`,
-                        JSON.stringify(project, null, 2),
-                        "application/json",
-                      ),
-                  },
-                  {
-                    title: "Shopping list",
-                    description:
-                      "CSV · stock quantities and product links",
-                    icon: ClipboardList,
-                    action: () =>
-                      download(
-                        `${baseName}-shopping.csv`,
-                        shoppingCsv(project),
-                        "text/csv",
-                      ),
-                  },
-                  ...(rectangularCutList?.count ? [{
-                    title: "Rectangular cut list",
-                    description: "Importable CSV · " + rectangularCutList.count + " board and sheet blanks" +
-                      (rectangularCutList.skipped ? " · " + rectangularCutList.skipped + " active parts outside this format" : ""),
-                    icon: ClipboardList,
-                    action: () => download(`${baseName}-cut-list.csv`, rectangularCutList.text, "text/csv"),
-                  }] : []),
-                  ...(snapshotExport ? [{
-                    title: "Store snapshots",
-                    description: `JSON · ${snapshotExport.count} observations at the selected Home Depot store${snapshotExport.excluded ? ` · ${snapshotExport.excluded} unusable observations excluded` : ""}`,
-                    icon: Download,
-                    action: () => download(`${baseName}-store-snapshots.json`, snapshotExport.text, "application/json"),
-                  }] : []),
-                  {
-                    title: `Prepare ${retailerName(project.retailer)} list`,
-                    description:
-                      "Copy/paste handoff · stock quantities and product matches",
-                    icon: ExternalLink,
-                    action: () => setModal("handoff"),
-                  },
-                  {
-                    title: "Build guide",
-                    description:
-                      "Markdown · ordered instructions and part dimensions",
-                    icon: Layers3,
-                    action: () =>
-                      download(
-                        `${baseName}-guide.md`,
-                        guideMarkdown(exportGuide, { workshopOrder: true }) +
-                          toolGuideMarkdown(exportGuide) +
-                          sheetPlansMarkdown(printStockRows, exportGuide) +
-                          recordedSourceMarkdown,
-                        "text/markdown",
-                      ),
-                  },
-                  {
-                    title: "Print / save guide as PDF",
-                    description: "Open the browser print dialog",
-                    icon: Download,
-                    action: () => {
-                      setModal(null);
-                      setTimeout(() => window.print(), 100);
-                    },
-                  },
-                  ...(exportGuide.pieces.some((piece) => !piece.offcut) && !guideExport.error ? [{
-                    title: "Print part labels",
-                    description: "Cut-out tags with part IDs, dimensions, and build steps",
-                    icon: Download,
-                    action: () => printPartLabels(exportGuide),
-                  }] : []),
-                  ...(project.attachmentPlans.length
-                    ? [
-                        {
-                          title: "Shelf support schedule CSV",
-                          description:
-                            "Planned target coordinates and user measurements · unresolved drill coordinates stay pending",
-                          icon: Ruler,
-                          action: () =>
-                            download(
-                              `${baseName}-shelf-supports.csv`,
-                              attachmentScheduleCsv(project),
-                              "text/csv",
-                            ),
-                        },
-                      ]
-                    : []),
-                  ...(connectionReview.parts.length || connectionReview.intents.length ? [{
-                    title: "Connection review CSV",
-                    description: "Actual members, assembly stages and saved connection states · separate from shopping quantities and drill schedules",
-                    icon: ClipboardList,
-                    action: () => download(`${baseName}-connection-review.csv`, connectionCoverageCsv(project, connectionReview), "text/csv"),
-                  }] : []),
-                  ...(project.fastenerPlans.length ? [{
-                    title: "Wood-fastener schedule CSV",
-                    description: "Explicit local entrances and candidate drive paths · pending or excluded values remain blank",
-                    icon: Ruler,
-                    action: () => download(`${baseName}-wood-fasteners.csv`, fastenerScheduleCsv(project), "text/csv"),
-                  }] : []),
-                  ...(project.connectorPlans.length ? [{
-                    title: "Connector wood-entry CSV",
-                    description: "Assigned wood entries and alternative schedule references · no inferred manufactured hole pattern",
-                    icon: Ruler,
-                    action: () => download(`${baseName}-connectors.csv`, connectorScheduleCsv(project), "text/csv"),
-                  }] : []),
-                  ...(project.lidHingePlans.length || project.hingeStockSources.length ? [{
-                    title: "Measured hinge schedule CSV",
-                    description: "Physical source cuts, retained intervals and entered mounting datums · stale or conflicting drill coordinates remain blank",
-                    icon: Ruler,
-                    action: () => download(`${baseName}-hinges.csv`, hingeScheduleCsv(project), "text/csv"),
-                  }] : []),
-                ].map((item) => (
-                  <button
-                    className="export-choice"
-                    disabled={
-                      !!guideExport.error &&
-                      ["Build guide", "Print / save guide as PDF"].includes(
-                        item.title,
-                      )
-                    }
-                    key={item.title}
-                    onClick={item.action}
-                  >
-                    <item.icon size={22} />
-                    <div>
-                      <strong>{item.title}</strong>
-                      <small>{item.description}</small>
-                    </div>
-                    <ArrowUpFromLine size={16} />
-                  </button>
-                ))}
-                <div className="notice">
-                  <Info size={16} />
-                  <p>
-                    Home Depot's project workspace is separate. The CSV helps
-                    transfer your shopping list manually; native project import
-                    and checkout are not integrated.
-                  </p>
-                </div>
-              </>
-            )}
             {modal === "help" && (
               <>
                 <div className="modal-icon">
                   <Hammer size={25} />
                 </div>
-                <h2 id="modal-title">A workshop for your ideas.</h2>
+                <h2 id="modal-title">About Yardwork</h2>
                 <p>
                   Yardwork is an independent, open-source concept planner. It is
                   not affiliated with The Home Depot.
@@ -8798,12 +10502,13 @@ export function App() {
                   className="button primary full"
                   onClick={() => setModal(null)}
                 >
-                  Back to the making
+                  Done
                 </button>
               </>
             )}
           </section>
-        </div>
+          {notification}
+        </dialog>
       )}
       {labelPrint && <PrintAssemblyPartLabels title={labelPrint.title} labels={labelPrint.labels} />}
       <article className="print-guide">
@@ -8823,6 +10528,7 @@ export function App() {
           Planning only. Verify site, code, engineering, and connections before
           construction.
         </strong>
+        {project.aduWorkflow && aduReview && <AduWorkflowPrint workflow={project.aduWorkflow} review={aduReview} />}
         {exportGuide.drawingReference?.calibration.visible && <section className="drawing-reference-print">
           <h2>Drawing reference</h2>
           <p>{drawingReferenceDescription(exportGuide.drawingReference)}. Use the stated dimensions when measuring the printed sheet.</p>
@@ -8837,6 +10543,16 @@ export function App() {
           })}</ul>
         </section>}
         <PrintBuildPreparation groups={printPreparation} />
+        {!!printPlacementReviews.length && <section>
+          <h2>Placement approach review</h2>
+          <ul>{printPlacementReviews.map(({ piece, label, detail }) => (
+            <li key={piece.id}>{label} · {piece.name} · {detail}</li>
+          ))}</ul>
+        </section>}
+        {!!printPainting.length && <section>
+          <h2>Painting schedule</h2>
+          <ul>{printPainting.map((line, index) => <li key={index}>{line}</li>)}</ul>
+        </section>}
         <PrintStockCutOrders orders={printSavedStockOrders} />
         <PrintStockCutOrders orders={printRecordedStockOrders} recorded />
         <PrintStockCutSequences groups={printCutSequences} />
@@ -8861,13 +10577,18 @@ export function App() {
             </ul>
           </section>
         ))}
-        {exportGuide.steps.map((s, i) => (
+        {readingGuide.steps.map((s, i) => (
           <section key={s.id}>
             <h2>
               {i + 1}. {s.title}
             </h2>
             <p>{s.notes}</p>
+            {!!printToolsByStep.get(s.id)?.length && <details open>
+              <summary>Tools for this step</summary>
+              <ul>{printToolsByStep.get(s.id)!.map((name) => <li key={name}>{name}</li>)}</ul>
+            </details>}
             <StepStockPanel rows={printStockByStep.get(s.id)} />
+            {printPartDiagrams.get(s.id)}
             <ul>
               {exportGuide.pieces
                 .filter((x) => x.stepId === s.id && !x.offcut)
@@ -8882,6 +10603,7 @@ export function App() {
                   </li>
                 ))}
             </ul>
+            <GuideFastenerSchedule actions={printFastenerSteps.get(s.id)} printable />
             <GuideConnectionSchedule
               project={exportGuide}
               stepId={s.id}
@@ -9004,12 +10726,13 @@ export function App() {
           instructions and work setup.
         </p>
         <ul>
-          {toolsReview.requirements.map((row) => (
+          {printToolRequirements.map((row) => (
             <li key={row.capability}>
               {row.name} · {row.necessity} ·{" "}
               {row.status === "supported"
                 ? "documented selection reviewed"
                 : "tool selection unresolved"}
+              {` · ${toolOnHand(ownedTools, row.capability) ?? "no owned tool recorded"}`}
               {row.condition ? ` · ${row.condition}` : ""}
             </li>
           ))}
@@ -9062,6 +10785,10 @@ export function App() {
             <p><a href={ventBackingSource}>Palram SUNLITE installation resources</a></p>
           </section>
         )}
+        {project.sections.some(({ recipe }) => recipe?.bins) && <section>
+          <h2>Storage bin fit and support</h2>
+          <ul>{binShelfGuideLines(project, findings).map((line) => <li key={line}>{line}</li>)}</ul>
+        </section>}
         {printPanelBearing.length > 0 && (
           <section>
             <h2>Shelf and seat bearing</h2>
@@ -9089,6 +10816,27 @@ export function App() {
             <ul>{printWoodSupport.map((line, index) => <li key={index}>{line}</li>)}</ul>
           </section>
         )}
+        {printGravityBearing.length > 0 && <section>
+          <h2>Vertical bearing loads</h2>
+          <p>{gravityBearingScope}</p>
+          <p>{woodBearingPressureScope}</p>
+          {project.gravityBearingCases?.some(({ uplift }) => uplift) && <p>{bearingUpliftScope}</p>}
+          {project.gravityBearingCases?.some(({ incoming }) => incoming?.length) && <p>{bearingTransferScope}</p>}
+          {project.gravityBearingCases?.some(({ twoSeat }) => twoSeat) && <p>{twoSeatBearingScope}</p>}
+          {project.gravityBearingCases?.some(({ memberDesign }) => memberDesign) && <p>{bearingMemberScope}</p>}
+          {project.gravityBearingCases?.some(({ memberDesign }) => memberDesign?.stability) && <p>{beamLateralStabilityScope}</p>}
+          {project.gravityBearingCases?.some(({ seatRestraints }) => seatRestraints) && <p>{seatRestraintScope}</p>}
+          {project.gravityBearingCases?.some(hasSeatAttachmentScrews) && <p>{elasticFastenerGroupScope}</p>}
+          <ul>{printGravityBearing.map((line, index) => <li key={index}>{line}</li>)}</ul>
+          <p><a href={gravityBearingSource}>Support polygon equilibrium reference</a>{" · "}<a href={woodBearingPressureSource}>2024 NDS Supplement</a>
+            {project.gravityBearingCases?.some(({ incoming }) => incoming?.length) && <>{" · "}<a href={bearingTransferSource}>Force and moment reference</a></>}
+            {project.gravityBearingCases?.some(({ uplift }) => uplift) && <>{" · "}<a href={sdwsStrengthReport.url}>IAPMO ER-192 SDWS evaluation</a></>}
+            {project.gravityBearingCases?.some(({ twoSeat }) => twoSeat) && <>{" · "}<a href={twoSeatBearingSource}>Linear contact pressure model</a></>}
+            {project.gravityBearingCases?.some(({ memberDesign }) => memberDesign) && <>{" · "}<a href={bearingMemberSource}>Elastic beam calculation</a></>}
+            {project.gravityBearingCases?.some(({ memberDesign }) => memberDesign?.stability) && <>{" · "}<a href={beamLateralStabilitySource}>2018 NDS Appendix D beam stability</a></>}
+            {project.gravityBearingCases?.some(({ seatRestraints }) => seatRestraints) && <>{" · "}<a href={seatRestraintSource}>Seat restraint equilibrium</a></>}
+            {project.gravityBearingCases?.some(hasSeatAttachmentScrews) && <>{" · "}<a href={elasticFastenerGroupSource}>Elastic fastener group</a></>}</p>
+        </section>}
         {printBearingConnections.length > 0 && (
           <section className="bearing-connections-print">
             <h2>Bearing joints</h2>
@@ -9115,6 +10863,19 @@ export function App() {
               <a href={floorRegisterBoot.airSeal}>PNNL duct-boot air sealing</a></p>
           </section>
         )}
+        {printElectrical.length > 0 && <section>
+          <h2>Electrical rough-in and pre-concealment review</h2>
+          <ul>{printElectrical.map((line, index) => <li key={index}>{line}</li>)}</ul>
+        </section>}
+        {printRoughInOverlaps.length > 0 && <section>
+          <h2>Rough-in overlaps between trades</h2>
+          <ul>{printRoughInOverlaps.map((line, index) => <li key={index}>{line}</li>)}</ul>
+        </section>}
+        {!!printHvacLayout.length && <section>
+          <h2>HVAC duct layout and pre-concealment review</h2>
+          <p>{hvacLayoutScope}</p>
+          <ul>{printHvacLayout.map((line, index) => <li key={index}>{line}</li>)}</ul>
+        </section>}
         {printRoundDuct.length > 0 && <section>
           <h2>Round duct cutting and sealing</h2>
           <p>{roundDuctScope}</p>
@@ -9195,6 +10956,27 @@ export function App() {
             <ul>{printWindowWalls.map(({ section, detail }) => <li key={section.id}>{section.name} · {detail}</li>)}</ul>
           </section>
         )}
+        {printPartitions.length > 0 && (
+          <section>
+            <h2>Interior partition framing</h2>
+            <ul>{printPartitions.map(({ name, id, detail, joints, nailing }) => <li key={id}>
+              <strong>{name}</strong> · {detail}
+              {!!(joints.length + nailing.length) && <ul>{[...joints, ...nailing].map((line) => <li key={line}>{line}</li>)}</ul>}
+            </li>)}</ul>
+            <p>Confirm the applicable fastening schedule. <a href={partitionIrcSource}>2021 IRC Table R602.3(1), item 17</a></p>
+            <ul>{partitionMethods.map(({ label, detail, count, nail }) => <li key={label}>
+              {label} · {count} nails per stud end ({nail}). {detail}
+            </li>)}</ul>
+            <p>{partitionSiteReview}</p>
+          </section>
+        )}
+        {!!printBearingWalls.length && <section className="bearing-walls-print">
+          <h2>Bearing wall floor support</h2><p>{bearingPartitionScope}</p>
+          {printBearingWalls.map((wall) => <article key={wall.sectionId}><h3>{wall.title}</h3>
+            <ul>{floorBearingPartitionLines(exportGuide, wall).map((line) => <li key={line}>{line}</li>)}</ul>
+          </article>)}
+          <p><a href={bearingPartitionSource}>2021 IRC R502.4 floor framing reference</a></p>
+        </section>}
         {!!exportGuide.waterRuns?.length && (
           <section className="water-run-print">
             <h2>Wall water-line schedule</h2>
@@ -9250,12 +11032,96 @@ export function App() {
               <a href={drywallJointTape.specification}>USG paper tape specifications</a></p>
           </section>
         )}
-        {!!exportGuide.subfloorJoistPlans?.length && (
+        {!!printPostConnections.length && (
+          <section>
+            <h2>Positive connections at floor posts</h2>
+            <ul>{printPostConnections.map((line, index) => <li key={index}>{line}</li>)}</ul>
+            <p><a href={floorPostConnectionSource}>2021 R502.9 fastening reference</a>
+              {exportGuide.floorPostConnectionEvidence?.some(({ listedCap }) => listedCap) && <> · <a href={floorPostCapSource}>ICC-ES ESR-3096, Table 15</a></>}
+              {exportGuide.floorPostConnectionEvidence?.some(({ listedBase }) => listedBase && !concretePostBaseForModel(listedBase.model)) && <> · <a href={floorPostBaseSource}>ICC-ES ESR-3096, Table 13</a></>}
+              {exportGuide.pieces.some(({ offcut, material }) => !offcut && material === aba44Standoff.material) && <> · <a href={aba44Standoff.source}>ICC-ES ESR-3096, Table 16</a></>}
+              {exportGuide.pieces.some(({ offcut, material }) => !offcut && material === cpt44Standoff.material) && <> · <a href={cpt44Standoff.source}>{cpt44Standoff.revision}</a></>}
+              {exportGuide.floorPostConnectionEvidence?.some(({ listedBase }) => listedBase?.model === "CPT44Z" && listedBase.catalogAnchor) &&
+                <> · <a href={cpt44AnchorageSource}>{cpt44AnchorageRevision} anchorage</a></>}</p>
+          </section>
+        )}
+        {!!printFloorOpenings.length && (
+          <section>
+            <h2>Floor opening framing</h2>
+            <ul>{printFloorOpenings.map((line, index) => <li key={index}>{line}</li>)}</ul>
+            <p><a href={floorOpeningSource}>2021 R502.10 opening framing reference</a></p>
+          </section>
+        )}
+        {!!printJoistCuts.length && (
+          <section>
+            <h2>Floor joist holes and notches</h2>
+            <ul>{printJoistCuts.map((line, index) => <li key={index}>{line}</li>)}</ul>
+            <p><a href={floorJoistCutSource}>2021 R502.8 cut reference</a></p>
+          </section>
+        )}
+        {!!printJoistRestraint.length && (
+          <section>
+            <h2>Joist-end rotation restraint</h2>
+            <ul>{printJoistRestraint.map((line, index) => <li key={index}>{line}</li>)}</ul>
+            <p><a href={floorJoistRestraintSource}>2021 R502.7 restraint reference</a></p>
+          </section>
+        )}
+        {!!printDeckGuards.length && (
+          <section className="floor-load-path-print">
+            <h2>Deck guard attachments</h2>
+            <ul>{printDeckGuards.map((line, index) => <li key={index}>{line}</li>)}</ul>
+          </section>
+        )}
+        {!!printGuardBays.length && (
+          <section className="floor-load-path-print">
+            <h2>Deck guard rails and infill</h2>
+            <ul>{printGuardBays.map((line, index) => <li key={index}>{line}</li>)}</ul>
+          </section>
+        )}
+        {!!printDeckStairs.length && (
+          <section className="floor-load-path-print">
+            <h2>Deck stair flights</h2>
+            <ul>{printDeckStairs.map((line, index) => <li key={index}>{line}</li>)}</ul>
+          </section>
+        )}
+        {!!printStairLandings.length && (
+          <section className="floor-load-path-print">
+            <h2>Intermediate stair landings</h2>
+            <ul>{printStairLandings.map((line, index) => <li key={index}>{line}</li>)}</ul>
+          </section>
+        )}
+        {!!printFloorPaths.length && (
+          <section className="floor-load-path-print">
+            <h2>Floor load path</h2>
+            <ul>{printFloorPaths.map((line, index) => <li key={index}>{line}</li>)}</ul>
+            {exportGuide.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.length) &&
+              <p><a href={floorPostLateralSource}>AWC 2018 NDS beam-column reference</a></p>}
+            {exportGuide.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.some(({ momentPattern }) => momentPattern)) &&
+              <p><a href={floorPostMomentPatternSource}>University of Colorado simply supported beam equations</a></p>}
+            {exportGuide.floorFootingEvidence?.some(({ concreteCases, lateralStrengthCases }) => concreteCases?.length || lateralStrengthCases?.length) &&
+              <p><a href={floorFootingConcreteSource}>ACI 318-19 concrete footing reference</a></p>}
+            {exportGuide.floorFootingEvidence?.some(({ soilLateralCases }) => soilLateralCases?.length) &&
+              <p><a href={floorFoundationSoilSource}>2021 IBC lateral soil resistance reference</a></p>}
+          </section>
+        )}
+        {!!(exportGuide.subfloorJoistPlans?.length || exportGuide.floorOpeningLoadPlans?.length) && (
           <section className="subfloor-joists-print">
-            <h2>Joist bearing and span</h2>
+            <h2>{exportGuide.subfloorJoistPlans?.length ? "Joist bearing and span" : "Floor support reactions"}</h2>
             <ul>{subfloorJoistReport(exportGuide).map((line, index) => <li key={index}>{line}</li>)}</ul>
             <p><a href={floorJoistReference.code}>R502.6 and floor joist span table</a>{" · "}
-              <a href={floorJoistReference.spanGuide}>AWC span measurement</a></p>
+              <a href={floorJoistReference.spanGuide}>AWC span measurement</a>
+              {!!(exportGuide.floorOpeningLoadPlans?.length || exportGuide.subfloorJoistPlans?.some(({ load }) => load)) && <>{" · "}<a href={floorJoistLoadSource}>Beam statics reference</a>{" · "}<a href={floorReceiverBearingSource}>Receiving member bearing</a></>}
+              {exportGuide.subfloorJoistPlans?.some(({ load }) => load) && <>{" · "}<a href={continuousJoistSource}>Continuous beam analysis reference</a></>}
+              {!!exportGuide.floorBeamEvidence?.length && <>{" · "}<a href={floorBeamDesignSource}>AWC wood design values</a>{" · "}
+                <a href={floorBeamDeflectionSource}>IRC floor deflection reference</a></>}
+              {!!exportGuide.floorSeatEvidence?.length && <>{" · "}<a href={floorSeatDesignSource}>AWC wood bearing provisions</a></>}
+              {!!exportGuide.floorJoistSeatEvidence?.length && <>{" · "}<a href={floorJoistSeatSource}>AWC joist bearing reference</a></>}
+              {!!exportGuide.floorJoistDesignEvidence?.length && <>{" · "}<a href={floorJoistDesignSource}>AWC joist stability reference</a>
+                {!exportGuide.floorBeamEvidence?.length && <>{" · "}<a href={floorBeamDeflectionSource}>IRC floor deflection reference</a></>}</>}
+              {!!exportGuide.floorPostEvidence?.length && <>{" · "}<a href={floorPostSource}>AWC column stability equations</a></>}
+              {exportGuide.floorPostEvidence?.some(({ bending }) => bending) && <>{" · "}<a href={floorPostEccentricSource}>AWC eccentric end loading § 15.4</a></>}
+              {!!exportGuide.floorFootingEvidence?.length && <>{" · "}<a href={floorFootingSource}>2021 IRC soil and footing references</a></>}
+              {exportGuide.floorFootingEvidence?.some(({ actionCases }) => actionCases?.length) && <>{" · "}<a href={floorFootingPressureSource}>Rigid-footing soil pressure model</a></>}</p>
           </section>
         )}
         {!!exportGuide.bottomPlateSeals?.length && (
@@ -9295,6 +11161,11 @@ export function App() {
               <a href={waterStop.instructions}>Installation</a>{" · "}<a href={waterStop.code}>IRC fixture access reference</a></p>
           </section>
         )}
+        {exportGuide.plumbingFixture && <section>
+          <h2>Fixture rough-in · {exportGuide.plumbingFixture.name}</h2>
+          <ul>{plumbingGuideLines(exportGuide).map((line, i) => <li key={i}>{line}</li>)}</ul>
+          {printFixtureMounting && <p><a href={printFixtureMounting.documentUrl}>Manufacturer mounting drawing</a></p>}
+        </section>}
         {!!exportGuide.waterPressureTests?.length && (
           <section className="water-pressure-print">
             <h2>Water pressure test records</h2>

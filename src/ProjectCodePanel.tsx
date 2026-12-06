@@ -361,7 +361,7 @@ export function ProjectCodePanel({
     ? reviewProjectCode(project.projectCode, project)
     : null;
   return (
-    <details className="field-section">
+    <details id="project-code-references" className="field-section">
       <summary>Project code references</summary>
       <p className="small-note">
         Use the build jurisdiction and date to find adopted editions and compare

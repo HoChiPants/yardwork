@@ -66,28 +66,42 @@ function observation(
 }
 
 test("all prior product, registry and supply objects remain an exact ordered prefix", () => {
-  // Captured from the actual modules before this admission; work baseline retains full objects/files.
+  // Compare the historical records with the later short R4 addition omitted.
+  const laterShortR4 = "grk-r4-96080";
+  const registry = woodFastenerProducts
+    .filter((row) => row.productId !== laterShortR4)
+    .map((row) => {
+      if (row.productId !== "grk-r4-103101") return row;
+      const { nominalHeadDiameter, countersinkingHead, ...original } = row;
+      assert.equal(nominalHeadDiameter, 0.329);
+      assert.equal(countersinkingHead, true);
+      return original;
+    });
+  const products = retailerCatalog.filter((row) => row.id !== laterShortR4);
+  const supplies = Object.entries(supplyDefinitions).filter(
+    ([productId]) => productId !== laterShortR4,
+  );
   assert.equal(
-    sha(woodFastenerProducts.slice(0, 4)),
+    sha(registry.slice(0, 4)),
     "2c068c1c28b33845da9a46f279724d112bc0c4e55d3c0d59e9b80ce4adc1ae9e",
   );
   assert.equal(
-    sha(retailerCatalog.slice(0, 50)),
+    sha(products.slice(0, 50)),
     "1afefcb83cbc423f4c9705515cf01fd43598a84c72f3d3ec528728685f877675",
   );
   assert.equal(
-    sha(Object.fromEntries(Object.entries(supplyDefinitions).slice(0, 17))),
+    sha(Object.fromEntries(supplies.slice(0, 17))),
     "1b665ca2361fffd8d1223ab93930c3409379f0fc8c72e36571d692169f7fe093",
   );
   assert.deepEqual(
-    woodFastenerProducts.slice(4, 5).map((row) => row.productId),
+    registry.slice(4, 5).map((row) => row.productId),
     [id],
   );
   assert.deepEqual(
-    retailerCatalog.slice(50, 51).map((row) => row.id),
+    products.slice(50, 51).map((row) => row.id),
     [id],
   );
-  assert.deepEqual(Object.keys(supplyDefinitions).slice(17, 18), [id]);
+  assert.deepEqual(supplies.slice(17, 18).map(([productId]) => productId), [id]);
 });
 
 test("114069 is an exact T15 100-count reference with unknown installed geometry and no material variant", () => {

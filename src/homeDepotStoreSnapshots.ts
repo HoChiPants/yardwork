@@ -4,6 +4,8 @@ import { inventorySchema, type Project } from "./model";
 import { recordMaterialObservation } from "./storeSnapshotFiles";
 import { recordSupplyInventory } from "./supplies";
 import { storeProductLocationSchema } from "./storeProductLocation";
+import { homeDepotStockEvidence, homeDepotStockObservation, type HomeDepotStockObservation } from "./homeDepotCatalogSchema";
+import { freshStoreCheck } from "./storeSnapshotTime";
 
 const observationSchema = z.strictObject({
   productId: z.string(),
@@ -18,6 +20,7 @@ const observationSchema = z.strictObject({
     .nonnegative()
     .max(1000000),
   location: storeProductLocationSchema.optional(),
+  evidence: homeDepotStockEvidence.optional(),
 });
 const snapshotBatchSchema = z.strictObject({
   store: z.string().trim().min(1, "Enter the Home Depot store.").max(80),
@@ -50,7 +53,7 @@ export function recordHomeDepotStoreSnapshots(
     homeDepotShoppingList(project).items.map((item) => [item.productId, item]),
   );
   let next = { ...project, store, zip };
-  for (const { productId, price, available, location } of observations) {
+  for (const { productId, price, available, location, evidence } of observations) {
     const item = items.get(productId);
     if (!item)
       throw Error(
@@ -65,6 +68,7 @@ export function recordHomeDepotStoreSnapshots(
       available,
       url: item.url,
       ...(location && { location }),
+      ...(evidence && { evidence }),
     };
     const { source } = item;
     if (source.kind === "supply") {
@@ -84,4 +88,33 @@ export function recordHomeDepotStoreSnapshots(
     }
   }
   return next;
+}
+
+export function catalogPickupForProject(
+  project: Pick<Project, "store" | "zip">,
+  observation: HomeDepotStockObservation,
+  now = Date.now(),
+) {
+  return observation.channel === "pickup"
+    && observation.store === project.store.trim() && observation.zip === project.zip
+    && observation.currency === "USD" && observation.price !== undefined && observation.price <= 100000
+    && observation.quantity !== undefined && observation.quantity <= 1000000
+    && observation.availability !== "unknown" && freshStoreCheck(observation.source.observedAt, now);
+}
+
+export function recordHomeDepotCatalogPickup(project: Project, input: unknown, now = Date.now()) {
+  const observation = homeDepotStockObservation.parse(input);
+  if (!catalogPickupForProject(project, observation, now))
+    throw Error("Use a recent pickup price and quantity for the project's selected store and ZIP.");
+  if (project.retailer !== "home-depot" || !homeDepotShoppingList(project).items.some(
+    (item) => item.productId === observation.internetNumber && !item.suggested,
+  )) throw Error("Add the exact Home Depot product to the purchase list first.");
+  const { store, zip, price, quantity, aisle, bay, source, internetNumber } = observation;
+  return recordHomeDepotStoreSnapshots(project, {
+    store, zip, checkedAt: source.observedAt,
+    observations: [{
+      productId: internetNumber, price, available: quantity, evidence: source,
+      ...(aisle && { location: { aisle, ...(bay && { bay }) } }),
+    }],
+  }, now);
 }

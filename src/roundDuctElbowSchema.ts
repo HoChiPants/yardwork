@@ -2,11 +2,11 @@ import { z } from "zod";
 import { roundDuctStock } from "./roundDuctReference";
 import type { RoundDuctEnd } from "./roundDuctSchema";
 
-const end = z.strictObject({ runId: z.uuid(), tip: z.enum(["start", "end"]) });
+export const roundDuctTipSchema = z.strictObject({ runId: z.uuid(), tip: z.enum(["start", "end"]) });
 const setback = z.number().finite().positive().max(48);
 export const roundDuctElbowInputSchema = z.strictObject({
-  first: end,
-  second: end,
+  first: roundDuctTipSchema,
+  second: roundDuctTipSchema,
   firstSetback: setback,
   secondSetback: setback,
   envelopeWidth: z.number().finite().min(roundDuctStock.diameter).max(48),

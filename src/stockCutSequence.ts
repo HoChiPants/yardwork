@@ -25,6 +25,14 @@ import { drywallInstallation, isDrywall } from "./drywallReference";
 const EPSILON = 1e-8;
 
 type StockRectangle = Pick<StockPlacement, "x" | "y" | "width" | "length">;
+export type StockCutAction = {
+  axis: "width" | "length";
+  input: StockRectangle;
+  size: number;
+  kerf: number;
+  whole: boolean;
+  partIds: string[];
+};
 export type StockCutLayout = {
   materialId: MaterialId;
   kind: "board" | "sheet" | "tube";
@@ -42,6 +50,7 @@ export type StockCutSequence = {
   source: string;
   partIds: string[];
   steps: string[];
+  actions: StockCutAction[];
   remnants: string[];
   followUp: string[];
   review?: string;
@@ -83,6 +92,7 @@ const blankSize = (width: number, length: number) =>
   [width, length].map(formatStockLength).join(" × ");
 
 type RectangularCutOrder = Pick<StockCutSequence, "steps" | "remnants" | "review"> & {
+  actions?: StockCutAction[];
   layout: Pick<StockCutLayout, "kept" | "leftovers">;
 };
 
@@ -102,16 +112,20 @@ function leftover(
 
 function splitStock(
   sequence: RectangularCutOrder,
-  available: number,
+  input: StockRectangle,
+  axis: StockCutAction["axis"],
   keep: number,
   kerf: number,
   operation: string,
   useWhole: string,
+  partIds: string[],
 ) {
+  const available = input[axis];
   const difference = available - keep;
   const state = stockSplitState(available, keep, kerf);
   if (state === "whole") {
     sequence.steps.push(useWhole);
+    sequence.actions?.push({ input, axis, size: keep, kerf: 0, whole: true, partIds });
     return 0;
   }
   if (state === "thin-trim" || state === "too-long") {
@@ -122,6 +136,7 @@ function splitStock(
     return 0;
   }
   sequence.steps.push(operation);
+  sequence.actions?.push({ input, axis, size: keep, kerf, whole: false, partIds });
   return Math.max(difference - kerf, 0);
 }
 
@@ -167,11 +182,13 @@ function sheetSequence(
     }
     remainingLength = splitStock(
       sequence,
-      remainingLength,
+      { x: 0, y: offset, width: sheet.width, length: remainingLength },
+      "length",
       length,
       kerf,
       `${crosscut} ${strip} at ${formatStockLength(length)} from the current end of the ${batt ? "batt" : "sheet"}.`,
       `Use the remaining ${batt ? "batt" : "sheet"} length for ${strip} (${formatStockLength(length)}).`,
+      placements.map(({ id }) => id),
     );
     let remainingWidth = sheet.width;
     for (const { id, x, width, length: partLength, rotated } of placements.sort(
@@ -193,20 +210,24 @@ function sheetSequence(
       });
       remainingWidth = splitStock(
         sequence,
-        remainingWidth,
+        { x, y: offset, width: remainingWidth, length },
+        "width",
         width,
         kerf,
         `${rip} ${formatStockLength(width)} from the current edge of ${strip} for ${name}.`,
         `Use the remaining width of ${strip} for ${name} (${formatStockLength(width)}).`,
+        [id],
       );
       if (partLength < length - EPSILON && !sequence.review) {
         const rest = splitStock(
           sequence,
-          length,
+          { x, y: offset, width, length },
+          "length",
           partLength,
           kerf,
           `${trim} the ${name} blank to ${formatStockLength(partLength)} from its end${glazing ? ", cutting across the flutes" : ""}.`,
           "",
+          [id],
         );
         leftover(sequence, {
           x,
@@ -295,6 +316,7 @@ export function stockCutSequences(
             ? `${size} · ${formatStockLength(kerf)} measured loss per cut`
             : `${size} · ${formatStockLength(kerf)} ${kind === "tube" || glazing ? "modeled " : ""}kerf`,
         steps: [],
+        actions: [],
         remnants: [],
         followUp: [],
         layout: {
@@ -399,11 +421,13 @@ export function stockCutSequences(
         const y = length - remaining;
         remaining = splitStock(
           sequence,
-          remaining,
+          { x: 0, y, width, length: remaining },
+          "length",
           cut.length,
           kerf,
           `${isPexPipe(row.id) ? "Square-cut" : "Crosscut"} ${formatStockLength(cut.length)} from the current end for ${name}.`,
           `Use the remaining ${formatStockLength(cut.length)} for ${name}.`,
+          [cut.id],
         );
         if (sequence.review) break;
         addFollowUp(sequence, piece, true);
@@ -419,11 +443,13 @@ export function stockCutSequences(
         if (!tube && partWidth < width - EPSILON) {
           const strip = splitStock(
             sequence,
-            width,
+            { x: 0, y, width, length: cut.length },
+            "width",
             partWidth,
             kerf,
             `Rip ${formatStockLength(partWidth)} from the ${name} blank.`,
             "",
+            [cut.id],
           );
           leftover(sequence, {
             x: partWidth + kerf,

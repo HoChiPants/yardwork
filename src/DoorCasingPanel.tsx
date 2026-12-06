@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { doorCasingLengths, previewDoorCasing, widerCasingReveal } from "./doorCasing";
 import { doorCasingInstallation, flatCasing } from "./doorCasingReference";
 import { interiorDoor } from "./doorWall";
-import { PreviewBoundary } from "./IdeaPlanner";
+import { PreviewBoundary } from "./PreviewBoundary";
 import { LengthInput } from "./LengthInput";
 import { formatPreciseInches } from "./measurement";
 import type { Project } from "./model";

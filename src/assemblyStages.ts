@@ -4,6 +4,7 @@ import { doorAndWindowGuideNote } from "./wallOpenings";
 import { drywallGuideNotes } from "./wallDrywall";
 import { doorCasingGuide } from "./doorCasing";
 import { cabinetDoorGuide } from "./cabinetDoors";
+import { cabinetGridBoxRole, cabinetGridDrawerRole, cabinetGridSpacerRole } from "./cabinetGridRoles";
 import { floorStopGuide } from "./doorFloorStop";
 import { doorHardwareGuide } from "./doorHardware";
 import { doorHardwareRole } from "./doorHardwareReference";
@@ -20,6 +21,8 @@ import { saunaCeilingBattRole } from "./saunaCeilingReference";
 import { ceilingCoverageText, saunaCeilingCoverage } from "./saunaCeilingCoverage";
 import { saunaWallCoverage, saunaWallCoverageText } from "./saunaWallCoverage";
 import { cabinetBackingReviews, cabinetBackingScope } from "./cabinetBacking";
+import { binShelfSiteText } from "./binShelving";
+import { trimKitGuide } from "./trimKits";
 
 /** Physical ownership only. Missing systems are review text, never invented parts. */
 export type AssemblyStage = {
@@ -93,11 +96,29 @@ function furnitureDefinitions(entry: IdeaEntry): StageDefinition[] {
           : "Dry-fit the actual seat and any listed back panel. Check edge alignment, bearing contact, wall clearance and access to the selected fixing locations before attachment.",
       },
     ];
+  if (recipe.kind === "shelf" && recipe.shelfRails) {
+    return [
+      { key: "frame", title: "Set the shelf posts", roles: ["leg"],
+        notes: "Check the floor and temporarily brace the posts plumb and square. Keep the top open for lowering the shelf panels into place." },
+      ...Array.from({ length: recipe.levels }, (_, index): StageDefinition[] => {
+        const level = index + 1, top = level === recipe.levels;
+        const support = `shelf-support-${level}`, deck = `shelf-deck-${level}`;
+        return [
+          { key: support, after: [index ? `shelf-deck-${index}` : "frame"], title: `Fit the rails and bearing blocks for level ${level}`,
+            roles: [`shelf-bearing-block-${level}`, `shelf-rail-${level}`],
+            notes: `Set the four bearing blocks on ${index ? "the previous rails" : "the floor"}. Seat each rail on its two blocks. Verify level, bearing contact and the marked screws into the posts before fitting the panel. ${connectionReview}` },
+          { key: deck, after: [support], title: top ? "Fit the shelf top" : `Lower shelf ${level} onto its rails`,
+            roles: [top ? "top" : `shelf-${level}`],
+            notes: `${top ? "Lower the top onto both rails." : "Lower the panel between the posts before adding the next level."} Check that it sits flat and verify the marked panel-to-rail screw depths and pilots.${top && recipe.bins ? ` ${binShelfSiteText(recipe.bins)}` : ""}` },
+        ];
+      }).flat(),
+    ];
+  }
   return [
     {
       key: "frame",
       title: "Dry-fit the frame",
-      roles: ["leg", "top-rail", "top-cross-rail"],
+      roles: (role) => ["leg", "top-rail", "top-cross-rail"].includes(role) || /^shelf-(?:rail|bearing-block)-[1-6]$/.test(role),
       notes: `Dry-fit the listed legs and rails. Clamp and check square, supporting contacts and access to the selected fixing locations. ${connectionReview}`,
     },
     {
@@ -124,6 +145,29 @@ function structureDefinitions(entry: IdeaEntry): StageDefinition[] {
   if (entry.spec.type !== "structure") return [];
   const structure = entry.spec.structure;
   switch (structure.kind) {
+    case "chicken-coop":
+      return [
+        { key: "base", title: "Check the raised floor", roles: ["coop-base"],
+          notes: "Check the site, footing and anchor layout. Dry-fit the floor frame square before placing the deck panels." },
+        { key: "walls", after: ["base"], title: "Dry-fit the wall frames", roles: ["coop-walls"],
+          notes: "Check the wall positions and the front hatch opening. Plan temporary bracing and fasteners before raising walls." },
+        { key: "rafters", after: ["walls"], title: "Fit the ridge and rafters", roles: ["coop-rafters"],
+          notes: "Find the seat and plumb cuts in the cut list. Check the ridge, seats, ties, bracing and attachments before lifting." },
+        { key: "siding", after: ["walls"], title: "Fit the siding panels", roles: ["coop-siding"],
+          notes: "Check the edges, seams and hatch opening. Confirm the panel backing and weather seals." },
+        { key: "roof", after: ["rafters", "siding"], title: "Fit the gables and roof panels", roles: ["coop-gables", "coop-roof"],
+          notes: "Check the roof overlaps, flashing, end closures and fasteners for the chosen roofing." },
+        { key: "interior", after: ["base", "walls"], title: "Place the nests and roosts", roles: ["coop-nests", "coop-roosts"],
+          notes: "Dry-fit the nest panels and bars inside. Check bird space, cleanout access and support before attaching them." },
+        { key: "hatch", after: ["siding"], title: "Fit the hatch and ramp", roles: ["coop-hatch", "coop-ramp"],
+          notes: "Dry-fit the hatch, check its swing and latch, then seat the ramp at the hatch and ground. Match the screw and hinge details to the actual parts." },
+        { key: "vents", after: ["siding"], title: "Cover the vents with hardware cloth", roles: ["coop-vent-mesh"],
+          notes: "Use the roll cuts to fit each screen. Check attachment around all edges and leave the vent unobstructed." },
+        { key: "run-frame", after: ["hatch"], title: "Lay out the run and fit the gate", roles: ["coop-run-frame", "coop-run-gate"],
+          notes: "Check ramp and gate clearance. Confirm the run ties into the coop, and plan anchors, bracing and gate hardware." },
+        { key: "run-mesh", after: ["run-frame"], title: "Cover the run with hardware cloth", roles: ["coop-run-mesh", "coop-run-top"],
+          notes: "Follow the roll cuts for each side and top section. Close seams and the base with a site-appropriate predator barrier, and confirm the mesh attachment." },
+      ];
     case "casework-shelves":
       return [
         {
@@ -412,6 +456,7 @@ export function baseAssemblyStages(project: Project): AssemblyStage[] {
                 {
                   "casework-shelves": "Bookcase",
                   "closet-insert": "Closet",
+                  "chicken-coop": "Chicken coop",
                   greenhouse: "Greenhouse",
                   sauna: "Sauna",
                 } as const
@@ -460,6 +505,28 @@ export function baseAssemblyStages(project: Project): AssemblyStage[] {
       }
     }
 
+  function appendCabinetGridSections(role: string, key: string, notes: string) {
+    for (const section of project.sections) {
+      const members = section.pieceIds.flatMap((id) => activeById.get(id) ?? []);
+      if (members.length && members.every(({ designRole }) => designRole === role))
+        append(section.id, key, `Assemble ${section.name}`, members, notes);
+    }
+  }
+  appendCabinetGridSections(cabinetGridBoxRole, "section",
+    "Square each box before attaching its back. Start with the boxes on the floor. Plan how to join, support, and anchor the boxes before stacking or loading them.");
+  for (const plan of project.motionPlans ?? []) {
+    const slide = plan.mechanism.kind === "slide" && plan.mechanism.drawerSlide;
+    if (!slide) continue;
+    const spacers = [slide.cabinetLeft, slide.cabinetRight].flatMap((id) => {
+      const piece = activeById.get(id);
+      return piece?.designRole === cabinetGridSpacerRole ? [piece] : [];
+    });
+    append(plan.id, "cabinet-slide-spacers", `Fit slide spacers for ${plan.label}`, spacers,
+      "Fit the spacers flat against the cabinet sides. Check screw reach and align both slide mounts before fitting the drawer.");
+  }
+  appendCabinetGridSections(cabinetGridDrawerRole, "section",
+    "Dry-fit the drawer square. Confirm the side gaps and screws with the delivered slides. Fit the front and handle after sliding the drawer into the cabinet.");
+
   const orderedSections = [...project.sections].sort((a, b) => {
     const first = a.roomFraming, second = b.roomFraming;
     const firstGroup = first ? `room:${first.id}` : `section:${a.id}`;
@@ -475,7 +542,7 @@ export function baseAssemblyStages(project: Project): AssemblyStage[] {
   const cabinetBacking = cabinetBackingReviews(project);
   const backingBlocks = new Set(cabinetBacking.flatMap(({ plan }) => plan.blocks.map(({ id }) => id)));
   for (const section of orderedSections) {
-    if (section.wallDrywall || section.doorCasing || section.doorFloorStop || section.cabinetDoors) continue;
+    if (section.wallDrywall || section.doorCasing || section.doorFloorStop || section.cabinetDoors || section.trimKit) continue;
     const fitted = new Set(fittedDoorParts(section).map(({ id }) => id));
     const openingsNote = section.generator?.doorOpening
       ? section.generator.windowOpening ? doorAndWindowGuideNote : doorwayGuideNote
@@ -550,9 +617,11 @@ export function baseAssemblyStages(project: Project): AssemblyStage[] {
       "Dry-fit the trap and confirm the marked wall-tube cut and retaining hardware. Check the measured vent path, removal clearance and finished connections. Water-test the drain for leaks.");
   }
   const cabinetDoorIds = new Set(project.sections.flatMap(({ cabinetDoors, pieceIds }) => cabinetDoors ? pieceIds : []));
+  const trimSections = orderedSections.filter(({ trimKit }) => trimKit);
+  const trimIds = new Set(trimSections.flatMap(({ pieceIds }) => pieceIds));
   const looseGroups = new Map<string, Piece[]>();
   for (const piece of active) {
-    if (claimed.has(piece.id) || cabinetDoorIds.has(piece.id)) continue;
+    if (claimed.has(piece.id) || cabinetDoorIds.has(piece.id) || trimIds.has(piece.id)) continue;
     const group = looseGroups.get(piece.assembly) ?? [];
     group.push(piece);
     looseGroups.set(piece.assembly, group);
@@ -570,6 +639,10 @@ export function baseAssemblyStages(project: Project): AssemblyStage[] {
   for (const section of orderedSections.filter(({ cabinetDoors }) => cabinetDoors)) {
     const leaves = section.pieceIds.flatMap((id) => activeById.get(id) ?? []);
     append(section.id, "fit-cabinet-doors", `Fit ${section.name.toLowerCase()}`, leaves, cabinetDoorGuide(project, section));
+  }
+  for (const section of trimSections) {
+    const parts = section.pieceIds.flatMap((id) => activeById.get(id) ?? []);
+    append(section.id, "fit-finish-trim", `Fit ${section.name}`, parts, trimKitGuide(project, section, parts));
   }
   return stages;
 }

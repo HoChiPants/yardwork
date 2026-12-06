@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { LengthInput } from "./LengthInput";
-import { PreviewBoundary } from "./IdeaPlanner";
+import { PreviewBoundary } from "./PreviewBoundary";
 import { formatPreciseInches } from "./measurement";
 import { proposalMotionChanges } from "./motionImpact";
 import type { MotionPreview } from "./mechanismMotion";

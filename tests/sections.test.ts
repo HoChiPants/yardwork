@@ -13,11 +13,13 @@ import {
 import { bom, bounds, connect, cutPiece, guideMarkdown, recordChanges, validate } from "../src/engine";
 import { connectionCoverage } from "../src/connectionCoverage";
 import { floorBaseConnections, floorBaseJointFit } from "../src/floorBaseConnections";
+import { answerConnectionQuestion, connectionQuestion } from "../src/connectionQuestions";
 import { floorHangerFit, floorHangerPlanReviews, floorHangerPurchases, saveFloorHangerPlan } from "../src/floorHangerPlans";
 import { addHomeDepotPurchaseNeed, homeDepotPurchaseNeeds } from "../src/handoffPurchases";
 import { toolChecklist } from "../src/tools";
 import { fittingBaseBoards } from "../src/homeDepotTreatedLumber";
 import { compareFloorBaseStock } from "../src/floorBaseStock";
+import { partLabel } from "../src/partLabels";
 import { homeDepotShoppingList } from "../src/handoff";
 import { generateBuildGuide, guideIsCurrent } from "../src/guide";
 import {
@@ -204,6 +206,32 @@ test("floor-base joint review follows owned parts, retained end cuts and world s
   assert.equal(removedJoist.joists, 7);
   assert.equal(removedJoist.expected, 8);
   assert.equal(original.joints.length, 0);
+});
+
+test("connection methods compare side framing without converting fit into a hanger allowance", () => {
+  const layout = { ...base, width: 108, depth: 48 };
+  const project = applyCommand(blank(), { ...layout, baseStock: fittingBaseBoards(layout) });
+  const modeled = floorBaseConnections(project, [])[0];
+  const compare = ({ joist, rim }: typeof modeled.rows[number]) => {
+    const label = partLabel(project, joist.id);
+    const other = partLabel(project, rim!.id);
+    const question = connectionQuestion(project, `How should I connect ${label} to ${other}?`)!;
+    assert.equal(question.compareMethods, true);
+    const answer = answerConnectionQuestion(project, question);
+    assert.ok("pairs" in answer);
+    const methods = answer.pairs[0].methods!;
+    assert.equal(methods.floorBaseId, modeled.id);
+    assert.ok(methods.sources.some(({ label }) => label.includes("ESR-3096")));
+    return methods.rows;
+  };
+  const flush = compare(modeled.rows.find(({ room }) => room === 0)!);
+  assert.match(flush.find(({ id }) => id === "hanger")!.lines.join(" "), /no positive flange room/);
+  const interior = compare(modeled.rows.find(({ room }) => room !== null && room > 2)!);
+  assert.match(interior.find(({ id }) => id === "bearing")!.lines[0], /no modeled horizontal seat/);
+  assert.match(interior.find(({ id }) => id === "hanger")!.lines.join(" "), /LUS26Z.*Measure the flange.*2½ in/);
+  assert.ok(!interior.find(({ id }) => id === "hanger")!.lines.join(" ").includes("lbf allowable"));
+  assert.match(interior.find(({ id }) => id === "ledger")!.lines[0], /adopted code permits ledger support/);
+  assert.match(interior.find(({ id }) => id === "screws")!.lines.at(-1)!, /approved framing anchor/);
 });
 
 test("hanger estimates use measured clearance, preserve member identity and round each exact screw pack separately", () => {

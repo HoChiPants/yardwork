@@ -278,7 +278,6 @@ export function SaunaHeaterPanel({
       </p>}
       {review && !kit && <p className="small-note">
         <a href={steel6.manual} target="_blank" rel="noreferrer">HUUM U.S. manual</a>
-        {project.retailer === "lowes" && <>{" · "}<a href={steel6.listing} target="_blank" rel="noreferrer">Lowe’s marketplace package</a></>}
       </p>}
     </details>
   );

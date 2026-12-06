@@ -1,309 +1,98 @@
 import { useState } from "react";
-import { ExternalLink, Plus, Wrench } from "lucide-react";
+import { CheckCircle2, Circle, ExternalLink, Plus } from "lucide-react";
 import type { Project } from "./model";
-import {
-  retailerCatalog,
-  referenceOffersForProduct,
-  type RetailerProduct,
-} from "./retailerCatalog";
-import {
-  selectedToolsForProject,
-  toolEvidenceTypeLabels,
-  type ToolProject,
-} from "./toolGuide";
+import { referenceOffersForProduct } from "./retailerCatalog";
+import { guideStepsForTools, selectedToolsForProject, type ToolProject } from "./toolGuide";
 import { toolChecklist } from "./tools";
 import { addSupply, supplyProducts } from "./supplies";
-export function ToolsPanel({
-  project,
-  onChange,
-}: {
+import type { ToolCapability } from "./toolCapabilities";
+import { ownedToolNames, toolOnHand, type WorkshopTools } from "./workshopTools";
+
+export function ToolsPanel({ project, onChange, owned, onSetOperationOwned, onOpenOwnedTools }: {
   project: Project;
-  onChange: (project: Project) => void;
+  onChange?: (project: Project) => void;
+  owned: WorkshopTools;
+  onSetOperationOwned: (operation: ToolCapability, have: boolean) => void;
+  onOpenOwnedTools: () => void;
 }) {
   const [purchaseError, setPurchaseError] = useState("");
-  const p = project as ToolProject,
-    selected = selectedToolsForProject(p),
-    checklist = toolChecklist(project, selected.tools);
-  const products = retailerCatalog
-    .filter((product) => product.category === "tool")
-    .map((product) => ({
-      product,
-      operations: checklist.requirements.filter((row) =>
-        product.capabilities.includes(row.capability),
-      ),
-    }))
-    .sort(
-      (a, b) => Number(!!b.operations.length) - Number(!!a.operations.length),
-    );
-  const selections = p.toolSelections ?? [];
-  const purchaseOptions = supplyProducts(project.retailer, "tools");
-  const purchasable = new Set(purchaseOptions.map((product) => product.id));
-  const purchases = new Set(
-    project.supplies.map((selection) => selection.productId),
-  );
-  function purchaseAction(product: RetailerProduct, operation?: string) {
-    if (purchases.has(product.id))
-      return <span className="small-note">On shopping list</span>;
-    const name = product.manufacturerPartNumber ?? product.name;
-    return (
-      <button
-        type="button"
-        className="text-button"
-        aria-label={`Add ${name} to shopping list${operation ? ` for ${operation}` : ""}`}
-        onClick={() => {
-          setPurchaseError("");
-          try {
-            onChange(addSupply(project, product.id, 1));
-          } catch (error) {
-            setPurchaseError(
-              error instanceof Error
-                ? error.message
-                : "The tool could not be added.",
-            );
-          }
-        }}
-      >
-        <Plus size={13} /> Add to list
-      </button>
-    );
-  }
-  const update = (productId: string, checked: boolean) =>
-    onChange({
+  const selected = selectedToolsForProject(project as ToolProject);
+  const checklist = toolChecklist(project, selected.tools);
+  const products = supplyProducts("home-depot", "tools");
+  const purchases = new Set(project.supplies.map(({ productId }) => productId));
+  const ownedRequired = checklist.requirements.filter(({ capability, necessity }) => necessity === "required" && toolOnHand(owned, capability)).length;
+  const toolSteps = guideStepsForTools(project, checklist.requirements);
+  const title = onChange ? "Tools for this build" : "Tools for this proposal";
+  function recordTool(productId: string, checked: boolean) {
+    onChange?.({
       ...project,
       toolSelections: [
-        ...selections.filter((selection) => selection.productId !== productId),
-        ...(checked
-          ? [{ productId, checkedAt: new Date().toISOString() }]
-          : []),
+        ...project.toolSelections.filter((selection) => selection.productId !== productId),
+        ...(checked ? [{ productId, checkedAt: new Date().toISOString() }] : []),
       ],
-    } as Project);
-  const warnings = [...new Set([...selected.warnings, ...checklist.warnings])];
-  return (
-    <>
-      <span className="eyebrow">TOOLS FOR YOUR OPERATIONS</span>
-      <h2>
-        <Wrench size={18} /> Plan the tools.
-      </h2>
-      <p>
-        Review the documented functions you intend to use. A checked model
-        records your review; it does not confirm ownership, working condition or
-        safe operation. Check the actual tool type/manual revision and every
-        blade, bit and work setup.
-      </p>
-      <div className="notice">
-        <p>
-          {checklist.coverage.supportedRequired} of{" "}
-          {checklist.coverage.required} required capabilities have documented
-          selections. {checklist.coverage.unknownRequired} remain unknown;{" "}
-          {checklist.coverage.conditional} depend on the operation. Tools stay
-          separate from the material quantities and cost. Use Add to list for
-          tools you need to buy.
-        </p>
-      </div>
-      <h4>Real models to review</h4>
-      {purchaseError && (
-        <p className="form-error" role="alert">
-          {purchaseError}
-        </p>
-      )}
-      {products.map(({ product, operations }) => {
-        const checked = selections.some(
-          (selection) => selection.productId === product.id,
-        );
-        const historicalOffers = product.offers.filter(
-          (offer) => offer.listingStatus !== "reference",
-        );
-        return (
-          <div className="section-description" key={product.id}>
-            <label className="field">
-              <span>
-                <input
-                  type="checkbox"
-                  aria-label={`Reviewed ${product.manufacturerPartNumber ?? product.name}`}
-                  checked={checked}
-                  onChange={(event) => update(product.id, event.target.checked)}
-                />{" "}
-                <strong>{product.name}</strong>
-              </span>
-            </label>
-            <p className="small-note">
-              {operations.length
-                ? operations.map((operation) => operation.name).join(" · ")
-                : `${product.manufacturer} · ${product.manufacturerPartNumber}`}
-            </p>
-            <div className="inline">
-              {referenceOffersForProduct(product).map((offer) => (
-                <a
-                  key={`${offer.retailer}-${offer.productId}`}
-                  href={offer.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {offer.retailer === "home-depot" ? "Home Depot" : "Lowe's"}{" "}
-                  <ExternalLink size={12} />
-                </a>
-              ))}
-              {purchasable.has(product.id) && purchaseAction(product)}
-            </div>
-            {product.toolCapabilityEvidence.map((proof, index) => (
-              <details key={`${proof.evidenceType}-${index}`}>
-                <summary>
-                  {toolEvidenceTypeLabels[proof.evidenceType]} ·{" "}
-                  {proof.capabilities.join(", ")}
-                </summary>
-                <p className="small-note">{proof.scope}</p>
-                {proof.sourceRefs.map((url, i) => (
-                  <p key={url} className="small-note">
-                    <a href={url} target="_blank" rel="noreferrer">
-                      {toolEvidenceTypeLabels[proof.evidenceType]} {i + 1}{" "}
-                      <ExternalLink size={12} />
-                    </a>
-                  </p>
-                ))}
-                <ul className="small-note">
-                  {proof.requirements.map((requirement) => (
-                    <li key={requirement}>{requirement}</li>
-                  ))}
-                </ul>
-              </details>
-            ))}
-            {historicalOffers.length > 0 && (
-              <details>
-                <summary>
-                  Historical retailer references · no longer sold
-                </summary>
-                {historicalOffers.map((offer) => (
-                  <p
-                    key={`${offer.retailer}-${offer.productId}`}
-                    className="small-note"
-                  >
-                    <a href={offer.url} target="_blank" rel="noreferrer">
-                      Retired{" "}
-                      {offer.retailer === "home-depot"
-                        ? "Home Depot"
-                        : "Lowe's"}{" "}
-                      listing <ExternalLink size={12} />
-                    </a>{" "}
-                    · {offer.seller} · {offer.retailerModel}
-                  </p>
-                ))}
-              </details>
-            )}
-            {product.discrepancies.map((discrepancy) => (
-              <p key={discrepancy} className="small-note">
-                {discrepancy}
-              </p>
-            ))}
-          </div>
-        );
-      })}
-      {selected.selections
-        .filter((selection) => selection.status === "unknown")
-        .map((selection) => (
-          <div
-            className="notice"
-            key={`${selection.productId}-${selection.checkedAt}`}
-          >
-            <p>
-              <strong>Unknown selection: {selection.name}</strong>
-              <br />
-              {selection.issues.join(" ")}
-            </p>
-            <button
-              className="text-button"
-              onClick={() => update(selection.productId, false)}
-            >
-              Remove selection
-            </button>
-          </div>
-        ))}
-      <h4>Operations to cover</h4>
-      {!checklist.requirements.length && (
-        <p>Add parts or set a work zone to derive a tool checklist.</p>
-      )}
+    });
+  }
+  function addToList(productId: string) {
+    setPurchaseError("");
+    try {
+      onChange?.(addSupply(project, productId, 1));
+    } catch (error) {
+      setPurchaseError(error instanceof Error ? error.message : "The tool could not be added.");
+    }
+  }
+  return <section className="workshop-overview" aria-label={title}>
+    <h2>{title}</h2>
+    <button type="button" className="text-button" onClick={onOpenOwnedTools}>Manage tools you own</button>
+    {purchaseError && <p className="form-error" role="alert">{purchaseError}</p>}
+    {!checklist.requirements.length ? <p>Add parts to see the tools you’ll need.</p> : <>
+      <p>{checklist.coverage.supportedRequired} of {checklist.coverage.required} required operations have a reviewed tool.</p>
+      <p>{ownedRequired} of {checklist.coverage.required} required operations have a tool in this workshop.</p>
       {checklist.requirements.map((row) => {
-        const options = purchaseOptions.filter((product) =>
-          product.capabilities.includes(row.capability),
-        );
-        return (
-          <details className="section-description" key={row.capability}>
-            <summary>
-              <strong>{row.name}</strong>
-              <br />
-              <small>
-                {row.necessity} ·{" "}
-                {row.status === "supported"
-                  ? "documented capability supported"
-                  : "unknown"}
-              </small>
-            </summary>
-            {row.condition && <p className="small-note">{row.condition}</p>}
-            <ul>
-              {row.sources.map((source, i) => (
-                <li key={`${source.kind}-${source.id}-${i}`}>
-                  {source.reason}
-                </li>
-              ))}
-            </ul>
-            {row.supportedBy.map((tool) => (
-              <p key={tool.toolId}>
-                {tool.toolName} ·{" "}
-                {tool.evidenceUrls.map((url, i) => (
-                  <a key={url} href={url} target="_blank" rel="noreferrer">
-                    Manufacturer evidence {i + 1} <ExternalLink size={12} />
-                  </a>
-                ))}
-              </p>
-            ))}
+        const options = products.filter(({ capabilities }) => capabilities.includes(row.capability));
+        const ready = row.status === "supported";
+        const namedTools = ownedToolNames(owned, row.capability);
+        const markedOwned = owned.operations.includes(row.capability);
+        const have = namedTools.length > 0 || markedOwned;
+        const neededAt = toolSteps.get(row.capability) ?? [];
+        return <details className="workshop-check-card workshop-tool" key={row.capability}>
+          <summary>
+            {ready ? <CheckCircle2 size={16} className="check-clear" /> : <Circle size={16} />}
+            <strong>{row.name}</strong>
+            <small>{have ? "Owned" : row.necessity === "required" ? "Needed" : "If required"}</small>
+          </summary>
+          <div className="workshop-tool-detail">
+            {namedTools.length > 0 ? <p>{namedTools.join(", ")} on hand.</p> : <label>
+              <input type="checkbox" checked={markedOwned} aria-label={`I own a tool for ${row.name}`}
+                onChange={(event) => onSetOperationOwned(row.capability, event.target.checked)} /> I have a tool for this operation
+            </label>}
+            {neededAt.length > 0 && <p>Used in {neededAt.map(({ title }) => title).join(", ")}.</p>}
+            {row.condition && <p>{row.condition}</p>}
+            {row.sources.slice(0, 2).map((source, index) => <p key={index}>{source.reason}</p>)}
             <p>{row.review}</p>
-            {options.length > 0 && (
-              <ul aria-label={`Home Depot options for ${row.name}`}>
-                {options.map((product) => {
-                  const offer = referenceOffersForProduct(product).find(
-                    (item) => item.retailer === project.retailer,
-                  );
-                  return (
-                    <li key={product.id}>
-                      <a href={offer?.url} target="_blank" rel="noreferrer">
-                        {product.name} <ExternalLink size={12} />
-                      </a>
-                      {" · "}
-                      {purchaseAction(product, row.name)}
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {row.referenceUrls.map((url) => (
-              <a
-                key={url}
-                className="small-note"
-                href={url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Operation reference <ExternalLink size={12} />
-              </a>
-            ))}
-          </details>
-        );
-      })}
-      {warnings.length > 0 && (
-        <div className="notice">
-          <div>
-            <strong>Unresolved tool questions</strong>
-            <ul>
-              {warnings.map((warning) => (
-                <li key={warning}>{warning}</li>
-              ))}
-            </ul>
+            {onChange && options.map((product) => {
+              const offer = referenceOffersForProduct(product).find(({ retailer }) => retailer === "home-depot");
+              if (!offer) return null;
+              return <div className="workshop-tool-option" key={product.id}>
+                <a href={offer.url} target="_blank" rel="noreferrer">{product.name} <ExternalLink size={12} /></a>
+                <label>
+                  <input type="checkbox" checked={project.toolSelections.some(({ productId }) => productId === product.id)}
+                    aria-label={`Reviewed ${product.manufacturerPartNumber ?? product.name}`}
+                    onChange={(event) => recordTool(product.id, event.target.checked)} />
+                  Reviewed
+                </label>
+                {purchases.has(product.id) ? <small>On shopping list</small> : <button type="button" className="text-button"
+                  aria-label={`Add ${product.manufacturerPartNumber ?? product.name} to shopping list for ${row.name}`}
+                  onClick={() => addToList(product.id)}><Plus size={13} /> Add to list</button>}
+              </div>;
+            })}
+            {row.referenceUrls.filter((url) => !url.includes("lowes.com")).map((url) =>
+              <a key={url} href={url} target="_blank" rel="noreferrer">Operation reference <ExternalLink size={12} /></a>)}
           </div>
-        </div>
-      )}
-      <p className="small-note">
-        Product links are references. No tool price or store availability has
-        been checked. Documented capability is not construction approval.
-      </p>
-    </>
-  );
+        </details>;
+      })}
+    </>}
+    {selected.warnings.length > 0 && <details className="workshop-advanced"><summary>Saved tool notes</summary>
+      <ul>{selected.warnings.map((warning) => <li key={warning}>{warning}</li>)}</ul>
+    </details>}
+  </section>;
 }

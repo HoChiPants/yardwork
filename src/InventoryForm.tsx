@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { retailerFromUrl, retailerName, type Retailer } from "./retailers";
+import { retailerName } from "./retailers";
 import { CheckCircle2, Info } from "lucide-react";
 import { shoppingOfferForMaterial } from "./retailerCatalog";
 import {
@@ -21,9 +21,7 @@ export function InventoryForm({
 }) {
   const initial = material(target ?? "stud");
   const offer = target ? shoppingOfferForMaterial(initial, "home-depot")?.offer : undefined;
-  const [retailer, setRetailer] = useState<Retailer>(
-    project.retailer ?? "home-depot",
-  );
+  const retailer = "home-depot" as const;
   const [materialId, setMaterialId] = useState<MaterialId>(initial.id);
   const [name, setName] = useState(initial.name),
     [url, setUrl] = useState(offer?.url ?? ""),
@@ -73,27 +71,8 @@ export function InventoryForm({
     >
       <h2 id="modal-title">Record a store snapshot.</h2>
       <p className="small-note">
-        Copy values you checked at the retailer. This records your observations;
-        it does not contact either retailer to verify stock.
+Record the price and quantity you saw at your Home Depot store.
       </p>
-      <label className="field">
-        Retailer
-        <select
-          aria-label="Snapshot retailer"
-          value={retailer}
-          disabled={!!target}
-          onChange={(e) => {
-            setRetailer(e.target.value as Retailer);
-            setStore("");
-            setMatched(false);
-            setUrl("");
-            setInternetNumber("");
-          }}
-        >
-          <option value="home-depot">Home Depot</option>
-          <option value="lowes">Lowe's</option>
-        </select>
-      </label>
       <label className="field">
         Modeled material
         <select
@@ -108,7 +87,7 @@ export function InventoryForm({
             setInternetNumber("");
           }}
         >
-          {catalog.map((m) => (
+          {catalog.filter(({ id }) => !id.startsWith("lowes-")).map((m) => (
             <option value={m.id} key={m.id}>
               {m.name}
             </option>
@@ -173,27 +152,19 @@ export function InventoryForm({
           required
           type="url"
           placeholder={
-            retailer === "lowes"
-              ? "https://www.lowes.com/pd/…/1114951"
-              : "https://www.homedepot.com/p/…/123456789"
+            "https://www.homedepot.com/p/…/123456789"
           }
           value={url}
           readOnly={!!target}
           onChange={(e) => {
             setUrl(e.target.value);
-            const detected = retailerFromUrl(e.target.value);
-            if (detected && detected !== retailer) {
-              setRetailer(detected);
-              setStore("");
-              setMatched(false);
-            }
             const id = e.target.value.match(/\/(\d{3,16})(?:[/?#]|$)/)?.[1];
             if (id) setInternetNumber(id);
           }}
         />
       </label>
       <label className="field">
-        {retailer === "lowes" ? "Retailer product number" : "Internet number"}
+        Internet number
         <input
           required
           inputMode="numeric"

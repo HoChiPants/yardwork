@@ -40,7 +40,7 @@ function structureDimension(
       return field === "height" ? "rodHeight" : null;
   }
   if (field === "roof rise")
-    return structure.kind === "greenhouse" ? "roofRise" : null;
+    return structure.kind === "greenhouse" || structure.kind === "chicken-coop" ? "roofRise" : null;
   if (/\bdoor\b/.test(scope)) {
     if (structure.kind !== "greenhouse" && structure.kind !== "sauna")
       return null;

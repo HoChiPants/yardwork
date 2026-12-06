@@ -1,7 +1,9 @@
 import { bom, hardwareForJoint, inspectCutStock, projectPricingCoverage, stockOnHand } from "./engine";
 import { retailerName } from "./retailers";
+import { paintPurchaseLines } from "./painting";
 import { purchaseUnitLabel } from "./purchaseUnits";
 import type { StoreProductLocation } from "./storeProductLocation";
+import type { HomeDepotStockObservation } from "./homeDepotCatalogSchema";
 import { shoppingOfferForMaterial } from "./retailerCatalog";
 import { format, material, type MaterialId, type Project } from "./model";
 import { suppliesMarkdown, supplyRows } from "./supplies";
@@ -11,7 +13,7 @@ import { hingePurchaseAllocations } from "./hinges";
 import { hingePurchaseSummary } from "./hingePurchases";
 import { connectorPurchaseSummary } from "./connectorPurchases";
 import { rodSocketPurchases } from "./rodFits";
-import { homeDepotAssemblyPurchaseReview, homeDepotPurchaseNeeds, homeDepotStockMatch, homeDepotToolReview } from "./handoffPurchases";
+import { homeDepotAssemblyPurchaseReview, homeDepotPurchaseNeeds, homeDepotStockMatch, homeDepotToolReview, sourcedSheetPurchaseIssue, wallPurchaseDemands, wallPurchaseHold } from "./handoffPurchases";
 import { rimEdgeSealant, rimEdgeSealPurchasePurpose, rimFoam, rimFoamPurchasePurpose } from "./rimAirSealReference";
 import { reviewRimAirSeals } from "./rimAirSeals";
 import { valleyPurchasePurpose, weatherWatch } from "./roofValleyReference";
@@ -71,7 +73,9 @@ const ventPurchaseReview = {
   reason: "Confirm compatible ducts, grilles, the adjustable intake valve and termination after reviewing the wall marks and route.",
 };
 
-function linkedSupplyHold(project: Project, supply: ReturnType<typeof supplyRows>[number]) {
+function linkedSupplyHold(project: Project, supply: ReturnType<typeof supplyRows>[number], wallDemands: ReturnType<typeof wallPurchaseDemands>) {
+  const wallHold = wallPurchaseHold(supply, wallDemands);
+  if (wallHold) return wallHold;
   const linked = linkedPurchasePlans[supply.productId];
   if (!linked) return;
   const selected = supply.selections.filter(({ purpose }) => purpose === linked.purpose)
@@ -79,7 +83,7 @@ function linkedSupplyHold(project: Project, supply: ReturnType<typeof supplyRows
   if (!selected) return;
   const withheld = selected - linked.units(project);
   if (withheld > 0) return {
-    purpose: linked.purpose,
+    matches: ({ purpose }: typeof supply.selections[number]) => purpose === linked.purpose,
     withheld,
     name: supply.name,
     reason: `Review ${withheld} previously selected ${purchaseUnitLabel(supply.purchaseUnit, withheld)} against the current cut plan.`,
@@ -94,7 +98,7 @@ export type HomeDepotPurchaseItem = {
   productId: string;
   url: string;
   source: { kind: "stock"; id: MaterialId } | { kind: "supply"; id: string };
-  snapshot?: { available: number; checkedAt: string; price: number; location?: StoreProductLocation } | null;
+  snapshot?: { available: number; checkedAt: string; price: number; location?: StoreProductLocation; evidence?: HomeDepotStockObservation["source"] } | null;
   isTool?: boolean;
   suggested?: boolean;
 };
@@ -110,8 +114,9 @@ function placedAndRecorded(project: Project, id: string) {
 /** Detailed checklist for the builder, including items outside the retailer list. */
 function formatHandoff(project: Project): string {
   const recordedSupplies = supplyRows(project);
+  const wallDemands = wallPurchaseDemands(project);
   const holds = project.retailer === "lowes" ? [] : recordedSupplies.flatMap((supply) => {
-    const hold = linkedSupplyHold(project, supply);
+    const hold = linkedSupplyHold(project, supply, wallDemands);
     return hold ? [[supply.productId, hold] as const] : [];
   });
   const remainingHolds = new Map(holds.map(([id, hold]) => [id, { ...hold }]));
@@ -119,7 +124,7 @@ function formatHandoff(project: Project): string {
     ...project,
     supplies: project.supplies.flatMap((selection) => {
       const hold = remainingHolds.get(selection.productId);
-      if (!hold || hold.purpose !== selection.purpose || hold.withheld <= 0) return [selection];
+      if (!hold || !hold.matches(selection) || hold.withheld <= 0) return [selection];
       const removed = Math.min(selection.quantity, hold.withheld);
       hold.withheld -= removed;
       const quantity = selection.quantity - removed;
@@ -143,6 +148,7 @@ function formatHandoff(project: Project): string {
       const duplicates = placedAndRecorded(project, row.id);
       return duplicates ? [{ materialId: row.id, ...duplicates }] : [];
     });
+  const paint = paintPurchaseLines(project);
   const lines = [
     `Project: ${clean(project.name)}`,
     `Retailer: ${retailerName(project.retailer)}`,
@@ -152,7 +158,7 @@ function formatHandoff(project: Project): string {
     unresolvedHardware.length ||
     possibleDuplicates.length ||
     cutSources.length ||
-    supplyQuestions || holds.length || plannedNeeds.length || ventLayout || assemblyReview?.incomplete || pricing.status === "partial"
+    supplyQuestions || holds.length || plannedNeeds.length || ventLayout || assemblyReview?.incomplete || pricing.status === "partial" || paint.length
       ? "INCOMPLETE MATERIAL LIST — resolve the part, hardware, price and quantity questions below before ordering."
       : "MATERIAL LIST FOR REVIEW",
     "",
@@ -184,7 +190,7 @@ function formatHandoff(project: Project): string {
       lines.push(
         `  Product: ${clean(row.inventory.name)} | ${project.retailer === "lowes" ? "Product number" : "Internet number"}: ${row.inventory.internetNumber}`,
         `  ${row.inventory.url}`,
-        `  User-recorded snapshot: ${row.inventory.available} available at store ${clean(row.inventory.store)}, ZIP ${row.inventory.zip}; checked ${row.inventory.checkedAt}. Confirm current stock.`,
+        `  ${row.inventory.evidence ? `Store snapshot (${clean(row.inventory.evidence.provider)})` : "User-recorded snapshot"}: ${row.inventory.available} available at store ${clean(row.inventory.store)}, ZIP ${row.inventory.zip}; checked ${row.inventory.checkedAt}. Confirm current stock.`,
       );
     } else {
       const reference = shoppingOfferForMaterial(m, project.retailer);
@@ -330,6 +336,7 @@ function formatHandoff(project: Project): string {
     lines.push("Each plan chooses one complete screw OR nail schedule. Manual supplies alone purchase packs; no paid line, included-fastener credit or legacy-quantity offset is created by a plan.", ...comparison.warnings);
   }
   if (ventLayout) lines.push("", ventPurchaseReview.name, ventPurchaseReview.reason);
+  if (paint.length) lines.push("", "PAINT ESTIMATES — confirm the exact products and availability before buying", ...paint.map((line) => `- ${clean(line)}`));
   lines.push(
     "",
     "PROJECT PHASES — organize the purchase list without duplicating its quantities",
@@ -383,6 +390,11 @@ export function homeDepotShoppingList(project: Project, rows = bom(project), sup
       reviews.push({ name: part.name, reason: "Exceeds stock dimensions" });
     if (!row.quantity) continue;
     const name = `${stock.name} · ${stock.subtitle}`;
+    const conflict = sourcedSheetPurchaseIssue(project, row.id);
+    if (conflict) {
+      reviews.push({ name, reason: conflict });
+      continue;
+    }
     if (row.supplier) {
       reviews.push({
         name,
@@ -414,8 +426,9 @@ export function homeDepotShoppingList(project: Project, rows = bom(project), sup
     });
   }
 
+  const wallDemands = wallPurchaseDemands(project);
   for (const supply of supplies) {
-    const hold = linkedSupplyHold(project, supply);
+    const hold = linkedSupplyHold(project, supply, wallDemands);
     const quantity = supply.quantity - (hold?.withheld ?? 0);
     if (hold) reviews.push({ name: hold.name, reason: hold.reason });
     if (!quantity) continue;

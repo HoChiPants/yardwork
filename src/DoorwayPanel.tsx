@@ -5,6 +5,7 @@ import { acceptsDoorway, previewDoorway } from "./doorwayPreview";
 import { interiorDoor, type DoorOpening, type DoorUnit } from "./doorWall";
 import { formatStockLength } from "./measurement";
 import { material, type Project, type Section } from "./model";
+import { savedHomeDepotDoorOpening } from "./homeDepotDoorOpening";
 
 const blankUnit: DoorUnit = {
   frameWidth: NaN, frameHeight: NaN, jambDepth: NaN, sideJamb: NaN, headJamb: NaN,
@@ -58,6 +59,9 @@ function DoorwayEdit({ project, section, onApply }: { project: Project; section:
   const [reuse, setReuse] = useState(true);
   const [draft, setDraft] = useState<{ source: Project; result: DoorPreview } | null>(null);
   const [error, setError] = useState("");
+  const [savedDoorId, setSavedDoorId] = useState("");
+  const savedDoors = (project.homeDepotReferences ?? []).map(savedHomeDepotDoorOpening).filter((door) => door !== null);
+  const savedDoor = savedDoors.find((door) => door.internetNumber === savedDoorId);
   const review = draft?.source === project ? draft.result : null;
   const reset = () => { setDraft(null); setError(""); };
   const patch = <K extends keyof DoorUnit>(key: K, value: DoorUnit[K]) => { setUnit({ ...unit, [key]: value }); reset(); };
@@ -80,7 +84,27 @@ function DoorwayEdit({ project, section, onApply }: { project: Project; section:
   }
   return <>
     <p>Enter the rough opening above the finished floor. This layout uses a flat head in a nonbearing wall.</p>
-    <DoorOpeningFields opening={opening} onChange={(next) => { setOpening(next); reset(); }} />
+    {savedDoors.length > 0 && <label className="field">Use saved Home Depot door
+      <select value={savedDoor?.internetNumber ?? ""} onChange={(event) => {
+        const door = savedDoors.find(({ internetNumber }) => internetNumber === event.target.value);
+        setSavedDoorId(door?.internetNumber ?? "");
+        if (door) {
+          setOpening({ ...opening, width: door.width, height: door.height });
+          reset();
+        }
+      }}>
+        <option value="">Enter opening dimensions</option>
+        {savedDoors.map((door) => <option key={door.internetNumber} value={door.internetNumber}>
+          {door.label} · {door.width} × {door.height} in rough opening
+        </option>)}
+      </select>
+    </label>}
+    {savedDoor && <p className="small-note">Published rough opening from <a href={savedDoor.url} target="_blank" rel="noreferrer">Home Depot listing {savedDoor.internetNumber}</a>.</p>}
+    <DoorOpeningFields opening={opening} onChange={(next) => {
+      if (next.width !== opening.width || next.height !== opening.height) setSavedDoorId("");
+      setOpening(next);
+      reset();
+    }} />
     <p className="small-note">Negative offsets move the opening left in the wall elevation.</p>
     <label className="checkbox-field"><input type="checkbox" checked={fitted} onChange={(event) => { setFitted(event.target.checked); reset(); }} /> Fit a measured door and test its swing</label>
     {fitted && <div className="field-section">

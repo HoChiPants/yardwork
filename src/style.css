@@ -800,6 +800,17 @@ small {
   gap: 3px;
   max-width: 100%;
 }
+.fastener-surface-select {
+  min-height: 30px;
+  max-width: 138px;
+  padding: 3px 5px;
+  border: 1px solid var(--border, #d8dacf);
+  border-radius: 5px;
+  background: #fffefa;
+  color: #425340;
+  font: inherit;
+  font-size: 12px;
+}
 .workspace-toolbar[data-preview="true"] .scene-tools { display: none; }
 .workspace-toolbar[data-preview="true"] .view-tools { margin-left: auto; }
 .scene-tools button {
@@ -1576,14 +1587,46 @@ small {
 .modal-backdrop {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
   background: #343c2d50;
   backdrop-filter: blur(5px);
   z-index: 20;
-  display: flex;
   align-items: center;
   justify-content: center;
   padding: 25px;
   animation: fade-in 0.15s;
+}
+.modal-backdrop[open] { display: flex; }
+.modal-backdrop::backdrop { background: transparent; }
+@media (prefers-reduced-motion: reduce) {
+  .modal-backdrop { animation: none; }
+}
+.modal.export-dropdown {
+  position: fixed;
+  inset: calc(var(--topbar-height) + 4px) 8px auto auto;
+  margin: 0;
+  width: min(360px, calc(100vw - 16px));
+  max-height: min(32rem, calc(100dvh - var(--topbar-height) - 16px));
+  padding: 12px 16px;
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.modal.export-dropdown > h2 { font-size: 18px; margin: 4px 30px 8px 0; }
+.modal.export-dropdown .modal-close { inset: 6px 8px auto auto; }
+.export-dropdown .export-choice { padding: 8px; min-height: 44px; }
+@supports (position-area: block-end span-inline-start) {
+  .modal.export-dropdown:popover-open {
+    inset: auto;
+    margin: 4px;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
 }
 .modal {
   position: relative;
@@ -1624,9 +1667,9 @@ small {
   padding-right: 15px;
 }
 .modal > p {
-  font-size: 11px;
-  color: #929d83;
-  line-height: 1.9;
+  font-size: 13px;
+  color: #54634c;
+  line-height: 1.55;
   margin: 12px 0 18px;
 }
 .modal .offcut-cut-order-rows {
@@ -2849,6 +2892,23 @@ small {
   color: #354930;
   font-weight: 700;
 }
+.shopping-check-row {
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+}
+.shopping-check-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+.assembly-diagram {
+  display: block;
+  width: 100%;
+  max-width: 520px;
+  margin: 0.5rem auto;
+  break-inside: avoid;
+}
 .handoff-items .button {
   justify-self: start;
 }
@@ -3427,6 +3487,24 @@ small {
 .reference-card ul {
   padding-left: 18px;
 }
+.reference-card dl {
+  margin: 0;
+  font-size: 12px;
+}
+.reference-card dl > div {
+  display: grid;
+  gap: 6px;
+  grid-template-columns: minmax(100px, 2fr) minmax(0, 3fr);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.reference-card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.catalog-references [aria-pressed="true"] {
+  border-color: currentColor;
+}
 .reference-card summary {
   cursor: pointer;
   margin: 10px 0;
@@ -3437,6 +3515,57 @@ small {
   display: inline-flex;
   gap: 4px;
   align-items: center;
+}
+.home-depot-spec-comparison {
+  border-block: 1px solid var(--line);
+  margin: 12px 0;
+  padding-bottom: 8px;
+  min-width: 0;
+}
+.home-depot-spec-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 10px;
+}
+.home-depot-spec-options select {
+  min-width: 0;
+  width: 100%;
+}
+.home-depot-spec-table {
+  max-width: 100%;
+  overflow-x: auto;
+  font-size: 12px;
+}
+.home-depot-spec-table table {
+  border-collapse: collapse;
+  min-width: 23rem;
+  table-layout: fixed;
+  width: 100%;
+}
+.home-depot-spec-table tr > :first-child {
+  width: 29%;
+}
+.home-depot-spec-table :is(th, td) {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 8px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.home-depot-spec-table small {
+  display: block;
+  color: #647455;
+  margin: 2px 0 4px;
+}
+.home-depot-bag-estimate .field,
+.home-depot-case-estimate .field,
+.home-depot-shutter-comparison .field,
+.home-depot-rug-fit .field,
+.home-depot-barn-door-fit .field,
+.home-depot-window-treatment-fit .field,
+.home-depot-beam-length .field {
+  margin-top: 8px;
+  max-width: 16rem;
 }
 .catalog-references > p {
   font-size: 12px;
@@ -4207,4 +4336,17 @@ small {
 .material-placement-backdrop[data-material-dock="left"] { justify-content: flex-start; }
 @media (max-width: 600px) {
   .material-placement-backdrop[data-material-dock="top"] { align-items: flex-start; }
+}
+
+.plumbing-rough-in-backdrop {
+  pointer-events: none;
+  background: transparent;
+}
+.plumbing-rough-in-backdrop > .modal {
+  pointer-events: auto;
+  width: min(425px, calc(100vw - 32px));
+}
+@media (max-width: 900px) {
+  .plumbing-rough-in-backdrop { align-items: flex-end; }
+  .plumbing-rough-in-backdrop > .modal { max-height: 65dvh; }
 }

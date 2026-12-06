@@ -30,6 +30,20 @@ export function movingSections(project: Project, selected: readonly Section[]) {
       for (const id of section.pieceIds) pieceIds.add(id);
     }
   }
+  for (const { id, trimKit, pieceIds: trimIds } of project.sections) {
+    if (!trimKit) continue;
+    const { target } = trimKit;
+    const build = target.kind === "build"
+      ? project.ideaBindings.flatMap(({ entries }) => entries).find(({ id }) => id === target.id)
+      : undefined;
+    const follow = target.kind === "parts" ? target.ids.every((partId) => pieceIds.has(partId))
+      : target.kind === "section" ? sections.has(target.id)
+      : target.kind === "piece" ? pieceIds.has(target.id)
+      : build?.sections.every(({ sectionId }) => sections.has(sectionId));
+    if (!follow) continue;
+    sections.add(id);
+    for (const trimId of trimIds) pieceIds.add(trimId);
+  }
   const runs = (project.waterRuns ?? []).filter(({ sectionId }) => sections.has(sectionId));
   const runIds = new Set(runs.map(({ id }) => id));
   for (const run of runs) for (const id of waterRunMembers(run)) pieceIds.add(id);

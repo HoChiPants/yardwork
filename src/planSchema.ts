@@ -8,6 +8,7 @@ import {
 } from "./model";
 import { structureIdeaSchema } from "./recipeSchemas";
 import { generatedStockAllows } from "./retailerCatalog";
+import { plannerImagesSchema } from "./plannerImages";
 export const planningZoneSchema = z.object({
   width: z.number().min(1).max(1200),
   depth: z.number().min(1).max(1200),
@@ -95,6 +96,7 @@ export const ideaPlanSchema = z
 export type IdeaPlan = z.infer<typeof ideaPlanSchema>;
 export const plannerRequestSchema = z.object({
   prompt: z.string().trim().min(1).max(3000),
+  images: plannerImagesSchema.optional(),
   previousPlan: ideaPlanSchema.optional(),
   workZone: planningZoneSchema.nullable().optional(),
   existingSections: z

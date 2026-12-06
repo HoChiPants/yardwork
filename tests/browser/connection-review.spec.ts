@@ -141,7 +141,7 @@ test("preview a centered screw entry on angled stock, then use and reopen it", a
   p.pieces = [head, receiver];
   const before = await load(page, cutAngledEnd(p, head.id, "width", [7.25, 8.75], "start"));
   await page.getByRole("button", { name: /^Checks/ }).first().click();
-  await page.getByRole("button", { name: "Review connection decisions", exact: true }).click();
+  await page.getByRole("region", { name: "Build checks" }).getByRole("button", { name: "Review connections", exact: true }).click();
   const joints = page.getByRole("region", { name: "Connection review", exact: true });
   await joints.getByRole("combobox", { name: "Connection contact focus", exact: true }).selectOption(head.id);
   await joints.locator(`[data-contact-a-id='${head.id}'][data-contact-b-id='${receiver.id}']`)
@@ -169,8 +169,10 @@ test("preview a centered screw entry on angled stock, then use and reopen it", a
   await page.screenshot({ path: info.outputPath("centered-screw-preview.png"), animations: "disabled" });
   await page.setViewportSize({ width: 390, height: 844 });
   await fasteners.getByRole("button", { name: "View entry in 3D", exact: true }).click();
+  await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace-focus", "true");
   await expect(marker).toBeVisible();
   await banner.getByRole("button", { name: "Return to entry preview", exact: true }).click();
+  await expect(page.locator(".app-shell")).toHaveAttribute("data-workspace-focus", "false");
   await expect(fasteners.getByRole("button", { name: "Use centered entry", exact: true })).toBeInViewport();
   await page.setViewportSize({ width: 1440, height: 1000 });
   await fasteners.getByRole("button", { name: "Use centered entry", exact: true }).click();
@@ -200,7 +202,7 @@ test("compare entry sides and save the chosen direction and review in the build 
   initial.pieces.push(panel, rail);
   const before = await load(page, initial);
   await page.getByRole("button", { name: /^Checks/ }).first().click();
-  await page.getByRole("button", { name: "Review connection decisions", exact: true }).click();
+  await page.getByRole("region", { name: "Build checks" }).getByRole("button", { name: "Review connections", exact: true }).click();
   const connections = page.getByRole("region", { name: "Connection review" });
   await connections.getByRole("combobox", { name: "Connection contact focus" }).selectOption(rail.id);
   await connections.locator(`[data-contact-a-id='${rail.id}'][data-contact-b-id='${panel.id}']`)
@@ -714,6 +716,7 @@ test("the base corner checklist follows one exact screw plan and flags a shifted
   const left = before.pieces.find(({ id }) => id === sideId)!;
   const openCorners = async () => {
     await page.getByRole("button", { name: /^Checks/ }).first().click();
+    await page.getByText("More checks and tools", { exact: true }).click();
     await page.getByRole("button", { name: /^Review greenhouse base corners/ }).click();
   };
   await openCorners();
@@ -781,6 +784,7 @@ test("a greenhouse foundation keeps mixed units and tracks base rail overhang in
   const foundation = page.getByRole("region", { name: "Greenhouse foundation footprint", exact: true });
   const openFoundation = async () => {
     await page.getByRole("button", { name: /^Checks/ }).first().click();
+    await page.getByText("More checks and tools", { exact: true }).click();
     await page.getByRole("button", { name: /^Review greenhouse base corners/ }).click();
     await page.getByRole("button", { name: "Greenhouse foundation footprint", exact: true }).click();
     await expect(foundation).toBeVisible();
@@ -802,7 +806,7 @@ test("a greenhouse foundation keeps mixed units and tracks base rail overhang in
   await page.getByRole("button", { name: "← Back to connections", exact: true }).click();
   await page.locator('[data-base-corner="Front left"]')
     .getByRole("button", { name: `Inspect ${partLabel(before, rail.id)}`, exact: true }).click();
-  await page.getByRole("button", { name: "Part", exact: true }).click();
+  await page.getByRole("button", { name: "Part details", exact: true }).click();
   const x = page.getByRole("spinbutton", { name: "X", exact: true });
   await x.fill(String(rail.position[0] - 13.5));
   await x.press("Tab");
@@ -834,6 +838,7 @@ test("greenhouse concrete anchor marks reach the tools, guide and exact Home Dep
   const panel = page.locator(".greenhouse-anchor-layout");
   const openAnchors = async () => {
     await page.getByRole("button", { name: /^Checks/ }).first().click();
+    await page.getByText("More checks and tools", { exact: true }).click();
     await page.getByRole("button", { name: /^Review greenhouse base corners/ }).click();
     await page.getByRole("button", { name: "Greenhouse foundation footprint", exact: true }).click();
     await panel.locator("summary").click();

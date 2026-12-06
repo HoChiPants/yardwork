@@ -3,8 +3,9 @@ export const drywallSpecification = "https://www.usg.com/content/dam/USG/pdpmove
 export const drywallInstallation = "https://www.usg.com/content/dam/USG/pdpmovedocuments/sheetrock-gypsum-panels-installation-guide-en-J371.pdf";
 
 export const drywallStock = [
-  { id: "hd-usg-drywall-half-8", length: 96, model: "14113411708", internet: "202530243", sku: "630204" },
-  { id: "hd-usg-drywall-half-12", length: 144, model: "14113411712", internet: "202530306", sku: "897148" },
+  { id: "hd-usg-drywall-half-8", length: 96, model: "14113411708", internet: "202530243", sku: "630204", reviewedAt: drywallReviewedAt },
+  { id: "hd-usg-drywall-half-10", length: 120, model: "14113411710", internet: "202530304", sku: "897049", reviewedAt: "2026-12-02T16:57:20.000Z" },
+  { id: "hd-usg-drywall-half-12", length: 144, model: "14113411712", internet: "202530306", sku: "897148", reviewedAt: drywallReviewedAt },
 ] as const;
 
 export const isDrywall = (id: string) => drywallStock.some((stock) => stock.id === id);
@@ -42,3 +43,19 @@ export const drywallJointTape = {
 } as const;
 
 export const drywallJointTapeScope = "Net flat joints on the modeled wall faces. Allow additional tape for overlaps, corners, repairs and waste. Confirm backing and factory tapers. Embed paper tape in compatible joint compound after fastening, and let coats dry as directed.";
+
+export const drywallCompound = {
+  id: "usg-385140-all-purpose",
+  name: "USG Sheetrock All Purpose Joint Compound",
+  model: "385140",
+  internet: "202329714",
+  sku: "258717",
+  listing: "https://www.homedepot.com/p/202329714",
+  specification: "https://www.usg.com/content/dam/USG/pdpmovedocuments/sheetrock-all-purpose-joint-compound-submittal-J1969.pdf",
+  reviewedAt: "2026-12-03T17:00:00.000Z",
+  gallonsPerThousandSquareFeet: 10,
+  packageQuarts: 3.5,
+  allowancePercent: 10,
+} as const;
+
+export const drywallCompoundScope = "Planning allowance for joint finishing from net gypsum area, with 10% extra. Confirm field use at corners, repairs and the specified finish. Skim coats need a separate estimate.";

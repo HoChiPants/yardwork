@@ -5,7 +5,7 @@ import {
 } from "./drawerBalance";
 import type { DrawerBalanceInput } from "./drawerBalanceSchema";
 import { bounds } from "./engine";
-import { PreviewBoundary } from "./IdeaPlanner";
+import { PreviewBoundary } from "./PreviewBoundary";
 import { LengthInput } from "./LengthInput";
 import { Scene } from "./Scene";
 import type { Project } from "./model";

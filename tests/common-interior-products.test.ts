@@ -177,14 +177,28 @@ test("all original32 stock definitions and44 reviewed/candidate records remain d
     Object.keys(baseline.materials),
   );
   assert.deepEqual(
-    retailerCatalog.slice(0, 44).map((p) => p.id),
+    retailerCatalog
+      .filter((p) => p.id !== "grk-r4-96080")
+      .slice(0, 44)
+      .map((p) => p.id),
     Object.keys(baseline.products),
   );
-  assert.equal(catalog.length, 93);
-  assert.equal(retailerCatalog.length, 185);
+  assert.equal(catalog.length, 105);
+  const beamStock = material("two-ten");
+  assert.deepEqual(beamStock.size, [1.5, 96, 9.25]);
+  assert.equal(beamStock.priceKind, "unpriced");
+  assert.equal(beamStock.productReference, undefined);
+  const timberStock = material("four-four");
+  assert.deepEqual(timberStock.size, [3.5, 96, 3.5]);
+  assert.equal(timberStock.priceKind, "unpriced");
+  assert.equal(timberStock.productReference, undefined);
+  const heavierTimber = material("six-six");
+  assert.deepEqual(heavierTimber.size, [5.5, 96, 5.5]);
+  assert.equal(heavierTimber.priceKind, "unpriced");
+  assert.equal(retailerCatalog.length, 203);
   assert.equal(
     retailerCatalog.reduce((n, p) => n + p.offers.length, 0),
-    203,
+    221,
   );
   assert.equal(retailerCatalog.filter((p) => p.category === "tool").length, 26);
 });

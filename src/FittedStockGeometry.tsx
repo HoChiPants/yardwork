@@ -55,7 +55,7 @@ function SelectedFace({ vertices, color }: { vertices: V3[]; color: string }) {
   );
 }
 
-export function StockGhost({ piece }: { piece: Piece }) {
+export function StockGhost({ piece, obstruction = false }: { piece: Piece; obstruction?: boolean }) {
   const { geometry, outline } = useMemo(() => {
     const openings = pieceThroughOpenings(piece);
     const triangles = openings.length
@@ -84,18 +84,18 @@ export function StockGhost({ piece }: { piece: Piece }) {
   );
   return (
     <group position={feet(piece.position)} rotation={piece.rotation}>
-      <mesh geometry={geometry} renderOrder={1100} raycast={() => null}>
+      <mesh geometry={geometry} renderOrder={obstruction ? 1102 : 1100} raycast={() => null}>
         <meshBasicMaterial
-          color="#35c6d0"
+          color={obstruction ? "#a83528" : "#35c6d0"}
           transparent
-          opacity={0.68}
+          opacity={obstruction ? 0.38 : 0.68}
           depthWrite={false}
           depthTest={false}
         />
       </mesh>
-      <lineSegments geometry={outline} renderOrder={1101} raycast={() => null}>
+      <lineSegments geometry={outline} renderOrder={obstruction ? 1103 : 1101} raycast={() => null}>
         <lineBasicMaterial
-          color="#063f4b"
+          color={obstruction ? "#8f3425" : "#063f4b"}
           depthTest={false}
           depthWrite={false}
         />

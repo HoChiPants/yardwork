@@ -1470,6 +1470,7 @@ No tool models have been reviewed for this project; required capabilities remain
 
 ### Derived process checklist
 - Measure and mark dimensions — REQUIRED — UNKNOWN.
+  - Used in Greenhouse: Lay out the greenhouse base, Greenhouse: Dry-fit and support the wall frames, Greenhouse: Fit the door opening and dry-fit the leaf, Greenhouse: Dry-fit the pitched roof and gables, Greenhouse: Dry-fit the actual glazing panels.
   - Why: Lay out and dry-fit Greenhouse base · perimeter rail. (piece 00e7c0f4-7cb9-4c3e-aa38-0376b0712bc7).
   - Why: Lay out and dry-fit Greenhouse base · perimeter rail. (piece 1ef8ad22-247c-4fca-857a-5df431003536).
   - Why: Lay out and dry-fit Greenhouse base · perimeter rail. (piece d28bfd03-9c5e-43d6-97b8-fc0a437da192).
@@ -1730,6 +1731,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Cut P097 · Greenhouse roof glazing · plumb-cut roof panel · downslope flutes from SUNLITE 8 mm twinwall panel. Profile face 2 · Y end · 33.69° from square. (piece 33585081-04a1-47b0-bea7-dcfdebdbbc3e).
   - Operation check: Confirm real clearances, stock measurements, and tool accuracy.
 - Check square and layout angles — REQUIRED — UNKNOWN.
+  - Used in Greenhouse: Lay out the greenhouse base, Greenhouse: Dry-fit and support the wall frames, Greenhouse: Fit the door opening and dry-fit the leaf, Greenhouse: Dry-fit the pitched roof and gables, Greenhouse: Dry-fit the actual glazing panels.
   - Why: Lay out and dry-fit Greenhouse base · perimeter rail. (piece 00e7c0f4-7cb9-4c3e-aa38-0376b0712bc7).
   - Why: Lay out and dry-fit Greenhouse base · perimeter rail. (piece 1ef8ad22-247c-4fca-857a-5df431003536).
   - Why: Lay out and dry-fit Greenhouse base · perimeter rail. (piece d28bfd03-9c5e-43d6-97b8-fc0a437da192).
@@ -1831,6 +1833,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Lay out and dry-fit Greenhouse door glazing · door panel · vertical flutes. (piece f9d80568-80c2-46bc-8620-e161e7d63fe6).
   - Operation check: Check actual frame angles during dry fitting; a rectangle in the model is not proof the build is square.
 - Secure workpieces with clamps or a suitable fixture — REQUIRED — UNKNOWN.
+  - Used in Greenhouse: Lay out the greenhouse base, Greenhouse: Dry-fit and support the wall frames, Greenhouse: Fit the door opening and dry-fit the leaf, Greenhouse: Dry-fit the pitched roof and gables, Greenhouse: Dry-fit the actual glazing panels.
   - Why: Lay out and dry-fit Greenhouse base · perimeter rail. (piece 00e7c0f4-7cb9-4c3e-aa38-0376b0712bc7).
   - Why: Lay out and dry-fit Greenhouse base · perimeter rail. (piece 1ef8ad22-247c-4fca-857a-5df431003536).
   - Why: Lay out and dry-fit Greenhouse base · perimeter rail. (piece d28bfd03-9c5e-43d6-97b8-fc0a437da192).
@@ -2093,6 +2096,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Cut stock to length — CONDITIONAL — UNKNOWN.
   - Condition: The modeled part is smaller than its stock length; verify its cutting orientation and schedule.
+  - Used in Greenhouse: Lay out the greenhouse base, Greenhouse: Dry-fit and support the wall frames, Greenhouse: Fit the door opening and dry-fit the leaf, Greenhouse: Dry-fit the pitched roof and gables.
   - Why: Cut P001 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece 00e7c0f4-7cb9-4c3e-aa38-0376b0712bc7).
   - Why: Cut P002 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece 1ef8ad22-247c-4fca-857a-5df431003536).
   - Why: Cut P003 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece d28bfd03-9c5e-43d6-97b8-fc0a437da192).
@@ -2164,6 +2168,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Operation check: Check blade, stock size, supported cutting setup, and the selected saw's documented capacity. No saw model or blade is automatically selected.
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Crosscut angled ends on lumber — REQUIRED — UNKNOWN.
+  - Used in Greenhouse: Dry-fit the pitched roof and gables.
   - Why: Cut P049 · Greenhouse roof · plumb-cut rafter from 2 × 4 framing lumber. Profile face 1 · Y start · 33.69° from square. (piece 6d479767-b7e5-45ca-af83-1f71cfd761be).
   - Why: Cut P049 · Greenhouse roof · plumb-cut rafter from 2 × 4 framing lumber. Profile face 2 · Y end · 33.69° from square. (piece 6d479767-b7e5-45ca-af83-1f71cfd761be).
   - Why: Cut P050 · Greenhouse roof · plumb-cut rafter from 2 × 4 framing lumber. Profile face 1 · Y start · 33.69° from square. (piece 970daad5-fe2f-4b29-9fcb-dc9a14dcb06b).
@@ -2195,6 +2200,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Operation check: These saved end faces span the lumber cross-section. Compare the actual blank and workholding orientation to the saw manual's miter, bevel and combined limits. The guide's geometric angles describe the part; machine settings and operation fit still need review.
 - Cut stock or panels to width — CONDITIONAL — UNKNOWN.
   - Condition: The modeled cross-section is smaller than stock; verify whether this is a width cut or a different orientation/product.
+  - Used in Greenhouse: Fit the door opening and dry-fit the leaf.
   - Why: Cut P041 · Greenhouse door opening · stud above header from 2 × 4 framing lumber. (piece ed90c0a5-581d-4ef5-ba99-6ab92b6e066b).
   - Why: Cut P042 · Greenhouse door opening · stud above header from 2 × 4 framing lumber. (piece 5dcad471-7c9b-43d7-85de-eb77d5b43d39).
   - Why: Cut P043 · Greenhouse door opening · stud above header from 2 × 4 framing lumber. (piece 424c0dbc-8aa0-444e-952a-0e366e1051f0).
@@ -2202,6 +2208,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Cut the selected plastic panel system — CONDITIONAL — UNKNOWN.
   - Condition: Confirm the dimensional cut schedule and the selected material's instructions.
+  - Used in Greenhouse: Dry-fit the actual glazing panels.
   - Why: Cut P069 · Greenhouse wall glazing · back panel · vertical flutes from SUNLITE 8 mm twinwall panel. (piece 288db19c-99f8-42ff-a5d1-4bd9f8c06353).
   - Why: Cut P070 · Greenhouse wall glazing · back panel · vertical flutes from SUNLITE 8 mm twinwall panel. (piece 41520df8-467d-4d9c-b53e-42fe382de69c).
   - Why: Cut P071 · Greenhouse wall glazing · back panel · vertical flutes from SUNLITE 8 mm twinwall panel. (piece cf2492b5-e0a5-456a-b773-12add58c133c).
@@ -2235,6 +2242,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Cut P099 · Greenhouse door glazing · door panel · vertical flutes from SUNLITE 8 mm twinwall panel. (piece f9d80568-80c2-46bc-8620-e161e7d63fe6).
   - Operation check: Use this panel manufacturer's cutting instructions, supported setup and specified blade. A wood saw selection does not establish compatibility with polycarbonate. The modeled kerf is an estimate to verify.
 - Review the remaining profile cuts — REQUIRED — UNKNOWN.
+  - Used in Greenhouse: Dry-fit the actual glazing panels.
   - Why: Cut P076 · Greenhouse wall glazing · side panel · vertical flutes from SUNLITE 8 mm twinwall panel. Profile face 1 · Y end · 33.69° from square. (piece c592c0b1-eb44-430c-9001-2068553b231b).
   - Why: Cut P077 · Greenhouse wall glazing · side panel · vertical flutes from SUNLITE 8 mm twinwall panel. Profile face 1 · Y end · 33.69° from square. (piece 4d426161-be59-4a32-bfe9-5a88366d60cc).
   - Why: Cut P078 · Greenhouse wall glazing · side panel · vertical flutes from SUNLITE 8 mm twinwall panel. Profile face 1 · Y end · 33.69° from square. (piece 75fc2e10-d068-4554-aa91-1b466240df61).
@@ -2269,6 +2277,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Cut P097 · Greenhouse roof glazing · plumb-cut roof panel · downslope flutes from SUNLITE 8 mm twinwall panel. Profile face 2 · Y end · 33.69° from square. (piece 33585081-04a1-47b0-bea7-dcfdebdbbc3e).
   - Operation check: Review every geometric face, retained side and access path against the tool's actual angle/capacity limits and the manufacturer's instructions. A generic wood crosscut capability does not establish a miter, bevel or compound setup.
 - Eye protection appropriate to the operation — REQUIRED — UNKNOWN.
+  - Used in Greenhouse: Lay out the greenhouse base, Greenhouse: Dry-fit and support the wall frames, Greenhouse: Fit the door opening and dry-fit the leaf, Greenhouse: Dry-fit the pitched roof and gables, Greenhouse: Dry-fit the actual glazing panels.
   - Why: Cut P001 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece 00e7c0f4-7cb9-4c3e-aa38-0376b0712bc7).
   - Why: Cut P002 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece 1ef8ad22-247c-4fca-857a-5df431003536).
   - Why: Cut P003 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece d28bfd03-9c5e-43d6-97b8-fc0a437da192).
@@ -2432,6 +2441,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Hearing protection for powered operations — CONDITIONAL — UNKNOWN.
   - Condition: When using powered cutting tools, according to their instructions and exposure conditions.
+  - Used in Greenhouse: Lay out the greenhouse base, Greenhouse: Dry-fit and support the wall frames, Greenhouse: Fit the door opening and dry-fit the leaf, Greenhouse: Dry-fit the pitched roof and gables, Greenhouse: Dry-fit the actual glazing panels.
   - Why: Cut P001 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece 00e7c0f4-7cb9-4c3e-aa38-0376b0712bc7).
   - Why: Cut P002 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece 1ef8ad22-247c-4fca-857a-5df431003536).
   - Why: Cut P003 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece d28bfd03-9c5e-43d6-97b8-fc0a437da192).
@@ -2595,6 +2605,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Dust control and appropriate respiratory protection — CONDITIONAL — UNKNOWN.
   - Condition: When cutting creates dust; check the material, extraction setup, and exposure conditions.
+  - Used in Greenhouse: Lay out the greenhouse base, Greenhouse: Dry-fit and support the wall frames, Greenhouse: Fit the door opening and dry-fit the leaf, Greenhouse: Dry-fit the pitched roof and gables, Greenhouse: Dry-fit the actual glazing panels.
   - Why: Cut P001 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece 00e7c0f4-7cb9-4c3e-aa38-0376b0712bc7).
   - Why: Cut P002 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece 1ef8ad22-247c-4fca-857a-5df431003536).
   - Why: Cut P003 · Greenhouse base · perimeter rail from 2 × 4 framing lumber. (piece d28bfd03-9c5e-43d6-97b8-fc0a437da192).

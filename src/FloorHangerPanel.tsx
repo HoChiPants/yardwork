@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { floorBaseConnections } from "./floorBaseConnections";
 import { floorHangerEndKey, floorHangerFit, type FloorHangerId } from "./floorHangerPlans";
-import { floorHangerProductIds, floorHangerReport, floorHangerScope, floorHangers } from "./floorHangerReference";
+import { floorHangerHeaderFasteners, floorHangerProductIds, floorHangerReport, floorHangerSchedule, floorHangerScope,
+  floorHangers, type FloorHangerHeaderFastener } from "./floorHangerReference";
 import type { FloorHangerPlan } from "./floorHangerSchema";
 import type { Project } from "./model";
 import { partLabel } from "./partLabels";
@@ -16,15 +17,18 @@ export function FloorHangerPanel({ project, base, saved, onSave }: {
     saved?.productId ?? (base.rows.some(({ joist }) => joist.size[1] >= 7.25) ? "simpson-lus28z" : "simpson-lus26z"),
   );
   const [reach, setReach] = useState(saved ? String(saved.flangeReach) : "");
+  const [headerFastener, setHeaderFastener] = useState<FloorHangerHeaderFastener>(saved?.headerFastener ?? "SD9112");
   const [chosen, setChosen] = useState<string[]>(saved?.ends.map(floorHangerEndKey) ?? []);
   const measurement = Number(reach);
   const measured = Number.isFinite(measurement) && measurement > 0;
   const hanger = floorHangers[productId];
+  const schedule = floorHangerSchedule(productId, headerFastener);
   const rows = base.rows.flatMap((joint) => {
     const { rim, joist, side } = joint;
     if (!rim) return [];
     const end = { rimId: rim.id, joistId: joist.id };
-    return [{ end, side, key: floorHangerEndKey(end), issue: measured ? floorHangerFit(base, joint, productId, measurement) : "Enter the measured flange reach." }];
+    return [{ end, side, key: floorHangerEndKey(end), issue: measured
+      ? floorHangerFit(base, joint, productId, measurement, headerFastener) : "Enter the measured flange reach." }];
   });
   const eligible = rows.filter(({ issue }) => !issue);
   const selected = eligible.filter(({ key }) => chosen.includes(key));
@@ -42,6 +46,16 @@ export function FloorHangerPanel({ project, base, saved, onSave }: {
           {floorHangerProductIds.map((id) => <option value={id} key={id}>{floorHangers[id].model} · {floorHangers[id].nominal}</option>)}
         </select>
       </label>
+      <label className="field">Header screw schedule
+        <select value={headerFastener} onChange={(event) => {
+          const value = floorHangerHeaderFasteners.find((option) => option === event.target.value);
+          if (value) setHeaderFastener(value);
+        }}>
+          <option value="SD9112">SD9112 · #9 × 1½ in at the header</option>
+          <option value="SD9212">SD9212 · #9 × 2½ in at the header</option>
+        </select>
+      </label>
+      {headerFastener === "SD9212" && <p className="small-note">The longer straight screws need at least 2½ in of modeled solid header backing.</p>}
       <p className="small-note">{floorHangerScope}</p>
       <p className="small-note"><a href={hanger.url} target="_blank" rel="noreferrer">Home Depot #{hanger.internetNumber}</a>{" · "}<a href={floorHangerReport} target="_blank" rel="noreferrer">ESR-3096 Table 20</a></p>
       <label className="field">
@@ -63,10 +77,11 @@ export function FloorHangerPanel({ project, base, saved, onSave }: {
               </label>
             ))}
           </details>
-          <p className="small-note">{selected.length} selected · {selected.length * hanger.rimScrews} SD9112 rim screws · {selected.length * hanger.joistScrews} SD9212 joist screws.</p>
+          <p className="small-note">{selected.length} selected · {selected.length * schedule.rimScrews} {schedule.header.model} rim screws · {selected.length * schedule.joistScrews} {schedule.joist.model} joist screws.</p>
           {selected.length < chosen.length && <p className="small-note">Clear changed ends or select matching ends again before saving.</p>}
           <button type="button" className="button secondary full" disabled={!canSave} onClick={() =>
-            onSave({ productId, flangeReach: measurement, checkedAt: new Date().toISOString(), ends: selected.map(({ end }) => end) })}>
+            onSave({ productId, flangeReach: measurement, ...(headerFastener === "SD9212" && { headerFastener }),
+              checkedAt: new Date().toISOString(), ends: selected.map(({ end }) => end) })}>
             Save hanger plan
           </button>
         </>

@@ -1,3 +1,4 @@
+import { electricalRoughInIntent } from "./electricalRoughInIntent";
 import type { IdeaPlan, PlannerRequest } from "./planSchema";
 
 export type UnsupportedDomain =
@@ -80,6 +81,7 @@ const labels: Record<UnsupportedDomain, string> = {
 export function assessUnsupportedIntent(
   prompt: string,
 ): UnsupportedIntentAssessment | null {
+  if (electricalRoughInIntent(prompt)) return null;
   const text = prompt.toLowerCase().replace(/[’]/g, "'"),
     hasObject = physicalObject.test(text);
   const contexts = new Set<UnsupportedDomain>(),

@@ -5,6 +5,8 @@ export const WORKSHOP_MAX_POLAR_ANGLE = Math.PI / 2 - 0.01;
 export function workshopViewOffset(preset: string, radius: number): V3 {
   return preset === "top"
     ? [0, radius * 1.8, 0.01]
+    : preset === "bottom"
+      ? [0, -radius * 1.8, 0.01]
     : preset === "front"
       ? [0, radius * 1.8 * Math.cos(WORKSHOP_MAX_POLAR_ANGLE), radius * 1.8 * Math.sin(WORKSHOP_MAX_POLAR_ANGLE)]
       : [radius * 1.2, radius * 0.85, radius * 1.35];

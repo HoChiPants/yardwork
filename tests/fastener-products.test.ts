@@ -54,6 +54,7 @@ test("trusted wood-fastener references preserve both original100-count identitie
     woodFastenerProducts.map((product) => product.productId),
     [
       "grk-r4-103101",
+      "grk-r4-96080",
       "grk-cabinet-113079",
       "simpson-csvz3r70",
       "simpson-dsvt3r70",
@@ -62,7 +63,7 @@ test("trusted wood-fastener references preserve both original100-count identitie
       "simpson-sdws16300qr150",
     ],
   );
-  assert.equal(new Set(woodFastenerProducts.map((p) => p.productId)).size, 7);
+  assert.equal(new Set(woodFastenerProducts.map((p) => p.productId)).size, 8);
   for (const row of cases) {
     const fact = getWoodFastenerProduct(row.id)!;
     const product = findRetailerProduct(row.id)!;

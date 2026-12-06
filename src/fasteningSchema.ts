@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { sdwsFramingPacks } from "./sdwsFramingReference";
+import { sdwsStrengthEvidenceSchema } from "./sdwsStrengthSchema";
 import { cutSourceAxesSchema } from "./cutSourceAxes";
 import { materialIds } from "./materialIds";
 import { cutPlanesSchema } from "./cutProfiles";
@@ -12,6 +13,7 @@ const vec = z.tuple([
 ]);
 export const fastenerProductIds = [
   "grk-r4-103101",
+  "grk-r4-96080",
   "grk-cabinet-113079",
   "simpson-csvz3r70",
   "simpson-dsvt3r70",
@@ -85,13 +87,18 @@ export const fastenerMeasurementsSchema = z
     pilotDiameter: measurement,
     /** Deepest pilot-drill tip depth from the same wood entrance; not full bore depth. */
     pilotDepth: measurement,
+    /** Presence requests a recessed and filled head. Both dimensions are measured at the entry face. */
+    filledCountersink: z.strictObject({
+      diameter: measurement,
+      depth: measurement,
+    }).optional(),
     basis: z.string().max(1000),
     measuredAt: z.iso.datetime().nullable(),
   })
   .superRefine((m, ctx) => {
     if (
-      [m.surfaceToTipDepth, m.pilotDiameter, m.pilotDepth].some(
-        (v) => v !== null,
+      [m.surfaceToTipDepth, m.pilotDiameter, m.pilotDepth, m.filledCountersink?.diameter, m.filledCountersink?.depth].some(
+        (v) => v != null,
       ) &&
       (!m.basis.trim() || !m.measuredAt)
     )
@@ -113,7 +120,7 @@ export type DriverAccess = z.infer<typeof driverAccessSchema>;
 export const FASTENER_REFERENCE_HISTORY_LIMIT = 50;
 export const fastenerReferenceHistorySchema = z.strictObject({
   id,
-  kind: z.enum(["remap", "refresh"]),
+  kind: z.enum(["remap", "refresh", "layout"]),
   at: z.iso.datetime(),
   basis: z.string().trim().min(1).max(1000),
   locationMode: z.enum(["clear", "retain-local"]),
@@ -125,14 +132,20 @@ export const fastenerReferenceHistorySchema = z.strictObject({
     productId: z.enum(fastenerProductIds),
     productEvidenceRevision: z.string().min(1).max(120),
     nextLocationNumber: z.number().int().min(1).max(1000000),
+    sdwsStrength: sdwsStrengthEvidenceSchema.optional(),
+    driverAccess: driverAccessSchema.optional(),
   }),
   next: z.strictObject({
     head: fastenerPartRefSchema,
     receiver: fastenerPartRefSchema,
     productId: z.enum(fastenerProductIds),
     productEvidenceRevision: z.string().min(1).max(120),
+    layoutLocations: z.array(fastenerLocationSchema).min(1).max(100).optional(),
   }),
-});
+}).refine(({ kind, locationMode, previous, next }) => kind === "layout"
+  ? locationMode === "clear" && previous.sdwsStrength !== undefined && next.layoutLocations !== undefined
+  : previous.sdwsStrength === undefined && previous.driverAccess === undefined && next.layoutLocations === undefined,
+"A layout revision archives the earlier SDWS comparison and records its proposed locations.");
 export const fastenerPlanSchema = z
   .strictObject({
     id,
@@ -152,6 +165,7 @@ export const fastenerPlanSchema = z
     locations: z.array(fastenerLocationSchema).max(100),
     measurements: fastenerMeasurementsSchema,
     driverAccess: driverAccessSchema.optional(),
+    sdwsStrength: sdwsStrengthEvidenceSchema.optional(),
     referenceHistory: z
       .array(fastenerReferenceHistorySchema)
       .max(FASTENER_REFERENCE_HISTORY_LIMIT)

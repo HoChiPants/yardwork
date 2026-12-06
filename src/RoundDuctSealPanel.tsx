@@ -34,7 +34,7 @@ export function RoundDuctSealPanel({ project, onSave }: {
   ];
   return <>
     <h2 id="modal-title">Plan round duct sealing</h2>
-    <p>{roundDuctSealScope}</p>
+    <p>This estimate covers reviewed 6 in pipe. {roundDuctSealScope}</p>
     {existingIssue && !result && <p role="status">{existingIssue}</p>}
     <form className="valley-plan" onSubmit={check}>
       <div className="valley-fields">

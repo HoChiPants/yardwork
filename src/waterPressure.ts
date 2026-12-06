@@ -27,10 +27,9 @@ const ipcSources = [
   { title: "Utah H.B. 65 · IPC §312.6 amendment", url: "https://le.utah.gov/Session/2026/bills/enrolled/HB0065.pdf" },
 ];
 
-/** Reach every connected run through all sockets, including the third port of a tee. */
-export function waterPressureScope(project: Project, rootRunId: string) {
+/** Walk modeled socket references, even when a fitting or run now needs review. */
+export function connectedWaterRuns(project: Project, rootRunId: string) {
   const runs = project.waterRuns ?? [];
-  if (!runs.some(({ id }) => id === rootRunId)) return { problem: "Choose a current wall water line." };
   const connected = new Set([rootRunId]);
   const remaining = (project.waterFittings ?? []).map((fitting) => ({ fitting, ports: waterFittingPorts(fitting) }));
   const fittings: typeof remaining = [];
@@ -48,14 +47,20 @@ export function waterPressureScope(project: Project, rootRunId: string) {
   }
   const group = runs.filter(({ id }) => connected.has(id)).sort((a, b) => a.id.localeCompare(b.id));
   fittings.sort((a, b) => a.fitting.id.localeCompare(b.fitting.id));
+  const stops = (project.waterStops ?? []).filter(({ port }) => connected.has(port.runId))
+    .sort((a, b) => a.id.localeCompare(b.id));
+  return { group, connected, fittings, stops };
+}
+
+export function waterPressureScope(project: Project, rootRunId: string) {
+  if (!project.waterRuns?.some(({ id }) => id === rootRunId)) return { problem: "Choose a current wall water line." };
+  const { group, connected, fittings, stops } = connectedWaterRuns(project, rootRunId);
   if (group.length !== connected.size) return { problem: "A fitting refers to a missing line. Resolve the connection before recording this scope." };
   for (const { fitting } of fittings) {
     const checked = reviewWaterFitting(project, fitting);
     if (!checked.layout) return { problem: `${fittingLabel(fitting.materialId)} · ${checked.problem}` };
   }
   const occupied = new Set(fittings.flatMap(({ ports }) => ports.map(waterPortKey)));
-  const stops = (project.waterStops ?? []).filter(({ port }) => connected.has(port.runId))
-    .sort((a, b) => a.id.localeCompare(b.id));
   for (const stop of stops) {
     const checked = reviewWaterStop(project, stop);
     if (!checked.layout) return { problem: `${stop.name} · ${checked.problem}` };

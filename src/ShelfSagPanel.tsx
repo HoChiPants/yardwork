@@ -7,6 +7,8 @@ import {
   beamSource,
   reviewShelfSag,
   saveShelfSagPlan,
+  shelfReactionLines,
+  shelfReactionScope,
   shelfSagGeometry,
   shelfSagScope,
   shelfSagSummary,
@@ -126,6 +128,7 @@ export function ShelfSagPanel({
   const plan = project.shelfSagPlans?.find((item) => item.pieceId === pieceId);
   const geometry = row && shelfSagGeometry(row);
   const result = row && plan && reviewShelfSag(row, plan);
+  const reactions = result ? shelfReactionLines(project, result) : [];
   return (
     <details className="connection-settings shelf-sag-options" open={focus || undefined}>
       <summary>Shelf sag estimate</summary>
@@ -141,6 +144,13 @@ export function ShelfSagPanel({
           >
             {shelfSagSummary(result, plan!.target)}
           </p>
+        )}
+        {!!reactions.length && !divider && (
+          <details>
+            <summary>Estimated vertical support loads</summary>
+            <ul>{reactions.map((line) => <li key={line}>{line}</li>)}</ul>
+            <p className="small-note">{shelfReactionScope}</p>
+          </details>
         )}
         {row && result && "geometry" in result && !result.withinTarget && (
           <ShelfDividerPanel

@@ -47,8 +47,12 @@ test("the saved sag check follows a new center bearing and survives reload and g
     });
   await expect(dialog).toHaveCount(0);
   const guide = page.getByRole("button", { name: "Guide", exact: true });
-  await guide.click();
-  await page.locator(`button.step-part[data-part-id="${shelf.id}"]`).click();
+  async function inspectGuidePart(id: string) {
+    await guide.click();
+    await page.locator(`button.step-part[data-part-id="${id}"]`).click();
+    await page.getByRole("button", { name: "Part details", exact: true }).click();
+  }
+  await inspectGuidePart(shelf.id);
   const pane = page
     .locator(".connection-settings")
     .filter({ has: page.getByText("Shelf sag estimate", { exact: true }) });
@@ -80,11 +84,17 @@ test("the saved sag check follows a new center bearing and survives reload and g
   await expect(pane.getByRole("status")).toContainText(
     "Splitting the longest bay in half",
   );
+  await pane.getByText("Estimated vertical support loads", { exact: true }).click();
+  await expect(pane.getByText(/60 lbf downward/)).toHaveCount(2);
   const checks = page.getByRole("button", { name: /^Checks/ }).first();
-  await checks.click();
   const finding = page.getByRole("button", {
     name: new RegExp(`^Shelf sag estimate · ${label}`),
   });
+  async function openSagFinding() {
+    await checks.click();
+    if (!await finding.isVisible()) await page.getByText("More checks and tools", { exact: true }).click();
+  }
+  await openSagFinding();
   await expect(finding).toContainText(
     `${formatStockLength(width - 1.5)} longest support span`,
   );
@@ -97,12 +107,11 @@ test("the saved sag check follows a new center bearing and survives reload and g
     .getByRole("button", { name: "Hide highlighted area", exact: true })
     .click();
 
-  await guide.click();
-  await page.locator(`button.step-part[data-part-id="${center.id}"]`).click();
+  await inspectGuidePart(center.id);
   const height = page.getByRole("spinbutton", { name: "Y", exact: true });
   await height.fill(String(supportedHeight));
   await height.press("Tab");
-  await checks.click();
+  await openSagFinding();
   await expect(finding).toContainText(
     `${formatStockLength((width - 1.5) / 2)} longest support span`,
   );
@@ -129,7 +138,7 @@ test("the saved sag check follows a new center bearing and survives reload and g
     .filter({ hasText: project.name })
     .click();
   await expect(dialog).toHaveCount(0);
-  await checks.click();
+  await openSagFinding();
   await expect(finding).toContainText("Within the 0.125 in target");
   await page.getByRole("button", { name: "Export", exact: true }).click();
   const download = page.waitForEvent("download");
@@ -138,6 +147,7 @@ test("the saved sag check follows a new center bearing and survives reload and g
   expect(markdown).toContain("## Shelf sag estimates");
   expect(markdown).toContain("Synthetic panel EI for browser testing");
   expect(markdown).toContain("Within the 0.125 in target");
+  expect(markdown).toContain("Estimated vertical support loads");
   await expect(page.locator(".print-guide")).toContainText(
     "Synthetic panel EI for browser testing",
   );

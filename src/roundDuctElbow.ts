@@ -8,7 +8,8 @@ import { roundDuctTakeoff } from "./roundDuct";
 import { ductTipKey, requiredElbowPipeEnd, roundDuctElbowInputSchema, type RoundDuctElbowInput, type RoundDuctTip } from "./roundDuctElbowSchema";
 import { requiredRoundDuctEnds, roundDuctMatingSchedule, roundDuctRequiredTips } from "./roundDuctMating";
 import { roundDuctElbowStock } from "./roundDuctReference";
-import { roundDuctSlotKey } from "./roundDuctSchema";
+import { hvacRequiredPipeEnds } from "./hvacPorts";
+import { hasReviewedRoundDuctStock, roundDuctSlotKey } from "./roundDuctSchema";
 import { prepareCollisionBox, prepareCollisionSolid, solidOverlap } from "./solidCollision";
 
 const fitTolerance = 0.125;
@@ -64,11 +65,22 @@ export function previewRoundDuctElbow(project: Project, values: RoundDuctElbowIn
   const { geometry, first, second, issues } = elbowGeometry(runs, input);
   if (!geometry || !first || !second) return { issues };
   const endLabels = [first.run.input.name, second.run.input.name];
+  if (first.run.input.airflow && second.run.input.airflow && first.run.input.airflow !== second.run.input.airflow)
+    issues.push("A measured elbow must stay on the same supply or return service.");
   const required = [requiredElbowPipeEnd(input, "first"), requiredElbowPipeEnd(input, "second")];
   const proposedTips = roundDuctRequiredTips([...(project.roundDuctElbows ?? []).filter((elbow) => elbow.id !== id), { input }]);
+  for (const [tip, end] of hvacRequiredPipeEnds(project)) if (!proposedTips.has(tip)) proposedTips.set(tip, end);
   const tips = [input.first, input.second];
   for (const [index, tip] of tips.entries()) {
     const review = stock.reviews.find(({ id }) => id === tip.runId);
+    if (review && !hasReviewedRoundDuctStock(review.input)) {
+      issues.push(`${endLabels[index]} needs reviewed 6 in pipe for this elbow tool.`);
+      continue;
+    }
+    if (project.hvacLayout?.connections.some(({ run }) => ductTipKey(run) === ductTipKey(tip))) {
+      issues.push(`${endLabels[index]} already uses this tip in the HVAC duct layout.`);
+      continue;
+    }
     if (review?.issues.length || !review?.cuts?.length) {
       issues.push(`Review the straight route at ${endLabels[index]}.`);
       continue;
@@ -134,9 +146,9 @@ export function saveRoundDuctElbow(project: Project, input: RoundDuctElbowInput,
   });
 }
 
-export function roundDuctElbowReviews(project: Project) {
+export function roundDuctElbowReviews(project: Project, existingStock?: ReturnType<typeof roundDuctTakeoff>) {
   if (!project.roundDuctElbows?.length) return [];
-  const stock = roundDuctTakeoff(project);
+  const stock = existingStock ?? roundDuctTakeoff(project);
   return project.roundDuctElbows.map(({ id, input }) => ({ id, input, ...previewRoundDuctElbow(project, input, id, stock) }));
 }
 

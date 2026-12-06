@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test, type Page, type Locator } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import {
@@ -193,7 +194,7 @@ async function load(page: Page, project: Project) {
   return draft(page, (actual) => actual.name.startsWith(project.name));
 }
 async function openPanel(page: Page, sectionId: string) {
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("combobox", { name: "Current section", exact: true })
     .selectOption(sectionId);

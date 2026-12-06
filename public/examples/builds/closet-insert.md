@@ -370,6 +370,7 @@ No tool models have been reviewed for this project; required capabilities remain
 
 ### Derived process checklist
 - Measure and mark dimensions — REQUIRED — UNKNOWN.
+  - Used in Closet: Dry-fit the closet carcass, Closet: Set up tower supports and shelves, Closet: Dry-fit hanging rods and review supports.
   - Why: Lay out and dry-fit Closet casework · top or bottom. (piece b78e0adb-d316-4218-9375-248c67bb4538).
   - Why: Lay out and dry-fit Closet casework · top or bottom. (piece 72a50595-66d4-4a3b-9da1-48901efed66f).
   - Why: Lay out and dry-fit Closet casework · vertical. (piece a5bd3bfe-0ee1-461f-8556-436ccc744178).
@@ -396,6 +397,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Cut P010 · Closet casework · tower shelf from Plytanium BC pine plywood · 23/32 category. (piece 96b8201f-4a52-4539-8f9d-0aee41345526).
   - Operation check: Confirm real clearances, stock measurements, and tool accuracy.
 - Check square and layout angles — REQUIRED — UNKNOWN.
+  - Used in Closet: Dry-fit the closet carcass, Closet: Set up tower supports and shelves, Closet: Dry-fit hanging rods and review supports.
   - Why: Lay out and dry-fit Closet casework · top or bottom. (piece b78e0adb-d316-4218-9375-248c67bb4538).
   - Why: Lay out and dry-fit Closet casework · top or bottom. (piece 72a50595-66d4-4a3b-9da1-48901efed66f).
   - Why: Lay out and dry-fit Closet casework · vertical. (piece a5bd3bfe-0ee1-461f-8556-436ccc744178).
@@ -410,6 +412,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Lay out and dry-fit Closet hanging rods · cut tube rod. (piece cbc08a70-0bef-40fe-a32a-2fb773e3f9b9).
   - Operation check: Check actual frame angles during dry fitting; a rectangle in the model is not proof the build is square.
 - Secure workpieces with clamps or a suitable fixture — REQUIRED — UNKNOWN.
+  - Used in Closet: Dry-fit the closet carcass, Closet: Set up tower supports and shelves, Closet: Dry-fit hanging rods and review supports.
   - Why: Lay out and dry-fit Closet casework · top or bottom. (piece b78e0adb-d316-4218-9375-248c67bb4538).
   - Why: Lay out and dry-fit Closet casework · top or bottom. (piece 72a50595-66d4-4a3b-9da1-48901efed66f).
   - Why: Lay out and dry-fit Closet casework · vertical. (piece a5bd3bfe-0ee1-461f-8556-436ccc744178).
@@ -438,6 +441,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Cut stock to length — CONDITIONAL — UNKNOWN.
   - Condition: The modeled part is smaller than its stock length; verify its cutting orientation and schedule.
+  - Used in Closet: Dry-fit the closet carcass, Closet: Set up tower supports and shelves.
   - Why: Cut P001 · Closet casework · top or bottom from Plytanium BC pine plywood · 23/32 category. (piece b78e0adb-d316-4218-9375-248c67bb4538).
   - Why: Cut P002 · Closet casework · top or bottom from Plytanium BC pine plywood · 23/32 category. (piece 72a50595-66d4-4a3b-9da1-48901efed66f).
   - Why: Cut P003 · Closet casework · vertical from Plytanium BC pine plywood · 23/32 category. (piece a5bd3bfe-0ee1-461f-8556-436ccc744178).
@@ -452,6 +456,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Cut stock or panels to width — CONDITIONAL — UNKNOWN.
   - Condition: The modeled cross-section is smaller than stock; verify whether this is a width cut or a different orientation/product.
+  - Used in Closet: Dry-fit the closet carcass, Closet: Set up tower supports and shelves.
   - Why: Cut P001 · Closet casework · top or bottom from Plytanium BC pine plywood · 23/32 category. (piece b78e0adb-d316-4218-9375-248c67bb4538).
   - Why: Cut P002 · Closet casework · top or bottom from Plytanium BC pine plywood · 23/32 category. (piece 72a50595-66d4-4a3b-9da1-48901efed66f).
   - Why: Cut P003 · Closet casework · vertical from Plytanium BC pine plywood · 23/32 category. (piece a5bd3bfe-0ee1-461f-8556-436ccc744178).
@@ -466,16 +471,19 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Shorten the selected metal rod — CONDITIONAL — UNKNOWN.
   - Condition: Confirm the dimensional cut schedule and the selected material's instructions.
+  - Used in Closet: Dry-fit hanging rods and review supports.
   - Why: Cut P011 · Closet hanging rods · cut tube rod from Everbilt 96 in closet rod. (piece 4e0b1e38-6b8b-42ad-bcf3-5dac94dd2c48).
   - Why: Cut P012 · Closet hanging rods · cut tube rod from Everbilt 96 in closet rod. (piece cbc08a70-0bef-40fe-a32a-2fb773e3f9b9).
   - Operation check: Select a tool and blade documented for the actual metal, secure the hollow tube and finish the cut edges as specified. Wood-cutting capability does not cover this operation. Verify the actual kerf.
   - Reference: https://www.homedepot.com/p/334188606
 - Deburr the actual metal cut edges — CONDITIONAL — UNKNOWN.
   - Condition: Review the actual metal, finish, cut edges and file access before shortening this rod; its hollow wall thickness is not inferred.
+  - Used in Closet: Dry-fit hanging rods and review supports.
   - Why: Cut P011 · Closet hanging rods · cut tube rod from Everbilt 96 in closet rod. (piece 4e0b1e38-6b8b-42ad-bcf3-5dac94dd2c48).
   - Why: Cut P012 · Closet hanging rods · cut tube rod from Everbilt 96 in closet rod. (piece cbc08a70-0bef-40fe-a32a-2fb773e3f9b9).
   - Operation check: Select a method documented for the actual metal and finish; verify the retained cut edges and operating clearance. Wood cutting or metal cutting alone does not document a deburring capability. No tool model is automatically selected.
 - Eye protection appropriate to the operation — REQUIRED — UNKNOWN.
+  - Used in Closet: Dry-fit hanging rods and review supports, Closet: Dry-fit the closet carcass, Closet: Set up tower supports and shelves.
   - Why: Cut P011 · Closet hanging rods · cut tube rod from Everbilt 96 in closet rod. (piece 4e0b1e38-6b8b-42ad-bcf3-5dac94dd2c48).
   - Why: Cut P012 · Closet hanging rods · cut tube rod from Everbilt 96 in closet rod. (piece cbc08a70-0bef-40fe-a32a-2fb773e3f9b9).
   - Why: Cut P001 · Closet casework · top or bottom from Plytanium BC pine plywood · 23/32 category. (piece b78e0adb-d316-4218-9375-248c67bb4538).
@@ -492,6 +500,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Hearing protection for powered operations — CONDITIONAL — UNKNOWN.
   - Condition: When using powered cutting tools, according to their instructions and exposure conditions.
+  - Used in Closet: Dry-fit the closet carcass, Closet: Set up tower supports and shelves, Closet: Dry-fit hanging rods and review supports.
   - Why: Cut P001 · Closet casework · top or bottom from Plytanium BC pine plywood · 23/32 category. (piece b78e0adb-d316-4218-9375-248c67bb4538).
   - Why: Cut P002 · Closet casework · top or bottom from Plytanium BC pine plywood · 23/32 category. (piece 72a50595-66d4-4a3b-9da1-48901efed66f).
   - Why: Cut P003 · Closet casework · vertical from Plytanium BC pine plywood · 23/32 category. (piece a5bd3bfe-0ee1-461f-8556-436ccc744178).
@@ -508,6 +517,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Dust control and appropriate respiratory protection — CONDITIONAL — UNKNOWN.
   - Condition: When cutting creates dust; check the material, extraction setup, and exposure conditions.
+  - Used in Closet: Dry-fit the closet carcass, Closet: Set up tower supports and shelves, Closet: Dry-fit hanging rods and review supports.
   - Why: Cut P001 · Closet casework · top or bottom from Plytanium BC pine plywood · 23/32 category. (piece b78e0adb-d316-4218-9375-248c67bb4538).
   - Why: Cut P002 · Closet casework · top or bottom from Plytanium BC pine plywood · 23/32 category. (piece 72a50595-66d4-4a3b-9da1-48901efed66f).
   - Why: Cut P003 · Closet casework · vertical from Plytanium BC pine plywood · 23/32 category. (piece a5bd3bfe-0ee1-461f-8556-436ccc744178).

@@ -9,6 +9,7 @@ export function fastenerPhysicalIntent(plan: FastenerPlan) {
     updatedAt: _updated,
     nextLocationNumber: _counter,
     referenceHistory: _history,
+    sdwsStrength: _strength,
     head,
     receiver,
     ...intent

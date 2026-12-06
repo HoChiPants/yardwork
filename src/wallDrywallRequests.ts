@@ -7,7 +7,7 @@ export type WallDrywallRequest = {
   task: "layout" | "screws" | "tape";
   wall?: string;
   side?: DrywallFace;
-  sheetLength?: 96 | 144;
+  sheetLength?: (typeof drywallStock)[number]["length"];
   floorGap?: number;
   reuse?: boolean;
   backing?: boolean;
@@ -82,9 +82,10 @@ export function wallDrywallRequest(prompt: string): WallDrywallRequest | null {
     return { ...request, issue: "Give the gap above the wall base in inches, from 0 to 2 in." };
   const stock = new RegExp(`(?:\\b4(?:\\s*${footUnit})?\\s*(?:x|×|by)\\s*)?${amount}\\s*(?:${footUnit}\\s*(?:(?:long|wide)\\s*)?|(?=\\s*(?:sheets?|panels?)\\b))\\s*(?:sheets?|panels?)\\b`).exec(text);
   if (stock) {
-    const feet = measure(stock[1]);
-    if (feet !== 8 && feet !== 12) return { ...request, issue: "Choose 4 × 8 ft or 4 × 12 ft drywall sheets." };
-    request.sheetLength = feet === 8 ? 96 : 144;
+    const length = measure(stock[1]) * 12;
+    const sheet = drywallStock.find((entry) => entry.length === length);
+    if (!sheet) return { ...request, issue: "Choose drywall sheets 4 ft wide and 8, 10, or 12 ft long." };
+    request.sheetLength = sheet.length;
   }
   const thick = new RegExp(`${amount}\\s*${inchUnit}\\s*(?:thick\\s+)?${finish}\\b`).exec(text);
   if (thick && measure(thick[1]) !== 0.5) return { ...request, issue: "The fitted drywall planner uses ½ in stock. Use the thickness specified for your actual assembly." };
@@ -121,6 +122,8 @@ export function drywallStartFace(project: Project, wall: Section, request?: Wall
 }
 
 export function drywallSheetChoice(wall?: Section, length?: WallDrywallRequest["sheetLength"]) {
-  return drywallStock.find((stock) => stock.length === length) ??
-    drywallStock[(wall?.generator?.width ?? 0) > drywallStock[0].length ? 1 : 0];
+  const shortSheet = drywallStock[0];
+  const longSheet = drywallStock[drywallStock.length - 1];
+  const defaultSheet = (wall?.generator?.width ?? 0) > shortSheet.length ? longSheet : shortSheet;
+  return drywallStock.find((stock) => stock.length === length) ?? defaultSheet;
 }

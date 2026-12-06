@@ -1,6 +1,63 @@
+import { electricalScope, reviewElectricalLayout } from "./electricalRoughIn";
+import { electricalRoughInIntent, type ElectricalRoughInIntent } from "./electricalRoughInIntent";
 import { trimBackerRodCutPlan, trimSealantSessionDetail, trimSeamPurchaseSummary } from "./woodJointDecisions";
 import { trimSealant } from "./trimSealantReference";
 import { isSubfloorPanel, subfloorReviews } from "./subfloor";
+import { floorJoistSeatConflicts, floorJoistSeatReviewLines, floorJoistSeatScope, reviewFloorJoistSeats } from "./floorJoistSeatChecks";
+import { floorJoistHangerUpliftScope, floorJoistUpliftLines } from "./floorJoistUplift";
+import { floorServiceCaseKey } from "./floorReceiverLoads";
+import { floorJoistRestraintChecks, floorJoistRestraintLine, floorJoistRestraintScope } from "./floorJoistRestraint";
+import { floorJoistCutContext, floorJoistCutReviews, floorLoadPathAnalyses, floorLoadPathScope, floorLoadPathSummary, floorReviewPanels } from "./floorLoadPaths";
+import { floorJoistCutScope, joistCutStatusLabel } from "./floorJoistCuts";
+import { floorJoistDesignLines, floorJoistDesignScope, reviewFloorJoistDesigns } from "./floorJoistDesign";
+import { centerSupportScope, floorJoistSupportOptions } from "./floorJoistSupportOptions";
+import { floorCenterBeamExample } from "./floorCenterBeamPreview";
+import { floorPostCapScope, floorPostCapSource, reviewFloorPostCaps } from "./floorPostCaps";
+import { floorPostBaseScope, floorPostBaseSource, reviewFloorPostBases } from "./floorPostBases";
+import { aba44Standoff, cpt44Standoff, type ConcretePostBase } from "./concretePostBaseReference";
+import type { PostWindDemand } from "./postConnectionWind";
+import { cpt44AnchorageRevision, cpt44AnchorageSource } from "./cpt44Anchorage";
+import { bearingPartitionScope, floorBearingPartitionLines, floorBearingPartitionReviews } from "./floorBearingPartitions";
+import { floorOpeningReviewLines, floorOpeningReviews, floorOpeningScope, floorOpeningStatus } from "./floorOpeningFraming";
+import { answerFloorLateralCasePath } from "./floorLateralCasePath";
+import { floorFootingReviewLines, floorFootingScope, floorFootingSource, reviewFloorFooting } from "./floorFootingChecks";
+import { answerFloorAnchorClearance, floorAnchorClearanceRequest, type AnchorClearanceRequest } from "./floorAnchorClearanceQuestion";
+import { floorFootingConcreteLines, floorFootingConcreteScope, floorFootingConcreteSource, reviewFloorFootingConcrete } from "./floorFootingConcrete";
+import { compareFloorFootingSizing, floorFootingRebarScope, floorFootingSizingRequest, floorFootingSizingScope, floorFootingThicknessScope,
+  type FloorFootingSizingRequest } from "./floorFootingSizing";
+import { trialCpt44PadScope } from "./floorFootingAnchorage";
+import type { FloorFootingTrial } from "./floorFootingTrial";
+import type { Cpt44AnchorTrial } from "./cpt44AnchorTrial";
+import { floorFoundationUpliftLines, floorFoundationUpliftScope, reviewFloorFoundationUplift, trialFoundationUpliftScope } from "./floorFoundationUplift";
+import { floorFoundationSoilCases, floorFoundationSoilLines, floorFoundationSoilScope, floorFoundationSoilSource, trialFoundationSoilScope } from "./floorFoundationSoil";
+import { floorConcreteBaseGravityLines, floorConcreteBaseGravityScope, reviewFloorConcreteBaseGravity } from "./floorConcreteBaseGravity";
+import { floorPostConnectionLines, floorPostConnectionScope } from "./floorPostConnections";
+import { floorPostReviewLines, floorPostReviewTitle, floorPostScope } from "./floorPostChecks";
+import { floorPostUpliftLines, floorPostUpliftScope, floorUpliftAnalysis } from "./floorPostUplift";
+import { floorSeatCheckScope, floorSeatReviewLines, reviewFloorSeats } from "./floorSeatChecks";
+import { floorBeamCheckScope, floorBeamReviewLines, reviewFloorBeam } from "./floorBeamChecks";
+import { floorBeamRollLines, floorBeamRollScope, reviewFloorBeamRoll } from "./floorBeamRoll";
+import { floorRollBackingLines, floorRollBackingScope } from "./floorRollBacking";
+import { floorHangerEndKey, floorHangerOptionLine, floorHangerPlanReviews, floorHangerScheduleOptions } from "./floorHangerPlans";
+import { floorHangers } from "./floorHangerReference";
+import { deckLedgerAlternatives, deckLedgerLines, deckLedgerScope, reviewDeckLedger } from "./deckLedgerChecks";
+import { detachedInteriorLedgerEvidence, interiorLedgerLines, interiorLedgerScope } from "./interiorLedgerChecks";
+import { sdwsStrengthReport } from "./sdwsFramingReference";
+import { floorJoistReference } from "./floorJoistReference";
+import { deckLateralLines, deckLateralScope, deckTieStation, reviewDeckLateral } from "./deckLateralChecks";
+import { deckGuardLines, deckGuardMethods, deckGuardParts, deckGuardScope, reviewDeckGuard } from "./deckGuardChecks";
+import { equalGuardSpacing, guardBayMembers, guardDimension, suggestedGuardBay } from "./deckGuardBayGeometry";
+import { evaluateGuardBay, guardBayReviewLines, guardBayScope, reviewGuardBay } from "./deckGuardBayReview";
+import { evaluateDeckStair, reviewDeckStair, stairKey, stairReviewLines, stairScope } from "./deckStairChecks";
+import { evaluateStairLanding, reviewStairLanding, stairLandingKey, stairLandingReviewLines, stairLandingScope } from "./deckStairLandingChecks";
+import { proposeStairLanding, proposedLandingLines } from "./deckStairLandingLayout";
+import { stairLandingDepthIn, stairLayoutOptions, stairMinimumWidthIn } from "./deckStairLayout";
+import { stairLandingMembers, surveyDeckStair } from "./deckStairSurvey";
+import { deckLateralMethods, proposeDeckLateralTies } from "./deckLateralLayout";
+import { subfloorHangerLoadChecks, subfloorJoistReviews, subfloorLoadSummary } from "./subfloorJoists";
+import {
+  floorReceiverLoadReviews, floorReceiverLoadScope, floorReceiverLoadSummary, floorReceiverLoadTitle, floorReceiverSupportLines,
+} from "./floorReceiverLoads";
 import { bottomPlateSealReviews } from "./bottomPlateSeal";
 import { reviewSillGaskets, sillGasketMarkText, sillPlateFootprint } from "./sillGaskets";
 import { drywallPlateDetails, topPlateSealReviews } from "./topPlateSeal";
@@ -22,7 +79,7 @@ import { reviewFloorStop } from "./doorFloorStop";
 import { casingSwing } from "./doorCasing";
 import { parseDrawerStopAngles, type DrawerStopRequest } from "./drawerOpening";
 import { checkGreenhouseDoorSeal, reviewGreenhouseDoorSeal } from "./greenhouseDoorSeal";
-import { formatPreciseInches, formatStockLength } from "./measurement";
+import { formatMeasurement, formatPreciseInches, formatStockLength } from "./measurement";
 import { inspectLidTravel } from "./lidTravelFindings";
 import {
   canParkMotion,
@@ -55,6 +112,7 @@ import { reviewWaterPressure, waterPressureReviewStep, waterRoughInLinings } fro
 import { guideIsCurrent } from "./guide";
 import { reviewWaterStop } from "./waterStops";
 import { reviewSinkDrain } from "./sinkDrain";
+import { reviewPlumbingFixture } from "./plumbingRoughIn";
 import { longSupportSpan, waterSupportNetwork, waterSupportSpanLine } from "./waterSupportNetwork";
 import type { MotionPlan, MotionSequenceTargets, MotionTestSetup } from "./motionPlanSchema";
 import { planOffcutReuse, planOnHandOffcutReuse, ripFirstReuseNote, type OffcutReusePlan } from "./offcutReusePlan";
@@ -72,6 +130,15 @@ import { driverAccessOrderName, driverAccessScope, driverAccessStateName, review
 import { fastenerReviews } from "./fastenings";
 import { fieldTreatmentScope, fieldTreatmentTitle, treatedWoodCuts } from "./treatedWood";
 import { reviewWoodSupport, woodSupportBreaks, woodSupportScope } from "./woodSupport";
+import { bearingTransferScope, gravityBearingScope, inspectGravityBearing } from "./gravityBearing";
+import { gravityBearingCaseKey, gravityBearingCaseNameSchema } from "./gravityBearingSchema";
+import { bearingUpliftScope } from "./bearingUplift";
+import { twoSeatBearingScope } from "./twoSeatBearing";
+import { bearingMemberScope } from "./bearingMemberDesign";
+import { seatRestraintScope, seatRestraintSource } from "./bearingSeatRestraint";
+import { hasSeatAttachmentScrews } from "./bearingBlockAttachment";
+import { elasticFastenerGroupScope, elasticFastenerGroupSource } from "./elasticFastenerGroup";
+import { beamLateralStabilityScope } from "./beamLateralStability";
 import { groupedMaterials, materialFamilyVariants, materialPlacementOptions } from "./materialGroups";
 import { fittingBoardOffcuts } from "./offcutAssignment";
 import { scribeSidePanels } from "./scribeFiller";
@@ -95,16 +162,18 @@ import { workspaceDimensionForCut } from "./workspaceDimensions";
 import { valleyScope } from "./roofValleyReference";
 import { floorRegisterScope } from "./floorRegisterReference";
 import { floorRegisterCutoutLabel, floorRegisterCutoutUse, floorRegisterReviews } from "./floorRegister";
+import { hvacLayoutScope } from "./hvacLayout";
 import { availableRoundDuctOffcuts, roundDuctReviews } from "./roundDuct";
 import { roundDuctElbowScope, roundDuctScope, roundDuctSealScope } from "./roundDuctReference";
 import { roofVentFlashingScope } from "./roofVentFlashingReference";
 import type { RimSide } from "./rimAirSealSchema";
 
 export type BuildQuestion =
+  | { kind: "electrical-rough-in"; request: ElectricalRoughInIntent }
   | { kind: "checks" }
   | { kind: "part-elevation"; label: string; height: number }
   | { kind: "part-offcuts"; label: string }
-  | { kind: "wood-support"; label: string }
+  | { kind: "wood-support"; label: string; bearing?: boolean; caseName?: string }
   | { kind: "shelf-divider"; label?: string }
   | { kind: "installation-route" }
   | { kind: "drawer-balance" }
@@ -126,8 +195,32 @@ export type BuildQuestion =
   | { kind: "water-pressure" }
   | { kind: "rough-in-before-drywall"; wall?: string }
   | { kind: "water-stop" }
+  | { kind: "plumbing-rough-in" }
   | { kind: "sink-drain" }
-  | { kind: "subfloor-support"; panelLabel?: string }
+  | { kind: "floor-joist-restraint"; partLabel?: string }
+  | { kind: "floor-joist-cuts"; partLabel?: string }
+  | { kind: "floor-opening-framing"; partLabel?: string }
+  | { kind: "floor-joist-seats"; partLabel?: string; uplift?: true; hangerOnly?: true }
+  | { kind: "floor-load-path"; partLabel?: string }
+  | { kind: "floor-lateral-case-path"; partLabel: string; caseName?: string }
+  | { kind: "floor-joist-options"; partLabel?: string }
+  | { kind: "floor-bearing-partition"; partLabel?: string }
+  | { kind: "floor-joist-design"; partLabel?: string }
+  | { kind: "floor-anchor-clearance"; request: AnchorClearanceRequest }
+  | { kind: "floor-footing-sizing"; request: FloorFootingSizingRequest }
+  | { kind: "floor-post-loads"; partLabel?: string; mateLabel?: string; footing?: true; connections?: true; caps?: true; bases?: true;
+    baseGravity?: true; baseGravityModel?: "ABA44" | "CPT44Z"; footingConcrete?: true; foundationUplift?: true; foundationSoil?: true; tension?: true }
+  | { kind: "floor-receiver-loads"; partLabel?: string; bearing?: true; roll?: true }
+  | { kind: "floor-roll-backing"; partLabel?: string }
+  | { kind: "floor-hanger-options"; partLabel?: string; mateLabel?: string }
+  | { kind: "deck-ledger"; partLabel?: string }
+  | { kind: "interior-ledger"; partLabel?: string }
+  | { kind: "deck-lateral"; partLabel?: string }
+  | { kind: "deck-guard"; partLabel?: string }
+  | { kind: "deck-guard-bay"; partLabel?: string }
+  | { kind: "deck-stair"; lowerLabel?: string; upperLabel?: string }
+  | { kind: "deck-stair-landing"; lowerLabel: string; upperLabel: string; landingLabel?: string; soil?: true; concrete?: true }
+  | { kind: "subfloor-support"; panelLabel?: string; loads?: boolean }
   | { kind: "trim-sealant" }
   | { kind: "countertop-seal"; label?: string }
   | { kind: "pipe-air-seal" }
@@ -154,6 +247,7 @@ export type BuildQuestion =
   | { kind: "roof-deck-ends" }
   | { kind: "roof-deck-blocking"; panelLabels: string[]; reuse: boolean }
   | { kind: "floor-register"; reuse?: true }
+  | { kind: "hvac-layout" }
   | { kind: "round-duct" }
   | { kind: "round-duct-elbow" }
   | { kind: "round-duct-seal" }
@@ -172,12 +266,23 @@ export type BuildQuestion =
   | { kind: "offcuts"; label?: string; onHandOnly?: true };
 
 export type BuildQuestionAction =
+  | { kind: "electrical-rough-in"; placeOutlet?: boolean; routeId?: string }
   | { kind: "finding"; id: string }
+  | { kind: "proposal-members"; memberIds: string[] }
+  | { kind: "beam-size-preview"; label: string; nominal: number; caseName?: string }
+  | { kind: "concrete-post-base-preview"; label: string; model: ConcretePostBase["model"]; wind?: PostWindDemand }
+  | { kind: "seat-restraint-connections"; blockId: string }
   | { kind: "driver-approach"; planId?: string; locationId?: string }
   | { kind: "part-elevation"; id: string; height: number }
   | { kind: "part-offcuts"; id: string; offcutId: string }
   | { kind: "checks" }
-  | { kind: "wood-support"; id: string }
+  | { kind: "project-code" }
+  | { kind: "partition-nailing"; sectionId: string; floor?: true }
+  | { kind: "backing-nails"; blockId: string; joistId: string }
+  | { kind: "backing-block-load"; blockId: string; transfer?: true }
+  | { kind: "wood-support"; id: string; bearing?: boolean; caseName?: string }
+  | { kind: "joist-cuts"; id: string }
+  | { kind: "floor-opening-framing"; id: string }
   | { kind: "shelf-divider"; id: string }
   | { kind: "installation-route"; routeId?: string }
   | { kind: "drawer-balance"; sectionId?: string }
@@ -198,8 +303,22 @@ export type BuildQuestionAction =
   | { kind: "water-fitting"; fittingId?: string; tee?: boolean }
   | { kind: "water-pressure"; recordId?: string }
   | { kind: "water-stop"; stopId?: string }
+  | { kind: "plumbing-rough-in" }
   | { kind: "sink-drain"; drainId?: string }
-  | { kind: "subfloor-support"; panelId?: string }
+  | { kind: "floor-load-path"; panelId?: string; stageId?: string }
+  | { kind: "floor-bearing-partition"; sectionId?: string }
+  | { kind: "deck-guard"; postId?: string }
+  | { kind: "deck-guard-bay"; topId?: string }
+  | { kind: "deck-stair"; upperId?: string; lowerId?: string; risers?: number; widthIn?: number }
+  | { kind: "deck-stair-landing"; upperId?: string; landingId?: string; lowerId?: string }
+  | { kind: "floor-hanger-review"; sectionId: string; joistId: string; rimId: string }
+  | { kind: "floor-post-loads"; reviewId: string; footing?: true; connection?: string; caps?: true; bases?: true; caseName?: string }
+  | { kind: "floor-footing-trial"; trial: FloorFootingTrial }
+  | { kind: "cpt44-anchor-trial"; trial: Cpt44AnchorTrial }
+  | { kind: "floor-receiver-loads"; reviewId: string; beam?: true; supportId?: string; ledger?: true; interiorLedger?: true; lateral?: true; roll?: true }
+  | { kind: "interior-ledger-history" }
+  | { kind: "floor-roll-backing"; reviewId: string }
+  | { kind: "subfloor-support"; panelId?: string; joists?: true; joistSeat?: string; joistRestraint?: string; joistComparison?: true; joistDesign?: string }
   | { kind: "trim-sealant" }
   | { kind: "countertop-seal"; topId?: string; planId?: string }
   | { kind: "pipe-air-seal"; planId?: string }
@@ -221,6 +340,7 @@ export type BuildQuestionAction =
   | { kind: "roof-valley" }
   | { kind: "roof-deck-blocking"; jointId: string; bayIds: string[]; reuse: boolean }
   | { kind: "floor-register"; planId?: string }
+  | { kind: "hvac-layout" }
   | { kind: "round-duct"; runId?: string }
   | { kind: "round-duct-elbow" }
   | { kind: "round-duct-seal" }
@@ -250,6 +370,7 @@ export type BuildQuestionAnswer = {
   rows?: ReviewRow[];
   link?: ReviewLink;
   scope?: string;
+  sources?: { label: string; url: string }[];
 };
 
 const clean = (text: string) =>
@@ -280,6 +401,7 @@ const coverOrderQuestion =
   /^(?:which|what) screws (?:should|do|must) i (?:drive|fasten|install) before (?:adding |fitting |installing |placing |hanging )?(p\d{1,6})$/i;
 const woodSupportQuestion =
   /^(?:where does support stop for|(?:show|check|trace) (?:the )?support (?:to the floor )?for) (p\d{1,6})$/i;
+const gravityBearingQuestion = /^(?:check|review|show|calculate|trace) (?:the )?(?:bearing footprint|bearing pressure|bearing uplift|bearing load (?:path|cases?)|bearing reactions?|bearing seat restraint|bearing member (?:strength|deflection)|beam (?:bending|deflection|(?:lateral )?stability|blocking)|vertical bearing loads?|vertical load (?:balance|placement)) (?:for|on|from) (p\d{1,6})(?: in case (.+))?$/i;
 const partElevationQuestion = /^(?:(?:set|place|preview|move) (?:the )?(?:bottom|underside) of (p\d{1,6}) (?:to|at) |(?:set|place|preview|move) (p\d{1,6})['’]s (?:bottom|underside) (?:to|at) |(?:move|raise|lower|place) (p\d{1,6}) so (?:its|the) (?:bottom|underside) is )(.+?)(?: (?:above|off) (?:the )?floor)?$/i;
 const treatmentQuestion =
   /^(?:which (?:cuts|parts|holes|cut ends) (?:need|require) (?:field )?treatment|(?:which|what) (?:treated|pressure[- ]treated) (?:wood|lumber) (?:cuts|parts|holes|cut ends) (?:need|require) (?:field )?treatment|(?:do|should) i (?:need to )?treat (?:the |my )?(?:cut ends|drilled holes)|(?:show|review|check) (?:the )?(?:field treatment|pressure[- ]treated wood cuts))$/i;
@@ -340,7 +462,8 @@ const roofValleyQuestion = /^(?:(?:how (?:do|can|should) i )?(?:line|seal|waterp
 const roofDeckBlockingQuestion = /^(?:fit|plan|preview|add) (?:the )?(?:roof (?:deck|sheathing) blocking|blocking (?:under|beneath|for) (?:the )?roof (?:deck|sheathing))(?: (?:between|for|on) (p\d{1,6})(?: (?:and|to) (p\d{1,6}))?)?(?: (?:using|with|from) (?:my |the )?((?:on[- ]hand )?(?:scraps?|offcuts?)|new (?:stock|boards|lumber)))?$/i;
 const floorRegisterQuestion = /^(?:(?:plan|fit|check|review|show) (?:a |the |my )?floor (?:register|duct boot)|how (?:do|can|should) i (?:air[- ]seal|seal) (?:a |the |my )?floor (?:register|duct boot))$/i;
 const floorRegisterCutoutQuestion = /^(?:(?:(?:how (?:do|can|should) i )?(?:record|keep|reuse|save)|what can i do with) (?:a |the |my )?floor (?:register|duct boot) (?:cutout|offcut|scrap))$/i;
-const roundDuctQuestion = /^(?:how (?:do|can|should) i )?(?:plan|lay out|check|review|show) (?:a |the |my )?(?:straight )?(?:6 in(?:ch)? )?(?:round |metal |supply )?duct (?:runs?|cuts?)$/i;
+const hvacLayoutQuestion = /^(?:(?:plan|lay out|review|check|open) (?:the |my |a )?(?:hvac (?:duct )?layout|(?:supply and return|connected) duct layout)|connect (?:the |my )?(?:hvac ducts?|round ducts?|duct runs?))$/i;
+const roundDuctQuestion = /^(?:how (?:do|can|should) i )?(?:plan|lay out|check|review|show) (?:a |an |the |my )?(?:straight )?(?:(?:4|6|8)[ -]in(?:ch)? )?(?:round |metal |supply )?duct (?:runs?|cuts?)$/i;
 const roundDuctElbowQuestion = /^(?:how (?:do|can|should) i )?(?:fit|plan|check|add) (?:a |the |my )?(?:90(?:°|[- ]degree) )?(?:round )?duct elbow$/i;
 const roundDuctSealQuestion = /^(?:(?:how (?:can|do|should) i )?(?:plan |estimate |check )?(?:seal(?:ing)? (?:my |the )?(?:round )?ducts?|(?:round )?duct sealing)|how much (?:mastic|sealant)(?: do i need)? for (?:my |the )?(?:round )?ducts?)$/i;
 const roundDuctOffcutsQuestion = /^(?:(?:how|where) (?:do|can|should) i )?(?:reuse|use|record|check|show) (?:the |my |a )?(?:round |metal )?duct (?:offcuts?|tails?|scrap)$/i;
@@ -437,6 +560,8 @@ function readBoardCutList(text: string): Extract<BuildQuestion, { kind: "board-c
 }
 
 export function buildQuestion(prompt: string): BuildQuestion | null {
+  const electrical = electricalRoughInIntent(prompt);
+  if (electrical) return { kind: "electrical-rough-in", request: electrical };
   const text = clean(prompt).replace(
     /^(?:please\s+)?(?:(?:can|could|would) you\s+)?(?:please\s+)?/i,
     "",
@@ -468,6 +593,12 @@ export function buildQuestion(prompt: string): BuildQuestion | null {
   };
   const woodSupport = woodSupportQuestion.exec(text);
   if (woodSupport) return { kind: "wood-support", label: labelKey(woodSupport[1]) };
+  const gravityBearing = gravityBearingQuestion.exec(text);
+  if (gravityBearing) {
+    const caseName = gravityBearing[2]?.replace(/^["'‘’]|["'‘’]$/g, "").trim();
+    if (!caseName || gravityBearingCaseNameSchema.safeParse(caseName).success)
+      return { kind: "wood-support", label: labelKey(gravityBearing[1]), bearing: true, ...(caseName && { caseName }) };
+  }
   const shelfDivider = /^(?:(?:fit|plan|add|try|preview|find) (?:a |the )?(?:off-center |center )?shelf divider|how (?:can|do|should) i (?:reduce|fix|check) (?:the |my )?shelf sag)(?: (?:for|under|in) (p\d{1,6}))?$/i.exec(text);
   if (shelfDivider) return { kind: "shelf-divider", label: shelfDivider[1] && labelKey(shelfDivider[1]) };
   if (/^(?:(?:plan|check|test|show|review) (?:an? |the |my )?(?:carry|carry-in|install|installation|placement) (?:route|path)|(?:will|can) (?:the |my |this )?(?:cabinet|closet|bookcase|assembly|bench|vanity|island) (?:fit|pass|go) through (?:a |the |this )?(?:door|doorway|opening))$/i.test(text))
@@ -608,6 +739,86 @@ export function buildQuestion(prompt: string): BuildQuestion | null {
   const drywallRoughIn = /^(?:what (?:should|do) i (?:check|review) before (?:hanging|installing) drywall|(?:check|review) (?:the )?(?:water )?rough[ -]in before drywall)(?: (?:on|in|for) (.+))?$/i.exec(text);
   if (drywallRoughIn) return { kind: "rough-in-before-drywall", ...(drywallRoughIn[1] && { wall: searchName(drywallRoughIn[1]) }) };
   if (waterStopQuestion.test(text)) return { kind: "water-stop" };
+  const bearingWall = /^(?:check|review|trace|show) (?:the |my )?(?:(?:load[ -]?)?bearing (?:walls?|partitions?)(?: (?:support|loads?|floor support|load path))?|floor loads? under (?:a |the )?(?:load[ -]?)?bearing wall)(?: (?:for|on|under) (p\d{1,6}))?$/i.exec(text);
+  if (bearingWall) return { kind: "floor-bearing-partition", ...(bearingWall[1] && { partLabel: labelKey(bearingWall[1]) }) };
+  const joistDesign = /^(?:check|review|show|calculate) (?:the |my )?(?:continuous |floor )?joists? (?:strength(?: and deflection)?|design|deflection|bending(?: and shear| and deflection)?|shear)(?: (?:for|on|under) (p\d{1,6}))?$/i.exec(text);
+  if (joistDesign) return { kind: "floor-joist-design", ...(joistDesign[1] && { partLabel: labelKey(joistDesign[1]) }) };
+  const joistOptions = /^(?:compare|review|show) (?:the |a )?(?:joist support (?:options|methods)|(?:center|centre|middle|interior) (?:joist )?support|(?:single|two)[ -]span joists?)(?: (?:for|under|on) (p\d{1,6}))?$/i.exec(text);
+  if (joistOptions) return { kind: "floor-joist-options", ...(joistOptions[1] && { partLabel: labelKey(joistOptions[1]) }) };
+  const floorPath = /^(?:(?:check|show|review|audit|trace|follow) (?:the |my )?(?:floor |subfloor |floor gravity )load path|(?:check|show|review|audit|trace) (?:the )?load path from (?:the )?(?:subfloor|joists) to (?:the )?(?:footings?|foundation))(?: (?:for|under|on) (p\d{1,6}))?$/i.exec(text);
+  if (floorPath) return { kind: "floor-load-path", ...(floorPath[1] && { partLabel: labelKey(floorPath[1]) }) };
+  const lateralPath = /^(?:check|show|review|trace|follow) (?:the |my )?(?:(?:wind|lateral|post[ -]base) load path|(?:receiving )?beam bracing|brace steel (?:tension )?plates?|steel tension plates?) (?:for|from|under|at|on) (p\d{1,6})(?: (?:in|for) case (.+))?$/i.exec(text);
+  if (lateralPath) return { kind: "floor-lateral-case-path", partLabel: labelKey(lateralPath[1]),
+    ...(lateralPath[2] && { caseName: lateralPath[2].replace(/^["'‘’“”]|["'‘’“”]$/g, "").trim() }) };
+  const postTension = /^(?:check|show|review|trace|calculate) (?:the |my )?(?:floor )?(?:posts? (?:axial )?tension|(?:posts?|beam) uplift (?:load )?paths?)(?: (?:on|for|under) (p\d{1,6}))?$/i.exec(text);
+  if (postTension) return { kind: "floor-post-loads", tension: true, ...(postTension[1] && { partLabel: labelKey(postTension[1]) }) };
+  const foundationUplift = /^(?:check|show|review|calculate) (?:the |my )?(?:foundation|footing) uplift(?: resistance)?(?: (?:on|for|under) (p\d{1,6}))?$/i.exec(text);
+  if (foundationUplift) return { kind: "floor-post-loads", foundationUplift: true,
+    ...(foundationUplift[1] && { partLabel: labelKey(foundationUplift[1]) }) };
+  const foundationSoil = /^(?:check|show|review|calculate|trace) (?:the |my )?(?:foundation|footing) (?:sliding(?: resistance)?|lateral(?: soil| bearing| stability)?|overturning)(?: (?:on|for|under|at) (p\d{1,6}))?$/i.exec(text);
+  if (foundationSoil) return { kind: "floor-post-loads", foundationSoil: true,
+    ...(foundationSoil[1] && { partLabel: labelKey(foundationSoil[1]) }) };
+  const baseGravity = /^(?:check|show|review|calculate|trace) (?:the |my )?(?:(?:(?<model>aba44z?|cpt44z)(?: post (?:base|tie))?|(?:concrete )?post base)) (?:compression|gravity(?: load)?|download)(?: (?:on|for|under|at) (?<post>p\d{1,6}))?$/i.exec(text)?.groups;
+  if (baseGravity) return { kind: "floor-post-loads", baseGravity: true,
+    ...(baseGravity.model && { baseGravityModel: /^cpt/i.test(baseGravity.model) ? "CPT44Z" : "ABA44" }),
+    ...(baseGravity.post && { partLabel: labelKey(baseGravity.post) }) };
+  const anchorClearance = floorAnchorClearanceRequest(text);
+  if (anchorClearance) return { kind: "floor-anchor-clearance", request: anchorClearance };
+  const footingSizing = floorFootingSizingRequest(text);
+  if (footingSizing) return { kind: "floor-footing-sizing", request: footingSizing };
+  const footingConcrete = /^(?:check|show|review|calculate) (?:the |my )?(?:concrete (?:pad|footing)s?(?: (?:strength|reinforcement|flexure|shear))?|footings? (?:concrete strength|reinforcement|flexure and shear|punching shear))(?: (?:on|for|under|at) (p\d{1,6}))?$/i.exec(text);
+  if (footingConcrete) return { kind: "floor-post-loads", footingConcrete: true, ...(footingConcrete[1] && { partLabel: labelKey(footingConcrete[1]) }) };
+  const footing = /^(?:check|show|review|calculate) (?:the |my )?(?:floor |isolated |post )?(?:footings?|soil bearing)(?: (?:bearing|soil pressure|depth|capacity))?(?: (?:on|for|under) (p\d{1,6}))?$/i.exec(text);
+  if (footing) return { kind: "floor-post-loads", footing: true, ...(footing[1] && { partLabel: labelKey(footing[1]) }) };
+  const postListing = /^(?:compare|check|show|review) (?:the |my )?(?:listed )?(?:floor )?post (cap|base)s?(?: (?:for|on|at|between) (p\d{1,6})(?: (?:and|to) (p\d{1,6}))?)?$/i.exec(text);
+  if (postListing) return { kind: "floor-post-loads", ...(postListing[1].toLowerCase() === "cap" ? { caps: true } : { bases: true }),
+    ...(postListing[2] && { partLabel: labelKey(postListing[2]) }), ...(postListing[3] && { mateLabel: labelKey(postListing[3]) }) };
+  const postConnections = /^(?:check|show|review|audit) (?:the |my )?(?:floor )?posts? (?:positive connections|connections|uplift|anchorage|lateral connections)(?: (?:for|on|under) (p\d{1,6}))?$/i.exec(text);
+  if (postConnections) return { kind: "floor-post-loads", connections: true, ...(postConnections[1] && { partLabel: labelKey(postConnections[1]) }) };
+  const postLoads = /^(?:check|show|review|calculate) (?:the |my )?(?:floor |support )?(?:posts?|columns?)(?: (?:loads?|compression|buckling|capacity|stability|bending|eccentricity|eccentric (?:load|loading)|compression and bending))?(?: (?:on|for) (p\d{1,6}))?$/i.exec(text);
+  if (postLoads) return { kind: "floor-post-loads", ...(postLoads[1] && { partLabel: labelKey(postLoads[1]) }) };
+  const deckLateral = /^(?:check|show|review|compare|plan) (?:the |my )?deck (?:lateral(?: connections?| (?:ties|loads?))?|hold[ -]?downs?|tension ties?)(?: (?:on|for) (p\d{1,6}))?$/i.exec(text);
+  if (deckLateral) return { kind: "deck-lateral", ...(deckLateral[1] && { partLabel: labelKey(deckLateral[1]) }) };
+  const guardBay = /^(?:check|show|review|compare|plan) (?:the |my )?deck (?:baluster (?:spacing|gaps)|guard(?:[ -]?rail)? (?:bays?|infill|openings?|rails?)(?: and infill)?)(?: (?:on|for|at) (p\d{1,6}))?$/i.exec(text);
+  if (guardBay) return { kind: "deck-guard-bay", ...(guardBay[1] && { partLabel: labelKey(guardBay[1]) }) };
+  const deckGuard = /^(?:check|show|review|compare|plan) (?:the |my )?deck guard(?:[ -]?rails?)?(?: posts?)?(?: (?:attachments?|connections?|loads?|mounts?))?(?: (?:on|for|at) (p\d{1,6}))?$/i.exec(text);
+  if (deckGuard) return { kind: "deck-guard", ...(deckGuard[1] && { partLabel: labelKey(deckGuard[1]) }) };
+  const splitStair = (/^(?:check|show|review|compare|plan|lay out) (?:the |my )?(?:intermediate (?:stair )?landing|split deck stairs?|(?:deck )?stair landing (?:footings|uplift|bracing|lateral|(?<soil>soil(?: bearing(?: and sliding)?)?|sliding)|(?<concrete>concrete(?: strength)?|footing strength))) from (?<lower>p\d{1,6}) to (?<upper>p\d{1,6})(?: via (?<landing>p\d{1,6}))?$/i.exec(text)
+    ?? /^(?:check|show|review|compare|plan|lay out) (?:the |my )?deck stairs? from (?<lower>p\d{1,6}) to (?<upper>p\d{1,6}) via (?<landing>p\d{1,6})$/i.exec(text))?.groups;
+  if (splitStair) return { kind: "deck-stair-landing", lowerLabel: labelKey(splitStair.lower), upperLabel: labelKey(splitStair.upper),
+    ...(splitStair.landing && { landingLabel: labelKey(splitStair.landing) }), ...(splitStair.soil && { soil: true }), ...(splitStair.concrete && { concrete: true }) };
+  const stair = /^(?:check|show|review|compare|plan|lay out) (?:the |my )?deck (?:stairs?|stair flight|stair layout|stair stringers?)(?: from (p\d{1,6}) to (p\d{1,6}))?$/i.exec(text);
+  if (stair) return { kind: "deck-stair", ...(stair[1] && { lowerLabel: labelKey(stair[1]), upperLabel: labelKey(stair[2]) }) };
+  const interiorLedger = /^(?:check|show|review|trace|calculate) (?:the |my )?(?:interior|floor) ledgers?(?: (?:attachment|loads?|load path))?(?: (?:on |for |at )?(p\d{1,6}))?$/i.exec(text);
+  if (interiorLedger) return { kind: "interior-ledger", ...(interiorLedger[1] && { partLabel: labelKey(interiorLedger[1]) }) };
+  const ledger = /^(?:check|show|review|compare|plan) (?:the |my )?(?:deck )?ledgers?(?: (?:attachment|fasteners|spacing|layout))?(?: (?:on|for) (p\d{1,6}))?$/i.exec(text);
+  if (ledger) return { kind: "deck-ledger", ...(ledger[1] && { partLabel: labelKey(ledger[1]) }) };
+  const beamRoll = /^(?:check|show|review|calculate) (?:the |my )?(?:floor |receiving )?(?:headers?|beams?|receiving members?) (?:roll(?: restraint| and torsion)?|twist|torsion)(?: (?:on|for) (p\d{1,6}))?$/i.exec(text);
+  if (beamRoll) return { kind: "floor-receiver-loads", roll: true, ...(beamRoll[1] && { partLabel: labelKey(beamRoll[1]) }) };
+  const rollBacking = /^(?:check|show|review|trace) (?:the |my )?(?:beam )?roll backing(?: (?:loads?|members?))?(?: (?:on|for) (p\d{1,6}))?$/i.exec(text);
+  if (rollBacking) return { kind: "floor-roll-backing", ...(rollBacking[1] && { partLabel: labelKey(rollBacking[1]) }) };
+  const receiverLoads = /^(?:check|show|review|calculate|compare) (?:the |my )?(?:floor |receiving )?(?:headers?|beams?|receiving members?) (loads?|load path|reactions|bearing|seats?|end supports?|capacity|strength|deflection)(?: (?:on|for) (p\d{1,6}))?$/i.exec(text);
+  if (receiverLoads) return { kind: "floor-receiver-loads",
+    ...(/bearing|seat|end support/i.test(receiverLoads[1]) && { bearing: true }),
+    ...(receiverLoads[2] && { partLabel: labelKey(receiverLoads[2]) }) };
+  const joistRestraint = /^(?:check|show|review|audit) (?:the |my )?(?:floor )?joists? (?:end )?(?:lateral restraint|lateral support|rotation restraint|roll restraint|restraint|end blocking)(?: (?:for|on|under) (p\d{1,6}))?$/i.exec(text);
+  if (joistRestraint) return { kind: "floor-joist-restraint", ...(joistRestraint[1] && { partLabel: labelKey(joistRestraint[1]) }) };
+  const joistCuts = /^(?:check|show|review|audit) (?:the |my )?(?:floor )?joists? (?:cuts|drilling|holes|bores|notches|holes and notches)(?: (?:for|on|under) (p\d{1,6}))?$/i.exec(text);
+  if (joistCuts) return { kind: "floor-joist-cuts", ...(joistCuts[1] && { partLabel: labelKey(joistCuts[1]) }) };
+  const floorOpening = /^(?:check|show|review|audit) (?:the |my )?(?:floor (?:opening framing|openings?|headers? and trimmers?)|stair(?:well)? opening(?: framing)?|subfloor opening framing)(?: (?:for|on|under) (p\d{1,6}))?$/i.exec(text);
+  if (floorOpening) return { kind: "floor-opening-framing", ...(floorOpening[1] && { partLabel: labelKey(floorOpening[1]) }) };
+  const joistSeats = /^(?:check|show|review|calculate) (?:the |my )?(?:direct )?(?:floor )?joists? (?:bearing(?: pressure| capacity)?|wood seats?|seats?)(?: (?:on|for) (p\d{1,6}))?$/i.exec(text);
+  if (joistSeats) return { kind: "floor-joist-seats", ...(joistSeats[1] && { partLabel: labelKey(joistSeats[1]) }) };
+  const hangerUplift = /^(?:check|show|review|calculate) (?:the |my )?(?:joist )?hangers? (?:uplift(?: capacity)?|load reversal)(?: (?:on|for) (p\d{1,6}))?$/i.exec(text);
+  if (hangerUplift) return { kind: "floor-joist-seats", uplift: true, hangerOnly: true,
+    ...(hangerUplift[1] && { partLabel: labelKey(hangerUplift[1]) }) };
+  const joistUplift = /^(?:check|show|review|calculate) (?:the |my )?(?:floor )?joists? (?:seat )?uplift(?: (?:tie|restraint|capacity))?(?: (?:on|for) (p\d{1,6}))?$/i.exec(text);
+  if (joistUplift) return { kind: "floor-joist-seats", uplift: true, ...(joistUplift[1] && { partLabel: labelKey(joistUplift[1]) }) };
+  const hangerOptions = /^(?:compare|show|review|check) (?:the )?(?:floor |joist )?hangers? (?:fasteners|screw schedules?|options)(?: (?:for|between|on) (p\d{1,6})(?: (?:and|to) (p\d{1,6}))?)?$/i.exec(text);
+  if (hangerOptions) return { kind: "floor-hanger-options",
+    ...(hangerOptions[1] && { partLabel: labelKey(hangerOptions[1]) }), ...(hangerOptions[2] && { mateLabel: labelKey(hangerOptions[2]) }) };
+  const joistLoads = /^(?:(?:check|show|review|calculate) (?:the |my )?(?:(?:floor )?joist (?:loads|reactions|load path)|(?:joist )?hanger (?:capacity|loads))|how much (?:load|weight) (?:reaches|goes to) (?:the |my )?joist supports)(?: (?:under|for) (p\d{1,6}))?$/i.exec(text);
+  if (joistLoads) return { kind: "subfloor-support", loads: true, ...(joistLoads[1] && { panelLabel: labelKey(joistLoads[1]) }) };
   const namedSubfloor = namedSubfloorQuestion.exec(text);
   if (namedSubfloor) return { kind: "subfloor-support", panelLabel: labelKey(namedSubfloor[1]) };
   if (subfloorQuestion.test(text)) return { kind: "subfloor-support" };
@@ -635,11 +846,13 @@ export function buildQuestion(prompt: string): BuildQuestion | null {
     return { kind: "roof-deck-ends" };
   if (floorRegisterCutoutQuestion.test(text)) return { kind: "floor-register", reuse: true };
   if (floorRegisterQuestion.test(text)) return { kind: "floor-register" };
+  if (hvacLayoutQuestion.test(text)) return { kind: "hvac-layout" };
   if (roundDuctQuestion.test(text)) return { kind: "round-duct" };
   if (roundDuctElbowQuestion.test(text)) return { kind: "round-duct-elbow" };
   if (roundDuctSealQuestion.test(text)) return { kind: "round-duct-seal" };
   if (roundDuctOffcutsQuestion.test(text)) return { kind: "round-duct-offcuts" };
   if (roofVentFlashingQuestion.test(text)) return { kind: "roof-vent-flashing" };
+  if (/^(?:(?:open|plan|review|check|trace|lay out) (?:a |the |my )?)?(?:fixture rough[ -]in|plumbing rough[ -]in|gravity drain path|(?:hot and cold )?fixture supply)$/i.test(text)) return { kind: "plumbing-rough-in" };
   if (sinkDrainQuestion.test(text)) return { kind: "sink-drain" };
   if (waterSupportQuestion.test(text)) return { kind: "water-support" };
   const framedWall = framedWallRequest(text);
@@ -700,6 +913,7 @@ function supportOrder(finding: Finding) {
     )
       return 2;
     if (id === "floating") return 3;
+    if (id.startsWith("wood-support-bearing-load-")) return 2;
     if (id.startsWith("furniture-frame-")) return 4;
     if (
       id === "unconnected" ||
@@ -739,13 +953,73 @@ function answerChecks(
   };
 }
 
-function answerWoodSupport(project: Project, label: string): BuildQuestionAnswer {
-  const title = "Wood support to floor";
+function answerWoodSupport(project: Project, label: string, bearing?: boolean, requestedCase?: string): BuildQuestionAnswer {
+  const title = bearing ? "Vertical bearing loads" : "Wood support to floor";
   const labeled = ensurePartLabels(project);
   const id = labeled.partLabels.find((part) => part.label === label)?.partId;
   const review = reviewWoodSupport(project);
   const row = id && review.get(id);
   if (!row) return { title, detail: `Use the label of a current wood part in the build. Check ${label} in the workspace.` };
+  if (bearing) {
+    const memberCases = labeled.gravityBearingCases?.filter(({ pieceId }) => pieceId === row.piece.id) ?? [];
+    memberCases.sort((a, b) => (a.caseName ?? "").localeCompare(b.caseName ?? ""));
+    const defaultEntry = memberCases[0];
+    const selection = requestedCase ?? defaultEntry?.caseName;
+    const { geometry, incoming, entry: saved, review: comparison, compareCases } =
+      inspectGravityBearing(labeled, row.piece.id, review, selection);
+    const caseName = saved?.caseName ?? selection;
+    const action = (partId: string): BuildQuestionAction => ({ kind: "wood-support", id: partId, bearing: true, ...(caseName && { caseName }) });
+    const result = comparison ? comparison.lines.join(" ") : "problem" in geometry
+      ? geometry.problem : "Enter the downward forces and their X and Z offsets to check the resultant against the modeled bearings. One rectangular wood-to-wood seat also supports a bearing pressure estimate.";
+    const supports = "supportIds" in geometry && !geometry.onFloor ? geometry.supportIds : [];
+    const reactions = comparison && "reactions" in comparison ? comparison.reactions : undefined;
+    const scope = [
+      saved?.uplift ? bearingUpliftScope : saved?.twoSeat ? twoSeatBearingScope : gravityBearingScope,
+      saved?.memberDesign ? bearingMemberScope : undefined,
+      saved?.memberDesign?.stability ? beamLateralStabilityScope : undefined,
+      saved?.seatRestraints ? seatRestraintScope : undefined,
+      saved && hasSeatAttachmentScrews(saved) ? elasticFastenerGroupScope : undefined,
+      incoming.length ? bearingTransferScope : undefined,
+    ].filter(Boolean).join(" ");
+    const memberOption = "member" in geometry && geometry.member && !saved?.memberDesign
+      ? " Enable the two-seat calculation and enter the member design values to compare bending, shear and deflection."
+      : "";
+    const restraintRows: ReviewRow[] = [...new Set(saved?.seatRestraints?.flatMap(({ upper, lower }) =>
+      [upper.pieceId, lower.pieceId]) ?? [])].flatMap((blockId) => {
+        if (!labeled.pieces.some(({ id, offcut }) => id === blockId && !offcut)) return [];
+        const block = partLabel(labeled, blockId);
+        return [{ id: `transverse-block/${blockId}`, title: `Transverse blocking ${block}`,
+          detail: "Review the blocking connections and the transfer into the supporting structure.",
+          link: { label: `Open ${block} connections`, action: { kind: "seat-restraint-connections", blockId } } }];
+      });
+    const otherCases = requestedCase ? [] : compareCases().flatMap(({ entry, state, lines }): ReviewRow[] => {
+      if (entry === saved) return [];
+      return [{
+        id: gravityBearingCaseKey(entry.pieceId, entry.caseName),
+        title: entry.caseName ?? "Unnamed case",
+        detail: state === "inside" ? "Within the entered comparisons."
+          : lines.filter((line) => line.includes("exceeds")).join(" ") || lines.at(-1) || "Review this load case.",
+        link: { label: `Open ${entry.caseName ?? "unnamed case"}`,
+          action: { kind: "wood-support", id: row.piece.id, bearing: true, caseName: entry.caseName } },
+      }];
+    });
+    return { title, detail: `${label} · ${row.piece.name}${caseName ? ` · ${caseName}` : ""}. ${result}${memberOption}`, scope,
+      ...(saved?.seatRestraints && { sources: [
+        { label: "Force and moment equilibrium", url: seatRestraintSource },
+        ...(hasSeatAttachmentScrews(saved) ? [{ label: "Elastic fastener group", url: elasticFastenerGroupSource }] : []),
+      ] }),
+      rows: [...otherCases, ...restraintRows, ...supports.slice(0, 6).map((supportId) => {
+        const reaction = reactions?.find((item) => item.supportId === supportId);
+        return { id: supportId, title: `Bearing below on ${partLabel(labeled, supportId)}`,
+        detail: reaction ? `${Number(reaction.lbf.toPrecision(6))} lbf from the saved two-seat case is available as an incoming load.`
+          : saved?.seatRestraints ? "Resolve the upper bearing and transverse restraint comparisons before linking this load."
+          : saved?.memberDesign ? "Resolve the upper bearing and member comparisons before linking this load."
+          : supports.length > 1 ? "Several supports share this case. Resolve the reaction and pressure on each support." : comparison?.state === "inside"
+          ? `The saved resultant is available as an incoming load on ${partLabel(labeled, supportId)}.` : "Resolve this member’s bearing case before linking its load to the support.",
+        link: { label: `Open ${partLabel(labeled, supportId)} bearing check`, action: action(supportId) } };
+      })],
+      link: { label: "Open bearing load check", action: action(row.piece.id) } };
+  }
   const breaks = woodSupportBreaks(review, row.piece.id);
   const names = breaks.map((stop) => `${partLabel(labeled, stop)} · ${review.get(stop)?.piece.name}`);
   return {
@@ -1473,6 +1747,29 @@ export function answerBuildQuestion(
   selectedSectionId?: string | null,
 ): BuildQuestionAnswer {
   switch (question.kind) {
+    case "electrical-rough-in": {
+      if (question.request.kind === "place-outlet") return {
+        title: "Place an outlet marker",
+        detail: "Pick a point on the canvas or enter its coordinates, then preview and apply the electrical layout.",
+        link: { label: "Place outlet", action: { kind: "electrical-rough-in", placeOutlet: true } },
+      };
+      const query = question.request.name.toLowerCase();
+      const matches = reviewElectricalLayout(project).routes.filter(({ route }) => route.label.toLowerCase() === query);
+      const title = `Review cable route · ${question.request.name}`;
+      if (matches.length !== 1) return {
+        title, detail: matches.length
+          ? "More than one saved route has this name. Choose the route in Rough-in or give each route a distinct name."
+          : "Save a cable route with this name in Rough-in.",
+        link: { label: "Open Rough-in", action: { kind: "electrical-rough-in" } },
+      };
+      const [{ route, circuit, length, record }] = matches;
+      return {
+        title, detail: `${circuit ?? "Unassigned circuit"} · ${formatMeasurement(length)} drawn · ${formatMeasurement(route.allowance)} allowance.`,
+        rows: record.findings.map(({ id, title, detail }) => ({ id, title, detail })),
+        scope: electricalScope,
+        link: { label: "Review cable route", action: { kind: "electrical-rough-in", routeId: route.id } },
+      };
+    }
     case "driver-clearance":
       return answerDriverClearance(project, question);
     case "part-offcuts": {
@@ -1554,7 +1851,7 @@ export function answerBuildQuestion(
     case "checks":
       return answerChecks(project, findings);
     case "wood-support":
-      return answerWoodSupport(project, question.label);
+      return answerWoodSupport(project, question.label, question.bearing, question.caseName);
     case "shelf-divider": {
       const shelves = reviewPanelBearing(project).filter(({ piece, role }) => role === "shelf" &&
         (!question.label || partLabel(project, piece.id) === question.label));
@@ -1906,10 +2203,553 @@ export function answerBuildQuestion(
           ? { label: "Branch a PEX main", action: { kind: "water-fitting", tee: true } }
           : { label: "Connect PEX runs", action: { kind: "water-fitting" } },
       };
+    case "floor-opening-framing": {
+      const target = question.partLabel;
+      const reviews = floorOpeningReviews(project).filter(({ memberIds }) =>
+        !target || memberIds.some((id) => partLabel(project, id) === target));
+      return {
+        title: "Review floor opening framing",
+        detail: reviews.length ? floorOpeningScope : "Model a rectangular through-cut in a horizontal T&G subfloor sheet to review its headers, trimmers and joist ends.",
+        rows: reviews.map((review) => ({
+          id: review.id, title: `${review.title} · ${floorOpeningStatus[review.state]}`,
+          detail: floorOpeningReviewLines(review).slice(1).join(" "),
+          link: { label: "Open framing review", action: { kind: "floor-opening-framing", id: review.id } },
+        })),
+      };
+    }
+    case "floor-joist-cuts": {
+      const target = question.partLabel;
+      const matches = (id: string) => partLabel(project, id) === target;
+      const cuts = floorJoistCutReviews(project).filter(({ id, panelIds }) =>
+        !target || matches(id) || panelIds.some(matches));
+      const selected = target && project.pieces.find(({ id }) => matches(id));
+      const ready = selected && !cuts.length && floorJoistCutContext(project, selected.id);
+      return {
+        title: "Review floor joist holes and notches",
+        detail: cuts.length ? floorJoistCutScope : ready
+          ? `${target} has no modeled holes or notches. Open Cut / resize stock to compare a proposed cut before saving it.`
+          : "No modeled joist holes or notches were found in this scope. Select a joist under a modeled T&G subfloor and use the cut editor to preview a cut.",
+        rows: cuts.map(({ id, state, details }) => ({
+          id, title: `${partLabel(project, id)} · ${joistCutStatusLabel[state]}`, detail: details.join(" "),
+          link: { label: "Inspect joist cuts", action: { kind: "joist-cuts", id } },
+        })),
+        ...(ready && selected && { link: { label: "Open joist", action: { kind: "joist-cuts", id: selected.id } } }),
+      };
+    }
+    case "floor-joist-restraint": {
+      const reviews = subfloorJoistReviews(project, undefined, floorReviewPanels(project));
+      const checks = floorJoistRestraintChecks(project, reviews);
+      const target = question.partLabel;
+      const targetJoist = target ? reviews.flatMap(({ rows }) => rows).find(({ id }) => partLabel(project, id) === target)?.id : undefined;
+      const seen = new Set<string>();
+      const rows = [...checks].flatMap(([panelId, ends]) => ends.flatMap((row) => {
+        const matches = targetJoist ? row.joistId === targetJoist
+          : !target || [panelId, ...row.options.flatMap(({ memberIds }) => memberIds)].some((id) => partLabel(project, id) === target);
+        if (!matches || seen.has(row.key)) return [];
+        seen.add(row.key);
+        return [{
+          id: row.key, title: row.title, detail: floorJoistRestraintLine(row),
+          link: { label: "Open joist restraint check", action: {
+            kind: "subfloor-support" as const, panelId, joists: true as const, joistRestraint: row.key,
+          } },
+        }];
+      }));
+      return {
+        title: "Review joist-end rotation restraint",
+        detail: rows.length ? floorJoistRestraintScope : "Model a floor sheet on sawn wood joists to inspect the geometry at their ends.",
+        rows,
+      };
+    }
+    case "floor-joist-seats": {
+      const reviews = subfloorJoistReviews(project);
+      const conflicts = floorJoistSeatConflicts(reviews);
+      const seen = new Set<string>();
+      const rows = reviews.flatMap((review) => {
+        const { load } = review;
+        if (!load) return [];
+        const caseKey = floorServiceCaseKey(load);
+        const seats = question.uplift
+          ? review.rows.flatMap(({ uplift }) => (uplift ?? []).filter(({ hanger }) => !question.hangerOnly || hanger).map((tie) => ({
+            ...tie, lines: floorJoistUpliftLines(tie), editable: !!tie.signature,
+          })))
+          : reviewFloorJoistSeats(project, review, conflicts).map((seat) => ({
+            ...seat, lines: floorJoistSeatReviewLines(seat).slice(1), editable: true,
+          }));
+        return seats.flatMap((seat) => {
+          const id = `${caseKey}/${seat.key}`;
+          if (seen.has(id) || (question.partLabel && ![review.panelId, seat.joistId, seat.supportId].some(
+            (memberId) => partLabel(project, memberId) === question.partLabel))) return [];
+          seen.add(id);
+          return [{ id, title: `${seat.title} · ${load.basis}`, detail: seat.lines.join(" "),
+            link: { label: question.uplift ? "Open joist uplift check" : "Open joist seat check",
+              action: { kind: "subfloor-support" as const, panelId: review.panelId, joists: true as const,
+                ...(seat.editable && { joistSeat: seat.key }) } } }];
+        });
+      });
+      const panel = !rows.length && question.partLabel ? project.pieces.find((piece) =>
+        isSubfloorPanel(piece) && partLabel(project, piece.id) === question.partLabel) : undefined;
+      return {
+        title: question.hangerOnly ? "Review hanger uplift and load reversal" : question.uplift ? "Review joist seat uplift" : "Review direct wood bearing at joist seats",
+        detail: question.uplift ? rows.length ? question.hangerOnly ? floorJoistHangerUpliftScope
+          : "Compare modeled uplift with an applicable documented allowance at each joist support. The check uses the complete connection and the selected load case."
+          : "The modeled floor reactions in this selection show no uplift to compare."
+          : rows.length ? floorJoistSeatScope : "Save a floor joist load case with a modeled direct wood seat. Review hangers under their own connection check.",
+        rows,
+        ...(!rows.length && { link: { label: "Open subfloor support", action: {
+          kind: "subfloor-support" as const, joists: true as const, panelId: panel?.id,
+        } } }),
+      };
+    }
+    case "floor-bearing-partition": {
+      const walls = project.sections.filter(({ generator }) => generator?.type === "wall");
+      const selected = question.partLabel ? walls.find(({ pieceIds }) => pieceIds.some((id) => partLabel(project, id) === question.partLabel))
+        : walls.find(({ id }) => id === selectedSectionId);
+      const candidates = question.partLabel && !selected ? [] : floorBearingPartitionReviews(project, selected?.id);
+      return { title: "Check bearing wall floor support", detail: candidates.length ? bearingPartitionScope
+        : "Choose a modeled wood wall and identify it as bearing. The review uses its real floor contact and documented reactions.",
+        rows: candidates.map((wall) => ({ id: wall.sectionId, title: wall.title, detail: floorBearingPartitionLines(project, wall).join(" "),
+          link: { label: "Open bearing wall review", action: { kind: "floor-bearing-partition", sectionId: wall.sectionId } } })),
+        ...(!candidates.length && { link: { label: "Open bearing wall review", action: { kind: "floor-bearing-partition" as const } } }),
+      };
+    }
+    case "floor-joist-design": {
+      const reviews = subfloorJoistReviews(project);
+      const conflicts = floorJoistSeatConflicts(reviews);
+      const seen = new Set<string>();
+      const rows = reviews.flatMap((review) => reviewFloorJoistDesigns(project, review, conflicts).flatMap((design) => {
+        if (question.partLabel && ![design.joistId, review.panelId].some((id) => partLabel(project, id) === question.partLabel)) return [];
+        const key = `${design.joistId}/${floorServiceCaseKey(review.load!)}`;
+        if (seen.has(key)) return [];
+        seen.add(key);
+        return [{ id: key, title: design.title, detail: floorJoistDesignLines(design).join(" "),
+          link: { label: "Open joist design check", action: { kind: "subfloor-support" as const, panelId: review.panelId,
+            joists: true as const, joistDesign: design.joistId } } }];
+      }));
+      return { title: "Check joist strength and deflection", detail: rows.length ? floorJoistDesignScope
+        : "Save a floor gravity load case for an intact sawn joist with modeled supports. Use a joist or floor sheet label to focus the review.", rows };
+    }
+    case "floor-joist-options": {
+      const seen = new Set<string>();
+      const rows = subfloorJoistReviews(project).flatMap((review) => floorJoistSupportOptions(project, review, question.partLabel)
+        .flatMap(({ id, title, single, continuous, uplift }) => {
+          const key = `${id}/${review.load && floorServiceCaseKey(review.load)}/${review.load?.widthIn}`;
+          if (seen.has(key)) return [];
+          seen.add(key);
+          return [{ id: key, title, detail: [single, continuous, uplift].filter(Boolean).join(" "),
+            link: { label: "Open floor support comparison", action: { kind: "subfloor-support" as const, panelId: review.panelId, joists: true as const, joistComparison: true as const } } }];
+        }));
+      return { title: "Compare joist support options", detail: rows.length ? `${centerSupportScope} To fit a trial beam on two modeled supports, ask “${floorCenterBeamExample}” with your own part labels and stock size.`
+        : "Save a floor load case for an intact sawn joist with two modeled outer wood seats. Choose the sheet, joist or support label to focus the comparison.", rows };
+    }
+    case "floor-load-path": {
+      const paths = floorLoadPathAnalyses(project).paths.filter(({ memberIds }) =>
+        !question.partLabel || memberIds.some((id) => partLabel(project, id) === question.partLabel));
+      return {
+        title: "Trace the floor load path",
+        detail: paths.length ? floorLoadPathScope : question.partLabel
+          ? `No modeled subfloor path includes ${question.partLabel}. Choose a floor sheet or a part reached by its saved loads.`
+          : "Add a modeled subfloor sheet before tracing loads through the floor framing.",
+        rows: paths.map((path) => ({
+          id: path.panelId, title: path.title, detail: floorLoadPathSummary(path),
+          link: { label: "Open floor load path", action: { kind: "floor-load-path", panelId: path.panelId } },
+        })),
+      };
+    }
+    case "floor-anchor-clearance":
+      return answerFloorAnchorClearance(project, question.request);
+    case "floor-lateral-case-path":
+      return answerFloorLateralCasePath(project, question.partLabel, question.caseName);
+    case "floor-footing-sizing": {
+      const { hasLateralCases, hasPadAnchorage, hasFoundationUplift, ...result } = compareFloorFootingSizing(project, question.request);
+      const scope = question.request.mode === "reinforcement" ? floorFootingRebarScope
+        : question.request.mode === "size" ? floorFootingSizingScope : floorFootingThicknessScope;
+      return { ...result, scope: [scope, hasLateralCases && trialFoundationSoilScope, hasPadAnchorage && trialCpt44PadScope,
+        hasFoundationUplift && trialFoundationUpliftScope].filter(Boolean).join(" "),
+        ...(result.rows.length && { sources: [{ label: "2021 IRC footing dimensions and soil", url: floorFootingSource },
+          { label: "ACI 318-19 concrete footing reference", url: floorFootingConcreteSource },
+          ...(hasLateralCases ? [{ label: "2021 IBC lateral soil resistance reference", url: floorFoundationSoilSource }] : []),
+          ...(hasPadAnchorage ? [{ label: cpt44AnchorageRevision, url: cpt44AnchorageSource }] : [])] }) };
+    }
+    case "floor-post-loads": {
+      const receivers = floorReceiverLoadReviews(project, subfloorJoistReviews(project));
+      const { posts: allPosts, postConnections: connections, postUplift } = floorUpliftAnalysis(project, receivers);
+      const representative = new Map(allPosts.map((post) => [post.postId, post]));
+      if (question.tension) {
+        const rows = [...postUplift].flatMap(([postId, review]) => {
+          const label = partLabel(project, postId);
+          if (question.partLabel && label !== question.partLabel && !connections.get(postId)?.some(({ otherId, uplift }) =>
+            uplift > 0 && otherId && partLabel(project, otherId) === question.partLabel)) return [];
+          return [{ id: `${postId}/tension`, title: `Post tension and uplift path at ${label}`,
+            detail: floorPostUpliftLines(review).join(" "),
+            link: { label: "Open post uplift path", action: { kind: "floor-post-loads" as const,
+              reviewId: representative.get(postId)!.id, connection: "next" in review ? review.next : "tension" } } }];
+        });
+        return { title: "Review post tension and uplift paths", detail: rows.length ? floorPostUpliftScope
+          : "Save a floor load case that produces modeled uplift at a receiving beam on wood posts.", rows };
+      }
+      if (question.caps || question.bases) {
+        const hardware = question.bases ? "base" : "cap";
+        const rows = [...connections].flatMap(([postId, joints]) => joints.flatMap((joint) => {
+          if (question.bases ? joint.jointKey !== "base" : !joint.otherId || !joint.jointKey.startsWith("top/")) return [];
+          const labels = [partLabel(project, postId), ...(joint.otherId ? [partLabel(project, joint.otherId)] : [])];
+          if (question.partLabel && !labels.includes(question.partLabel) || question.mateLabel && !labels.includes(question.mateLabel)) return [];
+          const result = question.bases ? reviewFloorPostBases(project, joint) : reviewFloorPostCaps(project, joint);
+          const id = `${postId}/${joint.jointKey}`;
+          const post = representative.get(postId);
+          const link = post ? { label: `Open post ${hardware} comparison`, action: { kind: "floor-post-loads" as const,
+            reviewId: post.id, connection: joint.jointKey, ...(question.bases ? { bases: true as const } : { caps: true as const }) } }
+            : { label: "Open project checks", action: { kind: "checks" as const } };
+          return "problem" in result ? [{ id, title: joint.title, detail: result.problem, link }]
+            : result.options.map(({ model, detail }) => ({ id: `${id}/${model}`, title: `${model} · ${joint.title}`, detail, link }));
+        }));
+        return { title: `Compare listed post ${hardware}s`, detail: rows.length ? question.bases
+          ? `${floorPostBaseScope} The ABA44 and CPT44Z use a 1 in concrete standoff and require a documented anchor design.` : floorPostCapScope
+          : "Choose a post on a floor with a saved load case and modeled bearing.", rows,
+          ...(rows.length && { sources: question.bases ? [{ label: "ICC-ES ESR-3096, Table 13", url: floorPostBaseSource },
+            { label: "ICC-ES ESR-3096, Table 16", url: aba44Standoff.source },
+            { label: cpt44Standoff.revision, url: cpt44Standoff.source }] : [{ label: "ICC-ES ESR-3096, Table 15", url: floorPostCapSource }] }) };
+      }
+      if (question.foundationSoil) {
+        const rows = [...connections].flatMap(([postId, joints]) => {
+          const label = partLabel(project, postId);
+          const base = joints.find(({ jointKey }) => jointKey === "base"), post = representative.get(postId);
+          if (!base || !post || (question.partLabel && question.partLabel !== label)) return [];
+          const soils = floorFoundationSoilCases(project, post, base);
+          return soils.length ? soils.map((soil, index) => ({ id: `${postId}/soil/${index}`, title: `${label} · ${soil.name}`,
+            detail: floorFoundationSoilLines(soil).join(" "), link: { label: "Open foundation lateral check",
+              action: { kind: "floor-post-loads" as const, reviewId: post.id, connection: "foundation-soil" } } }))
+            : [{ id: `${postId}/soil`, title: `${label} · Post base actions`, detail: "Record a lateral design case at the post base first.",
+              link: { label: "Open post base check", action: { kind: "floor-post-loads" as const, reviewId: post.id, connection: "base" } } }];
+        });
+        return { title: "Review foundation sliding and lateral bearing", detail: rows.length ? floorFoundationSoilScope
+          : "Model a post with an isolated footing and record a lateral base action.", rows,
+          ...(rows.length && { sources: [{ label: "2021 IBC lateral soil resistance reference", url: floorFoundationSoilSource }] }) };
+      }
+      if (question.connections || question.foundationUplift) {
+        if (question.foundationUplift) {
+          const rows = [...connections].flatMap(([postId, joints]) => {
+            const label = partLabel(project, postId);
+            if (question.partLabel && question.partLabel !== label) return [];
+            const base = joints.find(({ jointKey }) => jointKey === "base");
+            if (!base) return [];
+            return [{ id: `${postId}/foundation`, title: `Foundation uplift at post ${label}`,
+              detail: floorFoundationUpliftLines(reviewFloorFoundationUplift(project, base)).join(" "),
+              link: { label: "Open foundation uplift check", action: { kind: "floor-post-loads" as const,
+                reviewId: representative.get(postId)!.id, connection: "foundation" } } }];
+          });
+          return { title: "Review foundation uplift resistance", detail: rows.length ? floorFoundationUpliftScope
+            : "Model a wood post that receives a floor beam reaction and identify the foundation at its base.", rows };
+        }
+        const rows = [...connections].flatMap(([postId, joints]) => joints.flatMap((joint) => {
+          if (question.partLabel && ![postId, joint.otherId].some((id) => id && partLabel(project, id) === question.partLabel)) return [];
+          const [title, ...lines] = floorPostConnectionLines(joint);
+          const post = representative.get(postId);
+          return [{ id: `${postId}/${joint.jointKey}`, title, detail: lines.join(" "),
+            link: post ? { label: "Open post connection check", action: { kind: "floor-post-loads" as const,
+              reviewId: post.id, connection: joint.jointKey } } : { label: "Open project checks", action: { kind: "checks" as const } } }];
+        }));
+        return { title: "Review positive connections at floor posts",
+          detail: rows.length ? floorPostConnectionScope : "Model a floor with a saved load case, bearing beams and a vertical wood post.",
+          rows };
+      }
+      const posts = allPosts.filter(({ postId }) => !question.partLabel || partLabel(project, postId) === question.partLabel);
+      if (question.footingConcrete) return {
+        title: "Review reinforced concrete footings",
+        detail: posts.length ? floorFootingConcreteScope : "Model a post with a recorded gravity reaction and footing to check its concrete pad.",
+        rows: posts.map((post) => {
+          const footing = reviewFloorFooting(project, post);
+          const concrete = reviewFloorFootingConcrete(project, post, footing);
+          return { id: `${post.id}/footing-concrete`, title: floorPostReviewTitle(project, post),
+            detail: floorFootingConcreteLines(concrete).join(" "), link: { label: footing.evidence ? "Open concrete footing check" : "Open footing and soil inputs",
+              action: { kind: "floor-post-loads", reviewId: post.id, ...(footing.evidence ? { connection: "footing-concrete" } : { footing: true }) } } };
+        }),
+        ...(posts.length && { sources: [{ label: "ACI 318-19 concrete footing reference", url: floorFootingConcreteSource }] }),
+      };
+      if (question.baseGravity) {
+        const reviews = posts.flatMap((post) => {
+          const review = reviewFloorConcreteBaseGravity(project, post);
+          return review && (!question.baseGravityModel || review.reference?.model === question.baseGravityModel) ? [{ post, review }] : [];
+        });
+        const sources = [
+          { reference: aba44Standoff, url: aba44Standoff.source }, { reference: cpt44Standoff, url: cpt44Standoff.evaluationReport },
+        ].filter(({ reference }) => reviews.some(({ review }) => review.reference === reference))
+          .map(({ reference, url }) => ({ label: `ICC-ES ${reference.compressionReport}`, url }));
+        return { title: "Review concrete post base compression",
+          detail: reviews.length ? floorConcreteBaseGravityScope : `Model ${question.baseGravityModel ? `a ${question.baseGravityModel}` : "a concrete base"} under a 4×4 post with a saved floor gravity case.`,
+          rows: reviews.map(({ post, review }) => ({ id: `${post.id}/base-gravity`, title: floorPostReviewTitle(project, post),
+            detail: floorConcreteBaseGravityLines(review).join(" "), link: { label: "Open concrete base compression check",
+              action: { kind: "floor-post-loads" as const, reviewId: post.id, connection: "base-gravity" } } })),
+          ...(sources.length && { sources }) };
+      }
+      return {
+        title: question.footing ? "Review isolated footings and soil bearing" : "Review floor post compression and buckling",
+        detail: posts.length ? question.footing ? floorFootingScope : floorPostScope
+          : "Model a vertical wood post below a receiving beam with a saved floor load case and direct end bearing.",
+        rows: posts.map((post) => ({
+          id: post.id,
+          title: floorPostReviewTitle(project, post),
+          detail: (question.footing ? floorFootingReviewLines(reviewFloorFooting(project, post)) : floorPostReviewLines(project, post)).join(" "),
+          link: { label: question.footing ? "Open footing check" : "Open floor post check", action: {
+            kind: "floor-post-loads", reviewId: post.id, ...(question.footing && { footing: true }),
+          } },
+        })),
+      };
+    }
+    case "deck-stair-landing": {
+      const landings = stairLandingMembers(project);
+      const idFor = (label?: string) => landings.find(({ id }) => label && partLabel(project, id) === label)?.id;
+      const upperId = idFor(question.upperLabel), lowerId = idFor(question.lowerLabel);
+      const specificallyRequested = question.soil || question.concrete;
+      const savedLandings = specificallyRequested && !question.landingLabel
+        ? (project.deckStairLandings ?? []).filter((row) => row.upperId === upperId && row.lowerId === lowerId) : [];
+      const landingId = idFor(question.landingLabel) ?? (savedLandings.length === 1 ? savedLandings[0].landingId : undefined);
+      const link = { label: "Open intermediate landing planner", action: { kind: "deck-stair-landing" as const, upperId, landingId, lowerId } };
+      const title = question.soil ? "Check stair landing soil bearing and sliding" : question.concrete ? "Check stair landing concrete strength" : "Plan an intermediate stair landing";
+      if (!upperId || !lowerId || (question.landingLabel && !landingId)) return {
+        title, detail: "Choose current part labels for level, finished landing surfaces.", link,
+      };
+      if (landingId) {
+        const input = { upperId, landingId, lowerId, widthIn: stairMinimumWidthIn, method: "cut" as const,
+          loads: { stairDeadPsf: 10, landingDeadPsf: 10, livePsf: 40 } };
+        const review = reviewStairLanding(project, upperId, landingId, lowerId);
+        if (question.soil && !review.evidence?.capacity?.lateral?.soil) return { title,
+          detail: "Open the landing planner to record pad dimensions, the site bearing allowable and simultaneous lateral cases, then enable the soil contact and sliding comparison.", link };
+        if (question.concrete && !review.evidence?.capacity?.footings?.concrete) return { title,
+          detail: "Open the landing planner, record the pad dimensions and enable the pad flexure and shear check to enter the concrete and bottom reinforcement detail.", link };
+        const preview = !review.evidence ? evaluateStairLanding(project, input) : undefined;
+        return { title, detail: stairLandingScope, rows: [{ id: stairLandingKey(upperId, landingId, lowerId),
+          title: `Intermediate landing ${partLabel(project, landingId)}`,
+          detail: (preview ? [...preview.lines, ...preview.issues, ...preview.missing] : stairLandingReviewLines(review)).join(" "), link }] };
+      }
+      if (specificallyRequested) return { title, detail: "Specify the intermediate landing after “via” or select it in the landing planner.", link };
+      const survey = surveyDeckStair(project, upperId, lowerId);
+      const frame = survey.frame;
+      const rows = frame ? (["cut", "solid"] as const).map((method) => ({ id: method,
+        title: method === "cut" ? "Cut stringer placement" : "Solid stringer placement",
+        detail: proposedLandingLines(proposeStairLanding(frame.riseIn, frame.runIn, stairLandingDepthIn, method), method)[0],
+      })) : [];
+      return { title, detail: frame ? `Placement study for a 36 in deep landing between the selected finished edges. ${stairLandingScope}`
+        : survey.error ?? stairLandingScope, rows, link };
+    }
+    case "deck-stair": {
+      const landings = stairLandingMembers(project);
+      const idFor = (label?: string) => landings.find(({ id }) => label && partLabel(project, id) === label)?.id;
+      const upperId = idFor(question.upperLabel), lowerId = idFor(question.lowerLabel);
+      const pairs = question.upperLabel || question.lowerLabel ? (upperId && lowerId ? [{ upperId, lowerId }] : []) : project.deckStairFlights ?? [];
+      const rows = pairs.map((pair) => {
+        const review = reviewDeckStair(project, pair.upperId, pair.lowerId);
+        const survey = !review.evidence ? surveyDeckStair(project, pair.upperId, pair.lowerId) : undefined;
+        const frame = survey?.frame;
+        const preview = frame && evaluateDeckStair(project, { upperId: pair.upperId, lowerId: pair.lowerId,
+          clearWidthIn: stairMinimumWidthIn, risers: stairLayoutOptions(frame.riseIn, frame.runIn).minimumRisers });
+        return { id: stairKey(pair.upperId, pair.lowerId), title: `Deck stair from ${partLabel(project, pair.lowerId)} to ${partLabel(project, pair.upperId)}`,
+          detail: preview ? [...preview.comparisons, ...preview.issues, ...preview.missing].join(" ")
+            : survey?.error ?? stairReviewLines(review).join(" "),
+          link: { label: "Open deck stair planner", action: { kind: "deck-stair" as const, upperId: pair.upperId, lowerId: pair.lowerId } } };
+      });
+      return { title: "Plan a straight deck stair", detail: rows.length ? stairScope
+        : "Choose the modeled finished landing surfaces, or ask for a flight from the lower P-label to the upper P-label.", rows,
+        ...(!rows.length && { link: { label: "Open deck stair planner", action: { kind: "deck-stair" as const, upperId, lowerId } } }) };
+    }
+    case "deck-guard-bay": {
+      const saved = project.deckGuardBays ?? [];
+      const chosen = question.partLabel ? deckGuardParts(project).framing.find(({ id }) => partLabel(project, id) === question.partLabel)?.id : undefined;
+      const ids = question.partLabel ? chosen ? [chosen] : [] : saved.map(({ topId }) => topId);
+      const rows = ids.map((topId) => {
+        const review = reviewGuardBay(project, topId);
+        const suggestion = !review.evidence && suggestedGuardBay(project, topId);
+        const preview = suggestion ? evaluateGuardBay(project, { ...suggestion,
+          balusterIds: guardBayMembers(project, suggestion).candidates.map(({ piece }) => piece.id) }) : undefined;
+        const geometry = (preview ?? review.result)?.geometry;
+        const spacing = geometry?.spanIn && geometry.commonBalusterWidthIn
+          ? equalGuardSpacing(geometry.spanIn, geometry.commonBalusterWidthIn) : undefined;
+        const layout = spacing && geometry ? `An even layout uses ${spacing.count} balusters cut to ${guardDimension(geometry.balusterCutLengthIn!)} in with ${guardDimension(spacing.gapIn)} in clear gaps.` : undefined;
+        return { id: topId, title: `Guard bay at ${partLabel(project, topId)}`,
+          detail: [...(preview ? ["Confirm the inferred rails, decking, posts and balusters.", ...preview.comparisons, ...preview.issues]
+            : guardBayReviewLines(review)), ...(layout ? [layout] : [])].join(" "),
+          link: { label: "Open guard bay review", action: { kind: "deck-guard-bay" as const, topId } } };
+      });
+      return { title: "Check deck guard rail and infill", detail: guardBayScope, rows,
+        ...(!rows.length && { link: { label: "Open guard bay review", action: { kind: "deck-guard-bay" as const } } }) };
+    }
+    case "deck-guard": {
+      const saved = new Set(project.deckGuardEvidence?.map(({ postId }) => postId));
+      const candidates = new Set([...deckGuardParts(project).posts.map(({ id }) => id), ...saved]);
+      const ids = [...candidates].filter((id) => !question.partLabel || question.partLabel === partLabel(project, id));
+      const rows = ids.filter((id) => question.partLabel || saved.has(id)).map((id) => ({
+        id, title: `Deck guard post ${partLabel(project, id)}`, detail: deckGuardLines(project, reviewDeckGuard(project, id)).join(" "),
+        link: { label: "Open deck guard check", action: { kind: "deck-guard" as const, postId: id } },
+      }));
+      return { title: "Compare deck guard attachments", detail: ids.length ? `${deckGuardMethods} ${deckGuardScope}`
+        : "Model a fixed upright wood guard post, finished decking and the framing that receives the attachment.", rows,
+        ...(!rows.length && { link: { label: "Open deck guard check", action: { kind: "deck-guard" as const } } }) };
+    }
+    case "deck-lateral": {
+      const seen = new Set<string>();
+      const rows = floorReceiverLoadReviews(project, subfloorJoistReviews(project)).flatMap((receiver) => {
+        const label = partLabel(project, receiver.pieceId);
+        if ((question.partLabel && question.partLabel !== label) || seen.has(receiver.pieceId)) return [];
+        const review = reviewDeckLateral(project, receiver);
+        const { context, evidence } = review;
+        if (!question.partLabel && !context?.bands.length && !evidence) return [];
+        seen.add(receiver.pieceId);
+        const options = context?.bands.length && context.slots.length ? (Object.keys(deckLateralMethods) as (keyof typeof deckLateralMethods)[]).map((method) => {
+          const extents = { deckStartIn: evidence?.deckStartIn ?? 0, deckEndIn: evidence?.deckEndIn ?? context.lengthIn };
+          const slots = proposeDeckLateralTies(context.slots, method, context.lengthIn, extents);
+          const { label, minimumLbf } = deckLateralMethods[method];
+          const placement = slots.length ? slots.map(({ joistId, centerIn }) => `${partLabel(project, joistId)} at ${deckTieStation(centerIn)} in`).join(", ")
+            : "The modeled joists do not provide the end locations and count for this detail.";
+          return `${label} · ${minimumLbf} lbf minimum per tie. ${placement}`;
+        }) : [];
+        return [{ id: receiver.id, title: `Deck lateral ties at ${label}`, detail: [...deckLateralLines(project, review), ...options,
+          ...(options.length && !evidence ? ["Proposals use the ledger ends until you record the deck ends."] : [])].join(" "),
+          ...((context?.bands.length || evidence) && { link: { label: "Open deck lateral layout",
+            action: { kind: "floor-receiver-loads" as const, reviewId: receiver.id, lateral: true as const } } }) }];
+      });
+      return { title: "Compare deck lateral connections", detail: rows.length ? deckLateralScope
+        : "Save deck joist loads and model the ledger and house band to locate the lateral ties.", rows };
+    }
+    case "interior-ledger": {
+      const { receivers, interiorLedgers } = floorLoadPathAnalyses(project);
+      const matches = (id: string) => !question.partLabel || partLabel(project, id) === question.partLabel;
+      const matching = receivers.filter(({ pieceId }) => matches(pieceId));
+      const rows: NonNullable<BuildQuestionAnswer["rows"]> = matching.flatMap((receiver) => {
+        const review = interiorLedgers.get(receiver.id);
+        if (!review) return [];
+        return [{ id: receiver.id, title: `Interior ledger ${partLabel(project, receiver.pieceId)} · ${receiver.load.basis}`,
+          detail: interiorLedgerLines(project, review).join(" "),
+          link: { label: "Open interior ledger check", action: { kind: "floor-receiver-loads" as const, reviewId: receiver.id, interiorLedger: true } } }];
+      });
+      for (const [index, evidence] of detachedInteriorLedgerEvidence(project, receivers).entries()) {
+        if (matches(evidence.ledgerId)) rows.push({ id: `previous/${index}`, title: `Previous ledger comparison at ${partLabel(project, evidence.ledgerId)}`,
+          detail: `The recorded case no longer transfers joist reactions to this ledger. Previous design source ${evidence.source}.`,
+          link: { label: "Open previous ledger comparisons", action: { kind: "interior-ledger-history" } } });
+      }
+      return { title: "Review interior ledger attachments", detail: rows.length ? "Compare the saved floor reactions with the documented ledger attachment."
+        : "Model a ledger under the joist ends with full side contact against one backing member, then save the joist service loads.",
+        scope: interiorLedgerScope, rows,
+        sources: [{ label: "2021 Seattle Residential Code R502.6 floor bearing reference", url: floorJoistReference.code },
+          ...(matching.some(({ id }) => interiorLedgers.get(id)?.evidence?.screws) ? [
+            { label: "IAPMO UES ER-192 SDWS design values", url: sdwsStrengthReport.url },
+            { label: "Elastic fastener-group analysis", url: elasticFastenerGroupSource },
+          ] : [])] };
+    }
+    case "deck-ledger": {
+      const rows = floorReceiverLoadReviews(project, subfloorJoistReviews(project)).flatMap((receiver) => {
+        const label = partLabel(project, receiver.pieceId);
+        if (question.partLabel && question.partLabel !== label) return [];
+        const review = reviewDeckLedger(project, receiver);
+        if (!question.partLabel && !review.bands.length && !review.evidence) return [];
+        const bands = review.bands.flatMap((band) => review.load && review.status !== "unavailable" ? [
+          `House band ${partLabel(project, band.bandId)}.`,
+          ...deckLedgerAlternatives(band, review.load.spanIn, review.evidence?.bandId === band.bandId
+            ? review.evidence.sheathing : band.gapIn ? "wood" : "direct").map(({ detail }) => detail),
+        ] : []);
+        return [{ id: receiver.id, title: `Deck ledger ${label}`,
+          detail: [...deckLedgerLines(project, review), ...bands].join(" "),
+          ...((review.bands.length || review.evidence) && { link: { label: "Open deck ledger layout",
+            action: { kind: "floor-receiver-loads" as const, reviewId: receiver.id, ledger: true as const } } }) }];
+      });
+      return { title: "Compare deck ledger attachments", detail: rows.length ? deckLedgerScope
+        : "Save deck joist loads and model a ledger alongside its house band to compare lag screws and through-bolts.", rows };
+    }
+    case "floor-roll-backing": {
+      const { rollBacking } = floorLoadPathAnalyses(project);
+      const rows = rollBacking.filter(({ backingId, sourceIds }) => !question.partLabel ||
+        [backingId, ...sourceIds].some((id) => partLabel(project, id) === question.partLabel));
+      return { title: "Review roll backing loads", detail: rows.length ? floorRollBackingScope
+        : "Link a reviewed screw group or select a documented attachment destination at a modeled beam roll block.",
+        rows: rows.map((review) => ({ id: review.id, title: review.title, detail: floorRollBackingLines(project, review).join(" "),
+          link: { label: "Open roll backing check", action: { kind: "floor-roll-backing", reviewId: review.id } } })) };
+    }
+    case "floor-receiver-loads": {
+      const receivers = floorReceiverLoadReviews(project, subfloorJoistReviews(project));
+      const { restrainedBeams } = floorUpliftAnalysis(project, receivers);
+      const reviews = receivers.filter(({ pieceId }) => !question.partLabel || partLabel(project, pieceId) === question.partLabel);
+      if (question.roll) {
+        const rows = reviews.flatMap((review) => {
+          const roll = reviewFloorBeamRoll(project, review, restrainedBeams.has(review.id));
+          return roll ? [{ id: review.id, title: floorReceiverLoadTitle(project, review),
+            detail: floorBeamRollLines(project, roll).join(" "),
+            link: { label: "Open beam roll check", action: { kind: "floor-receiver-loads" as const, reviewId: review.id, roll: true as const } } }] : [];
+        });
+        return { title: "Review beam roll and torsion", detail: rows.length ? floorBeamRollScope
+          : "Save a floor load case that sends off-center reactions into a modeled receiving beam on wood seats.", rows };
+      }
+      return {
+        title: question.bearing ? "Review direct wood bearing at beam seats" : "Review loads and capacity of receiving members",
+        detail: reviews.length ? `${floorReceiverLoadScope} ${question.bearing ? floorSeatCheckScope : floorBeamCheckScope}`
+          : question.partLabel ? `No saved joist reaction reaches ${question.partLabel}. Check the modeled bearing or hanger details and the saved joist loads.`
+            : "Save service loads and tributary width in Joist bearing and span on a subfloor sheet. The receiving-member review also needs a measured bearing seat or a matching joist hanger at each joist end.",
+        rows: reviews.map((review) => {
+          const restrained = restrainedBeams.has(review.id);
+          const beam = reviewFloorBeam(project, review, restrained);
+          const roll = reviewFloorBeamRoll(project, review, restrained);
+          const seats = reviewFloorSeats(project, review, beam, restrained).filter(({ evidence }) => question.bearing || evidence);
+          return {
+            id: review.id,
+            title: floorReceiverLoadTitle(project, review),
+            detail: [floorReceiverLoadSummary(project, review), ...floorReceiverSupportLines(project, review, restrained),
+              ...(question.bearing ? [] : [...floorBeamReviewLines(beam), ...(roll ? [`Beam roll. ${roll.detail}`] : [])]),
+              ...seats.flatMap(floorSeatReviewLines)].join(" "),
+            link: { label: "Open receiving member check", action: { kind: "floor-receiver-loads", reviewId: review.id } },
+          };
+        }),
+        ...(!reviews.length && { link: { label: "Open subfloor support", action: { kind: "subfloor-support" as const } } }),
+      };
+    }
+    case "floor-hanger-options": {
+      const plans = floorHangerPlanReviews(project);
+      const demands = plans.length ? subfloorJoistReviews(project).flatMap((review) =>
+        subfloorHangerLoadChecks(review).filter(({ tableComparable }) => tableComparable)) : [];
+      const reactions = new Map<string, number>();
+      for (const load of demands) {
+        const key = floorHangerEndKey(load);
+        reactions.set(key, Math.max(load.force, reactions.get(key) ?? 0));
+      }
+      const rows = plans.flatMap(({ section, plan, base, rows }) => rows.flatMap(({ end, joint, issue }) => {
+        const labels = [partLabel(project, end.joistId), partLabel(project, end.rimId)];
+        if (question.partLabel && !labels.includes(question.partLabel) || question.mateLabel && !labels.includes(question.mateLabel)) return [];
+        const key = floorHangerEndKey(end);
+        const demand = reactions.get(key);
+        const options = base && joint ? floorHangerScheduleOptions(base, joint, plan) : [];
+        const load = demand === undefined ? "Save an applicable normal-duration floor load case to compare the downward reaction."
+          : `Largest applicable recorded reaction ${Number(demand.toFixed(2))} lbf downward.`;
+        return [{ id: key, title: `${floorHangers[plan.productId].model} · ${labels.join(" to ")}`,
+          detail: [`Planned header screws · ${plan.headerFastener ?? "SD9112"}.`, load,
+            ...(options.length ? options.map((option) => floorHangerOptionLine(option, demand)) : [issue])].filter(Boolean).join(" "),
+          link: { label: "Open hanger screw comparison", action: { kind: "floor-hanger-review" as const,
+            sectionId: section.id, joistId: end.joistId, rimId: end.rimId } } }];
+      }));
+      return { title: "Compare listed hanger screw schedules",
+        detail: rows.length ? "The downward ratings apply to the exact fasteners, suitable dry stock and normal-duration loading. Confirm the installation before recording a capacity."
+          : "Save a face-mount hanger plan for the joist and header to compare their listed screw schedules.", rows };
+    }
     case "subfloor-support": {
       const target = question.panelLabel
         ? ensurePartLabels(project).partLabels.find(({ label }) => label === question.panelLabel)?.partId : undefined;
       const selected = target && project.pieces.find((piece) => piece.id === target && isSubfloorPanel(piece));
+      if (question.loads) {
+        const saved = subfloorJoistReviews(project).filter(({ panelId, load }) => load &&
+          (!question.panelLabel || panelId === target));
+        return {
+          title: "Review floor joist loads",
+          detail: question.panelLabel && !selected ? `Choose a modeled subfloor sheet. ${question.panelLabel} does not identify a supported sheet.`
+            : saved.length ? "These estimates use the saved service loads and current end geometry."
+            : "Open Joist bearing and span on a subfloor sheet to enter the service loads and tributary width.",
+          rows: saved.map((review) => {
+            const overload = findings.find(({ id }) => id.startsWith(`subfloor-hanger-capacity-${review.panelId}-`));
+            return {
+              id: review.panelId,
+              title: `${partLabel(project, review.panelId)} · Joist load estimate`,
+              detail: subfloorLoadSummary(project, review),
+              link: overload ? { label: "Review overloaded hanger", action: { kind: "finding", id: overload.id } }
+                : { label: "Review joist loads", action: { kind: "subfloor-support", panelId: review.panelId } },
+            };
+          }),
+          link: { label: "Open subfloor support", action: { kind: "subfloor-support", ...(selected && { panelId: selected.id }) } },
+        };
+      }
       const rows = selected ? subfloorReviews(project, [selected.id]) : subfloorReviews(project);
       return {
         title: "Check subfloor support",
@@ -1970,6 +2810,13 @@ export function answerBuildQuestion(
         scope: floorRegisterScope,
         link: { label: "Plan floor register", action: { kind: "floor-register" } },
       };
+    case "hvac-layout":
+      return {
+        title: "Lay out measured supply and return ductwork",
+        detail: "Place equipment collars, round tees and terminals. Connect measured straight runs and preview the fit.",
+        scope: hvacLayoutScope,
+        link: { label: "Open HVAC duct layout", action: { kind: "hvac-layout" } },
+      };
     case "round-duct-seal":
       return {
         title: "Estimate sealant for round metal ducts",
@@ -1997,8 +2844,10 @@ export function answerBuildQuestion(
         title: "Cut and fit a straight round duct run",
         detail: "Use measured collar tips and pipe overlap to check the clearance, cut lengths, and seal joints.",
         scope: roundDuctScope,
-        rows: roundDuctReviews(project).map(({ id, input, issues, cuts }) => ({
-          id, title: input.name, detail: issues.length ? issues.join(" ") : `${cuts?.length ?? 0} pipe sections in the current cut list.`,
+        rows: roundDuctReviews(project).map(({ id, input, issues, cuts, geometry }) => ({
+          id, title: input.name, detail: issues.length ? issues.join(" ") : cuts
+            ? `${cuts.length} pipe sections in the current cut list.`
+            : `${formatStockLength(geometry?.length ?? 0)} measured between collar tips.`,
           link: { label: "Open saved duct run", action: { kind: "round-duct", runId: id } },
         })),
         link: { label: "Plan round duct run", action: { kind: "round-duct" } },
@@ -2115,6 +2964,15 @@ export function answerBuildQuestion(
         }),
         ...(floor && { link: { label: "Open rim air seal planner", action: { kind: "rim-air-seal", sectionId: floor.id } } }),
         scope: rimSealScope,
+      };
+    }
+    case "plumbing-rough-in": {
+      const fixture = project.plumbingFixture;
+      return {
+        title: fixture ? `Fixture rough-in · ${fixture.name}` : "Fixture rough-in",
+        detail: "Trace the hot and cold supply through modeled PEX fittings and fixture shutoffs. Lay out the measured gravity drain to the stack.",
+        rows: fixture ? reviewPlumbingFixture(project, fixture).findings.map(({ id, title, detail }) => ({ id, title, detail })) : [],
+        link: { label: "Open fixture rough-in", action: { kind: "plumbing-rough-in" } },
       };
     }
     case "sink-drain":

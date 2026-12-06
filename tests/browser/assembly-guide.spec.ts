@@ -123,6 +123,71 @@ async function exportProject(page: Page) {
   return exported;
 }
 
+test("a booklet opened from the workshop can locate a part in its assembly stage", async ({ page }) => {
+  const project = generateBuildGuide(createBuildStudy("shelves").project);
+  project.name = `Assembly booklet ${uid().slice(0, 8)}`;
+  const initial = await importProject(page, project);
+  const carcass = stage(initial, "carcass");
+  const target = assemblyPartLabels(initial).find(({ stepId }) => stepId === carcass.id)!;
+  const launcher = page.getByRole("button", { name: "Open booklet", exact: true });
+  await launcher.click();
+  const booklet = page.getByRole("dialog", { name: "Build booklet" });
+  await booklet.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(booklet.getByRole("heading", { name: carcass.title, exact: true })).toBeVisible();
+  await booklet.getByRole("button", { name: "Mark complete", exact: true }).click();
+  await expect(booklet.getByRole("progressbar")).toHaveAttribute("value", "1");
+  await draft(page, (actual) => actual.steps.some(({ id, complete }) => id === carcass.id && complete));
+
+  await page.keyboard.press("Escape");
+  await expect(launcher).toBeFocused();
+  await launcher.click();
+  await expect(booklet.getByRole("heading", { name: carcass.title, exact: true })).toBeVisible();
+  await booklet.getByRole("button", { name: `Locate ${target.label} in workspace`, exact: true }).click();
+  await expect(booklet).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Guide part view", exact: true })).toContainText(target.label);
+  await expect(page.getByTestId("guide-part-marker")).toHaveAttribute("data-piece-id", target.pieceId);
+});
+
+test("the booklet and its PDF export use the same illustrated guide", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.print = () => {
+      const output = document.querySelector(".manual-print") ? "booklet" : "report";
+      document.documentElement.setAttribute("data-print-output", output);
+    };
+  });
+  const project = generateBuildGuide(createBuildStudy("shelves").project);
+  await importProject(page, project);
+  const printBooklet = page.locator(".manual-print");
+  const report = page.locator(".print-guide");
+
+  await page.getByRole("button", { name: "Open booklet", exact: true }).click();
+  const reader = page.getByRole("dialog", { name: "Build booklet" });
+  await reader.getByRole("button", { name: "Print / save PDF", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-print-output", "booklet");
+  const readerBookletText = await printBooklet.textContent();
+  expect(readerBookletText).toContain("Yardwork assembly booklet");
+  await reader.getByRole("button", { name: "Close booklet" }).click();
+
+  await page.evaluate(() => document.documentElement.removeAttribute("data-print-output"));
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await page.getByRole("button", { name: /^Print \/ save booklet as PDF/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-print-output", "booklet");
+  expect(await printBooklet.textContent()).toBe(readerBookletText);
+  await page.emulateMedia({ media: "print" });
+  await expect(printBooklet).toBeVisible();
+  await expect(report).toBeHidden();
+  await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+  await expect(printBooklet).toHaveCount(0);
+
+  await page.emulateMedia({ media: "screen" });
+  await page.getByRole("button", { name: "Export", exact: true }).click();
+  await page.getByRole("button", { name: /^Print technical report/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-print-output", "report");
+  await page.emulateMedia({ media: "print" });
+  await expect(report).toBeVisible();
+  await expect(printBooklet).toHaveCount(0);
+});
+
 for (const study of ["storage-banquette", "shelves", "closet-insert"] as const) {
   test(`a ${study} guide part opens its shared sheet and records matching offcuts`, async ({ page }) => {
     if (study === "closet-insert") await page.setViewportSize({ width: 390, height: 844 });

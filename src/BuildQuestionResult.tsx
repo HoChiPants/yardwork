@@ -6,14 +6,15 @@ import type {
 export function BuildQuestionResult({
   answer,
   onAction,
+  compact = false,
 }: {
   answer: BuildQuestionAnswer;
+  compact?: boolean;
   onAction: (action: BuildQuestionAction) => void;
 }) {
   return (
     <section className="proposal workspace-question" aria-label={answer.title}>
-      <h3>{answer.title}</h3>
-      <p role="status">{answer.detail}</p>
+      {!compact && <><h3>{answer.title}</h3><p role="status">{answer.detail}</p></>}
       {answer.rows?.map(({ id, title, detail, link }) => (
         <article key={id} aria-label={title}>
           <strong>{title}</strong>
@@ -30,6 +31,9 @@ export function BuildQuestionResult({
         </article>
       ))}
       {answer.scope && <p className="small-note">{answer.scope}</p>}
+      {answer.sources?.map(({ label, url }) => (
+        <p className="small-note" key={url}><a href={url} target="_blank" rel="noreferrer">{label}</a></p>
+      ))}
       {answer.link && (
         <button
           className="button secondary"

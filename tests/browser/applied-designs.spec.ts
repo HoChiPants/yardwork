@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { CURRENT_DRAFT_KEY } from "../../src/drafts";
 import { test, expect, type Page } from "@playwright/test";
 import { blank, part, projectSchema, type Project } from "../../src/model";
@@ -75,7 +76,7 @@ async function importProject(page: Page, p: Project) {
   return draft(page);
 }
 async function revise(page: Page, title: string) {
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("button", { name: `Revise design ${title}`, exact: true })
     .click();
@@ -336,7 +337,7 @@ test.describe("phone saved designs", () => {
     initial = cutPiece(initial, source.id, source.size[0] - 2, 0);
     initial.ideaBindings = [];
     const before = await importProject(page, initial);
-    await page.getByRole("button", { name: "Sections", exact: true }).click();
+    await openAssemblies(page);
     await page
       .getByText("Enable revisions for older furniture sections", {
         exact: true,

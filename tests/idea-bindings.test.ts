@@ -59,6 +59,23 @@ function cutFirst(p: Project) {
   return reconcileSections(cutPiece(p, lid.id, 12, 0));
 }
 
+test("a shelf rebuild without elevation fields retains a saved shelf adjustment", () => {
+  const plan = localIdeaPlan({
+    prompt: "Build garage shelving for 4 storage bins. Shelf width 48 in, shelf height 60 in. Bin width 16 in, bin depth 12 in, bin height 12 in, bin clearance 1 in.",
+  });
+  plan.modules[0].shelfElevations = { "2": 32.625 };
+  const original = applyIdeaPlan(blank(), plan);
+  const reopened = projectSchema.parse(JSON.parse(JSON.stringify(original)));
+  const binding = reopened.ideaBindings[0].id;
+  const rebuild = bindingPlan(reopened, binding);
+  delete rebuild.modules[0].shelfElevations;
+  rebuild.modules[0].width = 50;
+  const changed = applyIdeaRevision(reopened, binding, rebuild, bindingToken(reopened, binding));
+  assert.equal(changed.sections[0].recipe?.width, 50);
+  assert.equal(changed.pieces.find(({ designRole }) => designRole === "shelf-2")?.position[1], 33);
+  assert.equal(changed.sections[0].recipe?.shelfElevations?.[2], 32.625);
+});
+
 test("initial apply binds stable entries, old project JSON defaults empty, and reopening reconstructs editable recipes", () => {
   const p = seats(),
     b = p.ideaBindings[0];

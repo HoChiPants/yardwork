@@ -5,12 +5,40 @@ import {
   createBuildStudy,
   defaultBuildStudyParameters,
 } from "../src/buildFixtures";
-import { bom, shoppingCsv } from "../src/engine";
+import { addMaterial, bom, shoppingCsv } from "../src/engine";
 import { homeDepotShoppingList } from "../src/handoff";
-import { recordHomeDepotStoreSnapshots } from "../src/homeDepotStoreSnapshots";
+import { recordHomeDepotCatalogPickup, recordHomeDepotStoreSnapshots } from "../src/homeDepotStoreSnapshots";
 import { blank, projectSchema } from "../src/model";
 import { homeDepotStudyStock } from "../src/studyStock";
 import { addSupply, supplyRows } from "../src/supplies";
+
+test("catalog pickup applies to an exact project purchase and preserves its provenance", () => {
+  const blankProject = { ...blank(), store: "4402" };
+  const project = addMaterial(blankProject, "hd-kdht-2x4-8", [0, 0, 0], blankProject.steps[0].id);
+  const checkedAt = new Date().toISOString();
+  const source = {
+    provider: "Test storefront", observedAt: checkedAt, url: "https://www.homedepot.com/p/312528776",
+    storeName: "Park Centre", searchZip: "84106",
+  };
+  const input = {
+    internetNumber: "312528776", store: "4402", zip: project.zip, channel: "pickup", availability: "in-stock",
+    price: 3.98, quantity: 1616, currency: "USD", aisle: "22", bay: "001", source,
+  };
+  const next = recordHomeDepotCatalogPickup(project, input);
+  assert.deepEqual(next.pieces, project.pieces);
+  assert.equal(bom(next).find(({ inventory }) => inventory)?.price, 3.98);
+  assert.deepEqual(homeDepotShoppingList(next).items[0]?.snapshot?.evidence, source);
+  assert.deepEqual(projectSchema.parse(JSON.parse(JSON.stringify(next))).inventory[0]?.evidence, source);
+  for (const observation of [
+    { ...input, store: "4403" },
+    { ...input, zip: "84106" },
+    { ...input, channel: "delivery" },
+    { ...input, source: { ...source, observedAt: "2020-01-01T00:00:00Z" } },
+  ]) {
+    assert.throws(() => recordHomeDepotCatalogPickup(project, observation), /selected store and ZIP/);
+  }
+  assert.throws(() => recordHomeDepotCatalogPickup(blankProject, input), /purchase list first/);
+});
 
 test("all five studies can snapshot the exact matched Home Depot stock and purchase units", () => {
   const store = "synthetic-store";
@@ -65,13 +93,18 @@ test("a combined snapshot updates stock, hardware and tools atomically and prese
   const stock = homeDepotShoppingList(project).items.find(
     ({ source }) => source.kind === "stock",
   )!;
+  const checkedAt = new Date().toISOString();
+  const hardwareEvidence = {
+    provider: "Test storefront", url: "https://www.homedepot.com/p/314150989",
+    observedAt: checkedAt, storeName: "Test store", searchZip: "84106",
+  };
   const input = {
     store: "4409",
     zip: "84121",
-    checkedAt: new Date().toISOString(),
+    checkedAt,
     observations: [
       { productId: stock.productId, price: 4, available: 100 },
-      { productId: "314150989", price: 0, available: 0 },
+      { productId: "314150989", price: 0, available: 0, evidence: hardwareEvidence },
       { productId: "303137850", price: 125, available: 1 },
     ],
   };
@@ -111,6 +144,8 @@ test("a combined snapshot updates stock, hardware and tools atomically and prese
     [hardwareRow.total, hardwareRow.inventory?.available, toolRow.total],
     [0, 0, 125],
   );
+  const reopened = projectSchema.parse(JSON.parse(JSON.stringify(saved)));
+  assert.deepEqual(supplyRows(reopened)[0]?.inventory?.evidence, hardwareEvidence);
   assert.match(
     shoppingCsv(saved),
     /"303137850","1","nailer","125.00","125.00"/,

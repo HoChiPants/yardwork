@@ -10,7 +10,7 @@ test("fit two greenhouse eave blocks from one board and review their separate at
   await page.goto("/");
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
   await page
-    .getByRole("button", { name: "Explore whole builds", exact: true })
+    .getByRole("button", { name: "Browse example builds", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
   await dialog
@@ -218,7 +218,7 @@ test("fit a whole sourced greenhouse roof, undo in one step, and save the exact 
   await page.goto("/");
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
   await page
-    .getByRole("button", { name: "Explore whole builds", exact: true })
+    .getByRole("button", { name: "Browse example builds", exact: true })
     .click();
   const study = page.getByRole("dialog");
   await study

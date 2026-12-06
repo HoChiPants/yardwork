@@ -40,6 +40,16 @@ function segmentDistanceSquared(first: Path, second: Path) {
     .distanceToSquared(b.start.clone().addScaledVector(second.direction, v)));
 }
 
+export function fastenerSegmentsOverlap(first: { entrance: V3; tip: V3; radius: number }, second: typeof first) {
+  const segment = ({ entrance, tip, radius }: typeof first) => {
+    const line = new Line3(new Vector3(...entrance), new Vector3(...tip));
+    const direction = line.delta(new Vector3());
+    const length = direction.length();
+    return { line, direction: direction.normalize(), length, radius };
+  };
+  return segmentDistanceSquared(segment(first), segment(second)) <= (first.radius + second.radius + tolerance) ** 2;
+}
+
 function memberPaths(review: FastenerReview, location: ReviewedFastenerLocation) {
   const { entranceWorld, driveWorld, headExitDepth, receiverEnterDepth, receiverExitDepth, pathDimensions } = location;
   if (!location.includedInDemand || !pathDimensions || !entranceWorld || !driveWorld ||

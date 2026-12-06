@@ -382,7 +382,7 @@ test("unknown saved supplies stay visible and invalid snapshot imports are atomi
     .getByRole("button", { name: "Import a plan", exact: true })
     .click();
   const importDialog = page.getByRole("dialog");
-  await expect(importDialog).toContainText("Bring a plan along.");
+  await expect(importDialog).toContainText("Import a plan");
   await importDialog.locator("input[type=file]").setInputFiles({
     name: "unknown-supply.json",
     mimeType: "application/json",

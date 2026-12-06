@@ -1,3 +1,5 @@
+import { electricalScope, reviewElectricalLayout } from "./electricalRoughIn";
+import { roughInOverlapGuideLines } from "./roughInRecords";
 import { glueFaceSequence, modeledGluePlan } from "./woodGlueFaces";
 import { subfloorJointLine, subfloorReviews } from "./subfloor";
 import { subfloorAdhesiveReviews } from "./subfloorAdhesive";
@@ -7,6 +9,7 @@ import { subfloorJoistReviews } from "./subfloorJoists";
 import { bottomPlateSealReviews } from "./bottomPlateSeal";
 import { drywallPlateGuidePanels, drywallPlateSealReviews } from "./topPlateSeal";
 import { casingSealReviews } from "./casingSeal";
+import { paintPreparation, paintReviews } from "./painting";
 import { pipeAirSealApplication, reviewPipeAirSeals } from "./pipeAirSeal";
 import { openingSilicone } from "./openingAirSealReference";
 import { trimSealant } from "./trimSealantReference";
@@ -36,6 +39,8 @@ import { connectorPreparationNotes } from "./connectorGuide";
 import { connectorPhysicalIntent } from "./connectorIntent";
 import { waterPressureGuideScope, waterPressureGuideStep, waterPressureReviewStep } from "./waterPressure";
 import { windowFlashingPhaseKinds, windowFlashingSchedule } from "./windowFlashingGuide";
+import { plumbingPreConcealment, reviewPlumbingFixture } from "./plumbingRoughIn";
+import { fixtureMountingCheckLine } from "./plumbingFixtureCatalog";
 import { waterRunStageKey } from "./wallWater";
 import { waterFittingStageKey } from "./waterFittings";
 
@@ -98,10 +103,36 @@ function preparationScope(project: Project) {
     ...(project.waterFittings?.length ? { waterFittings: project.waterFittings } : {}),
     ...(project.waterStops?.length ? { waterStops: project.waterStops } : {}),
     ...(project.sinkDrains?.length ? { sinkDrains: project.sinkDrains } : {}),
+    ...(project.plumbingFixture ? { plumbingFixture: project.plumbingFixture } : {}),
     ...(project.subfloorChecks?.length ? { subfloorChecks: project.subfloorChecks } : {}),
     ...(project.subfloorAdhesivePlans?.length ? { subfloorAdhesivePlans: project.subfloorAdhesivePlans } : {}),
     ...(project.subfloorNailPlans?.length ? { subfloorNailPlans: project.subfloorNailPlans } : {}),
     ...(project.subfloorJoistPlans?.length ? { subfloorJoistPlans: project.subfloorJoistPlans } : {}),
+    ...(project.floorOpeningLoadPlans?.length ? { floorOpeningLoadPlans: project.floorOpeningLoadPlans } : {}),
+    ...(project.floorBeamEvidence?.length ? { floorBeamEvidence: project.floorBeamEvidence } : {}),
+    ...(project.floorBeamRollEvidence?.length ? { floorBeamRollEvidence: project.floorBeamRollEvidence } : {}),
+    ...(project.floorRollBackingEvidence?.length ? { floorRollBackingEvidence: project.floorRollBackingEvidence } : {}),
+    ...(project.gravityBearingCases?.length ? { gravityBearingCases: project.gravityBearingCases } : {}),
+    ...(project.floorSeatEvidence?.length ? { floorSeatEvidence: project.floorSeatEvidence } : {}),
+    ...(project.floorJoistSeatEvidence?.length ? { floorJoistSeatEvidence: project.floorJoistSeatEvidence } : {}),
+    ...(project.floorJoistUpliftEvidence?.length ? { floorJoistUpliftEvidence: project.floorJoistUpliftEvidence } : {}),
+    ...(project.floorJoistDesignEvidence?.length ? { floorJoistDesignEvidence: project.floorJoistDesignEvidence } : {}),
+    ...(project.floorBearingPartitions?.length ? { floorBearingPartitions: project.floorBearingPartitions } : {}),
+    ...(project.deckLedgerEvidence?.length ? { deckLedgerEvidence: project.deckLedgerEvidence } : {}),
+    ...(project.interiorLedgerEvidence?.length ? { interiorLedgerEvidence: project.interiorLedgerEvidence } : {}),
+    ...(project.deckLateralEvidence?.length ? { deckLateralEvidence: project.deckLateralEvidence } : {}),
+    ...(project.deckGuardEvidence?.length ? { deckGuardEvidence: project.deckGuardEvidence } : {}),
+    ...(project.deckGuardBays?.length ? { deckGuardBays: project.deckGuardBays } : {}),
+    ...(project.deckStairFlights?.length ? { deckStairFlights: project.deckStairFlights } : {}),
+    ...(project.deckStairLandings?.length ? { deckStairLandings: project.deckStairLandings } : {}),
+    ...(project.floorJoistRestraintEvidence?.length ? { floorJoistRestraintEvidence: project.floorJoistRestraintEvidence } : {}),
+    ...(project.sharedBackingRestraints?.length ? { sharedBackingRestraints: project.sharedBackingRestraints } : {}),
+    ...(project.floorPostEvidence?.length ? { floorPostEvidence: project.floorPostEvidence } : {}),
+    ...(project.floorPostConnectionEvidence?.length ? { floorPostConnectionEvidence: project.floorPostConnectionEvidence } : {}),
+    ...(project.floorPostTensionEvidence?.length ? { floorPostTensionEvidence: project.floorPostTensionEvidence } : {}),
+    ...(project.floorFootingEvidence?.length ? { floorFootingEvidence: project.floorFootingEvidence } : {}),
+    ...(project.floorConcreteBaseGravityEvidence?.length ? { floorConcreteBaseGravityEvidence: project.floorConcreteBaseGravityEvidence } : {}),
+    ...(project.floorFoundationUpliftEvidence?.length ? { floorFoundationUpliftEvidence: project.floorFoundationUpliftEvidence } : {}),
     ...(project.bottomPlateSeals?.length ? { bottomPlateSeals: project.bottomPlateSeals } : {}),
     ...(project.topPlateSeals?.length ? { topPlateSeals: project.topPlateSeals } : {}),
     ...(project.drywallBottomPlateSeals?.length ? { drywallBottomPlateSeals: project.drywallBottomPlateSeals } : {}),
@@ -117,6 +148,7 @@ function preparationScope(project: Project) {
     ...(project.shelfSagPlans?.length ? { shelfSagPlans: project.shelfSagPlans } : {}),
     ...(project.cabinetBacking?.length ? { cabinetBacking: project.cabinetBacking } : {}),
     ...(project.roundDuctRuns?.length ? { roundDuctRuns: project.roundDuctRuns } : {}),
+    ...(project.hvacLayout ? { hvacLayout: project.hvacLayout } : {}),
     ...(project.roundDuctOffcuts?.length ? { roundDuctOffcuts: project.roundDuctOffcuts } : {}),
     ...(project.roundDuctElbows?.length ? { roundDuctElbows: project.roundDuctElbows } : {}),
     ...(project.roundDuctSeal ? { roundDuctSeal: project.roundDuctSeal } : {}),
@@ -246,6 +278,9 @@ function designInputs(project: Project) {
       ? { guidePlacements: project.pieces.filter((piece) => piece.guidePlacement).map((piece) => ({ pieceId: piece.id, placement: piece.guidePlacement })) }
       : {}),
     workZone: project.workZone,
+    ...(project.hvacLayout?.fittings.length || project.hvacLayout?.connections.length ? {
+      hvacLayout: { fittings: project.hvacLayout.fittings, connections: project.hvacLayout.connections },
+    } : {}),
     ...(project.siteClearances?.length ? { siteClearances: project.siteClearances } : {}),
     ...(project.greenhouseFoundations?.length ? { greenhouseFoundations: project.greenhouseFoundations } : {}),
     ...(project.motionPlans?.length ? { motionPlans: project.motionPlans } : {}),
@@ -257,6 +292,7 @@ function designInputs(project: Project) {
     ...(project.openingFlashings?.length ? { openingFlashings: project.openingFlashings } : {}),
     ...(project.projectCode ? { projectCode: project.projectCode } : {}),
     ...(project.waterPressureTests?.length ? { waterPressureTests: project.waterPressureTests } : {}),
+    ...(project.electricalRoughIn?.devices.length || project.electricalRoughIn?.routes.length ? { electricalRoughIn: project.electricalRoughIn } : {}),
     ...(project.greenhouseLatchPlans?.length ? { greenhouseLatchPlans: project.greenhouseLatchPlans } : {}),
     ...(project.caseworkTipUpPlans?.length ? { caseworkTipUpPlans: project.caseworkTipUpPlans } : {}),
     ...(project.drawerBalancePlans?.length ? { drawerBalancePlans: project.drawerBalancePlans } : {}),
@@ -281,9 +317,35 @@ function designInputs(project: Project) {
     ...(project.connectorPlans.length ? { connectorPlans: project.connectorPlans.map(connectorPhysicalIntent) } : {}),
     ...(project.bearingDecisions?.length ? { bearingDecisions: project.bearingDecisions } : {}),
     ...(project.shelfDividerPlans?.length ? { shelfDividerPlans: project.shelfDividerPlans } : {}),
+    ...(project.floorOpeningLoadPlans?.length ? { floorOpeningLoadPlans: project.floorOpeningLoadPlans } : {}),
+    ...(project.floorBeamEvidence?.length ? { floorBeamEvidence: project.floorBeamEvidence } : {}),
+    ...(project.floorBeamRollEvidence?.length ? { floorBeamRollEvidence: project.floorBeamRollEvidence } : {}),
+    ...(project.floorRollBackingEvidence?.length ? { floorRollBackingEvidence: project.floorRollBackingEvidence } : {}),
+    ...(project.gravityBearingCases?.length ? { gravityBearingCases: project.gravityBearingCases } : {}),
+    ...(project.floorSeatEvidence?.length ? { floorSeatEvidence: project.floorSeatEvidence } : {}),
+    ...(project.floorJoistSeatEvidence?.length ? { floorJoistSeatEvidence: project.floorJoistSeatEvidence } : {}),
+    ...(project.floorJoistUpliftEvidence?.length ? { floorJoistUpliftEvidence: project.floorJoistUpliftEvidence } : {}),
+    ...(project.floorJoistDesignEvidence?.length ? { floorJoistDesignEvidence: project.floorJoistDesignEvidence } : {}),
+    ...(project.floorBearingPartitions?.length ? { floorBearingPartitions: project.floorBearingPartitions } : {}),
+    ...(project.deckLedgerEvidence?.length ? { deckLedgerEvidence: project.deckLedgerEvidence } : {}),
+    ...(project.interiorLedgerEvidence?.length ? { interiorLedgerEvidence: project.interiorLedgerEvidence } : {}),
+    ...(project.deckLateralEvidence?.length ? { deckLateralEvidence: project.deckLateralEvidence } : {}),
+    ...(project.deckGuardEvidence?.length ? { deckGuardEvidence: project.deckGuardEvidence } : {}),
+    ...(project.deckGuardBays?.length ? { deckGuardBays: project.deckGuardBays } : {}),
+    ...(project.deckStairFlights?.length ? { deckStairFlights: project.deckStairFlights } : {}),
+    ...(project.deckStairLandings?.length ? { deckStairLandings: project.deckStairLandings } : {}),
+    ...(project.floorJoistRestraintEvidence?.length ? { floorJoistRestraintEvidence: project.floorJoistRestraintEvidence } : {}),
+    ...(project.sharedBackingRestraints?.length ? { sharedBackingRestraints: project.sharedBackingRestraints } : {}),
+    ...(project.floorPostEvidence?.length ? { floorPostEvidence: project.floorPostEvidence } : {}),
+    ...(project.floorPostConnectionEvidence?.length ? { floorPostConnectionEvidence: project.floorPostConnectionEvidence } : {}),
+    ...(project.floorPostTensionEvidence?.length ? { floorPostTensionEvidence: project.floorPostTensionEvidence } : {}),
+    ...(project.floorFootingEvidence?.length ? { floorFootingEvidence: project.floorFootingEvidence } : {}),
+    ...(project.floorConcreteBaseGravityEvidence?.length ? { floorConcreteBaseGravityEvidence: project.floorConcreteBaseGravityEvidence } : {}),
+    ...(project.floorFoundationUpliftEvidence?.length ? { floorFoundationUpliftEvidence: project.floorFoundationUpliftEvidence } : {}),
     ...(project.shelfSagPlans?.length ? { shelfSagPlans: project.shelfSagPlans } : {}),
     ...(project.cabinetBacking?.length ? { cabinetBacking: project.cabinetBacking } : {}),
     ...(project.woodJointDecisions?.length ? { woodJointDecisions: project.woodJointDecisions } : {}),
+    ...(project.paintPlans?.length ? { paintPlans: project.paintPlans } : {}),
     tools: project.toolSelections,
     supplies: project.supplies,
     inventory: project.inventory,
@@ -301,12 +363,25 @@ export function designFingerprint(project: Project) {
     joints: project.joints.map((j) => ({ id: j.id, stepId: j.stepId })),
   });
 }
+
+function fixtureReviewScope(fixture: NonNullable<Project["plumbingFixture"]>, review: ReturnType<typeof reviewPlumbingFixture>) {
+  return { fixture, findings: review.findings, ...(fixture.catalog ? { catalog: review.catalog } : {}) };
+}
+
 export function guideIsCurrent(project: Project) {
   if (project.guideFingerprint !== designFingerprint(project)) return false;
+  if ((project.electricalRoughIn?.devices.length || project.electricalRoughIn?.routes.length) &&
+      !project.steps.some(({ generated }) => generated?.kind === "electrical-rough-in-review" && generated.planId === project.id)) return false;
   if (project.waterRuns?.length) {
     const review = waterPressureReviewStep(project);
     const scope = waterPressureGuideScope(project);
     if (!review || (scope.linings && review.generated?.fingerprint !== fingerprint("phase-v1", scope))) return false;
+  }
+  if (project.plumbingFixture) {
+    const fixture = project.plumbingFixture;
+    const step = project.steps.find(({ generated }) => generated?.kind === "plumbing-fixture-review" && generated.planId === fixture.id);
+    if (!step || (fixture.catalog && step.generated?.fingerprint !== fingerprint("phase-v1",
+      fixtureReviewScope(fixture, reviewPlumbingFixture(project, fixture))))) return false;
   }
   if (project.pipeAirSeals?.some(({ id }) => !project.steps.some(({ generated }) =>
     generated?.kind === "pipe-air-seal" && generated.planId === id))) return false;
@@ -723,11 +798,43 @@ export function generateBuildGuide(input: Project): Project {
   const glue = modeledGluePlan(project);
   const includedGlue = new Set<string>();
   const casingSeals = new Map(casingSealReviews(project).map((row) => [row.section.id, row]));
+  let electricalPhaseAdded = false;
+  function addElectricalPhase() {
+    if (electricalPhaseAdded || !project.electricalRoughIn?.devices.length && !project.electricalRoughIn?.routes.length) return;
+    const { routes, records } = reviewElectricalLayout(project);
+    const overlaps = roughInOverlapGuideLines(project);
+    const pending = records.flatMap(({ findings }) => findings).filter(({ severity }) => severity !== "info").length + overlaps.length;
+    const notes = [
+      electricalScope,
+      "Confirm endpoint locations and actual accessible routes, review penetrations and other trades’ clearances, and record field observations in Rough-in.",
+      pending ? `${pending} findings remain open in Rough-in. Resolve them before covering the work.` : "Use the electrical schedule and field review history to confirm the work before covering it.",
+    ].join("\n");
+    addPhase("Review electrical rough-in before concealment", notes,
+      { kind: "electrical-rough-in-review", planId: project.id },
+      { routes: routes.map(({ route, geometryKey }) => [route.id, geometryKey]), records, overlaps });
+    electricalPhaseAdded = true;
+  }
+  let fixturePhaseAdded = false;
+  function addFixturePhase() {
+    const fixture = project.plumbingFixture;
+    if (!fixture || fixturePhaseAdded) return;
+    fixturePhaseAdded = true;
+    const review = reviewPlumbingFixture(project, fixture);
+    const { findings, catalog } = review;
+    const notes = [plumbingPreConcealment,
+      ...(catalog.reference ? [`Selected fixture ${catalog.reference.product?.model ?? catalog.reference.name} · Internet #${catalog.reference.internetNumber}.`] : []),
+      ...catalog.checks.map(fixtureMountingCheckLine), ...findings.slice(0, 6).map(({ title }) => title),
+      ...(findings.length > 6 ? ["See all findings in the fixture rough-in schedule."] : [])].join(" ");
+    addPhase("Review fixture rough-in before concealment", notes, { kind: "plumbing-fixture-review", planId: fixture.id },
+      fixtureReviewScope(fixture, review));
+  }
   function addAssemblyStage(original: AssemblyStage) {
+    if (original.key === "hang-drywall") addElectricalPhase();
     const stage = drywallIds.size
       ? { ...original, memberIds: original.memberIds.filter((id) => !drywallIds.has(id)) }
       : original;
     if (!stage.memberIds.length) return;
+    if (stage.key === "hang-drywall") addFixturePhase();
     // Typed storage stages place shell/frame before the actual lid. Legacy
     // combined stages retain an explicit dry-fit instruction in the hinge phase.
     for (const review of hingeReviewCache)
@@ -841,7 +948,9 @@ export function generateBuildGuide(input: Project): Project {
       { kind: bottom ? "drywall-bottom-plate-air-seal" : "top-plate-air-seal", planId: review.record.id },
       { plan: review.record, layout: review.layout?.signature });
   }
+  addFixturePhase();
   if (drywallIds.size) {
+    addElectricalPhase();
     const memberIds = [...drywallIds];
     const phase = addPhase(lowerFaces.size ? "Hang drywall at the sealed plates" : "Hang drywall at the top plates",
       "Check that the marked beads are intact as the panels are fitted. Verify panel orientation, supported seams and fastening in the field.",
@@ -862,6 +971,20 @@ export function generateBuildGuide(input: Project): Project {
   for (const check of subfloorChecks) if (!underSealPanels.has(check.panelId)) addSubfloorSupportPhase(check);
   for (const review of plateToSubfloorReviews) if (!earlyPlateToSubfloor.has(review)) addPlateToSubfloorSeal(review);
   addPipeSealPhases(undefined);
+  addElectricalPhase();
+  if (project.paintPlans?.length) {
+    const reviews = paintReviews(project);
+    addPhase(
+      "Paint the planned surfaces",
+      [
+        paintPreparation,
+        ...(reviews.some(({ issue }) => issue) ? ["Resolve the quantities on hold in the painting schedule before coating."] : []),
+        "Use the painting schedule for the masked areas, selected products, coat counts and recorded recoat intervals.",
+      ].join("\n"),
+      { kind: "painting", planId: project.id },
+      reviews,
+    );
+  }
   const previousFinish = project.steps.find(
     (s) =>
       !s.generated &&

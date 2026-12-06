@@ -73,6 +73,7 @@ export function fastenerSourceCurrent(
 }
 export function fastenerReferenceSnapshot(
   plan: FastenerPlan,
+  includeStrength = false,
 ): FastenerReferenceHistory["previous"] {
   return structuredClone({
     head: plan.head,
@@ -82,6 +83,7 @@ export function fastenerReferenceSnapshot(
     productId: plan.productId,
     productEvidenceRevision: plan.productEvidenceRevision,
     nextLocationNumber: plan.nextLocationNumber,
+    ...(includeStrength && { sdwsStrength: plan.sdwsStrength, driverAccess: plan.driverAccess }),
   });
 }
 export function appendFastenerReferenceHistory(
@@ -106,12 +108,13 @@ export function appendFastenerReferenceHistory(
         at,
         basis: basis.trim(),
         locationMode,
-        previous: fastenerReferenceSnapshot(previous),
+        previous: fastenerReferenceSnapshot(previous, kind === "layout"),
         next: structuredClone({
           head: plan.head,
           receiver: plan.receiver,
           productId: plan.productId,
           productEvidenceRevision: plan.productEvidenceRevision,
+          ...(kind === "layout" && { layoutLocations: plan.locations }),
         }),
       },
     ],

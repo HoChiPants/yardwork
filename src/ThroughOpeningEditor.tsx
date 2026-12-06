@@ -1,5 +1,10 @@
 import { useId, useMemo, useState, type MouseEvent } from "react";
 import { LengthInput } from "./LengthInput";
+import { JoistCutSummary } from "./JoistCutSummary";
+import { FloorOpeningComparison } from "./FloorOpeningPanel";
+import { reviewJoistCuts } from "./floorJoistCuts";
+import { floorJoistCutContext } from "./floorLoadPaths";
+import { floorOpeningReviews, floorOpeningSource, floorOpeningStatus } from "./floorOpeningFraming";
 import { formatStockLength, preferredLengthUnit } from "./measurement";
 import type { Piece, Project } from "./model";
 import {
@@ -113,6 +118,10 @@ export function ThroughOpeningEditor({
   const [width, height] = [piece.size[u], piece.size[v]];
   const margin = Math.max(width, height) * 0.08;
   const after = preview.candidate.pieces.find(({ id }) => id === piece.id)!;
+  const joist = useMemo(() => floorJoistCutContext(project, piece.id), [project, piece.id]);
+  const cutReview = joist && !preview.error && reviewJoistCuts(after, joist);
+  const frameReviews = useMemo(() => rectangular && !preview.error
+    ? floorOpeningReviews(preview.candidate, piece.id) : [], [rectangular, preview, piece.id]);
   const canPlace = !removing && (index !== null || !full);
   const clipId = `round-opening-${useId().replaceAll(":", "")}`;
   function choose(raw: string) {
@@ -353,6 +362,15 @@ export function ThroughOpeningEditor({
           {preview.error}
         </p>
       )}
+      {cutReview && <JoistCutSummary result={cutReview} draft />}
+      {!!frameReviews.length && <section className="field-section" aria-label="Proposed floor opening framing">
+        <h4>Floor opening framing</h4>
+        {frameReviews.map((review) => <div key={review.id}>
+          <p aria-live="polite"><strong>{review.title} · {floorOpeningStatus[review.state]}</strong></p>
+          <FloorOpeningComparison review={review} />
+        </div>)}
+        <a href={floorOpeningSource}>R502.10 reference</a>
+      </section>}
       {cutout?.existing ? <p className="small-note">
         A piece from this opening was recorded as {partLabel(project, cutout.existing.offcutId)}.
       </p> : cutout && (cutout.pending

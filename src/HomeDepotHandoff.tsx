@@ -1,22 +1,16 @@
 import { useMemo, useRef, useState } from "react";
 import {
-  AlertTriangle,
   Check,
   Copy,
   Download,
   ExternalLink,
-  Info,
 } from "lucide-react";
-import { bom } from "./engine";
 import {
   homeDepotHandoff,
   homeDepotShoppingList,
-  retailerHandoff,
 } from "./handoff";
-import { retailerName } from "./retailers";
 import { homeDepotAssemblyPurchaseReview } from "./handoffPurchases";
 import type { Project } from "./model";
-import { supplyRows } from "./supplies";
 import type { HomeDepotSnapshotBatch } from "./homeDepotStoreSnapshots";
 import { HomeDepotSnapshotPanel } from "./HomeDepotSnapshotPanel";
 import { HomeDepotInStorePanel } from "./HomeDepotInStorePanel";
@@ -35,15 +29,7 @@ type HandoffProps = {
   onReview: (area: "list" | "tools" | "assembly") => void;
 };
 
-export function HomeDepotHandoff(props: HandoffProps) {
-  return props.project.retailer === "lowes" ? (
-    <RetailerChecklist {...props} />
-  ) : (
-    <HomeDepotShoppingHandoff {...props} />
-  );
-}
-
-function HomeDepotShoppingHandoff({
+export function HomeDepotHandoff({
   project,
   inventoryTick,
   onDownload,
@@ -265,6 +251,9 @@ function HomeDepotShoppingHandoff({
                     )}
                   </span>
                   {!!snapshot?.location && <span>{storeProductLocationText(snapshot.location)}</span>}
+                  {snapshot?.evidence && <a href={snapshot.evidence.url} target="_blank" rel="noreferrer">
+                    {snapshot.evidence.provider}
+                  </a>}
                 </li>
               ),
             )}
@@ -351,105 +340,6 @@ function HomeDepotShoppingHandoff({
       <a className="download-example" href="https://www.homedepot.com/c/create-a-project" target="_blank" rel="noreferrer">
         Open Home Depot’s project instructions <ExternalLink size={13} />
       </a>
-    </>
-  );
-}
-
-function RetailerChecklist({ project, onDownload }: HandoffProps) {
-  const text = useMemo(() => retailerHandoff(project), [project]),
-    rows = useMemo(() => bom(project), [project]);
-  const textarea = useRef<HTMLTextAreaElement>(null),
-    [copied, setCopied] = useState(false),
-    [error, setError] = useState("");
-  const unresolved = rows.reduce((n, r) => n + r.oversize, 0),
-    hasQuantities =
-      rows.some((r) => r.quantity > 0) ||
-      supplyRows(project).some((r) => r.quantity > 0);
-  return (
-    <>
-      <h2 id="modal-title">
-        Take your list to {retailerName(project.retailer)}.
-      </h2>
-      <>
-        <p>
-          Copy or download this material checklist and review the exact products
-          at your selected Lowe's store. Native Lowe's list import and account
-          synchronization have not been verified.
-        </p>
-        <a
-          className="download-example"
-          href="https://www.lowes.com"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Open Lowe's <ExternalLink size={13} />
-        </a>
-      </>
-      {unresolved > 0 && (
-        <div className="notice stock-incomplete">
-          <AlertTriangle size={17} />
-          <p>
-            {unresolved} part(s) exceed the modeled stock. They are listed
-            separately and excluded from the purchase quantities. Resolve them
-            before ordering.
-          </p>
-        </div>
-      )}
-      {!hasQuantities && (
-        <p className="small-note">
-          Add fitting materials to create a purchase list.
-        </p>
-      )}
-      <label className="field">
-        Prepared material list
-        <textarea
-          ref={textarea}
-          aria-label={`${retailerName(project.retailer)} material list`}
-          rows={13}
-          readOnly
-          value={text}
-          onFocus={(e) => e.currentTarget.select()}
-        />
-      </label>
-      {error && (
-        <p role="alert" className="form-error">
-          {error}
-        </p>
-      )}
-      <div className="inline">
-        <button
-          className="button primary"
-          disabled={!hasQuantities && !unresolved}
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(text);
-              setCopied(true);
-              setError("");
-            } catch {
-              textarea.current?.focus();
-              textarea.current?.select();
-              setError(
-                "Clipboard access was blocked. The list is selected; copy it with your keyboard or download it.",
-              );
-            }
-          }}
-        >
-          {copied ? <Check size={15} /> : <Copy size={15} />}{" "}
-          {copied ? "List copied" : "Copy material list"}
-        </button>
-        <button className="button secondary" onClick={() => onDownload(text)}>
-          <Download size={15} />
-          Download text
-        </button>
-      </div>
-      <div className="notice">
-        <Info size={16} />
-        <p>
-          This copies or downloads text. It does not sign in, create a retailer
-          project, or submit an order. Home Depot’s draft still needs your
-          review.
-        </p>
-      </div>
     </>
   );
 }

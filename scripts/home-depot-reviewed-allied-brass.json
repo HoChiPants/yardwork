@@ -1,0 +1,65 @@
+{
+  "pb-28": {
+    "model": "PB-28",
+    "sizes": [18, 24, 30, 36],
+    "lengthIsMountingCenters": true,
+    "height": "35.2",
+    "projection": "5.02",
+    "url": "https://images.thdstatic.com/catalog/pdfImages/91/919be919d4054c2db63b56661d3c5280.pdf"
+  },
+  "pb-28g": {
+    "model": "PB-28G",
+    "sizes": [18, 24, 30, 36],
+    "lengthIsMountingCenters": true,
+    "height": "35.2",
+    "projection": "5.02",
+    "url": "https://images.thdstatic.com/catalog/pdfImages/8b/8bf9db640fcd444e8769082bedd05e6d.pdf"
+  },
+  "p1000-28": {
+    "model": "P1000-28",
+    "sizes": [18, 24, 30],
+    "lengthIsMountingCenters": true,
+    "height": "34.6",
+    "projection": "5",
+    "verticalCenters": "31.9",
+    "url": "https://images.thdstatic.com/catalog/pdfImages/79/79e091fa106f48679702a46e176d655d.pdf"
+  },
+  "p1000-28g": {
+    "model": "P1000-28G",
+    "sizes": [18, 24, 30],
+    "lengthIsMountingCenters": true,
+    "height": "34.6",
+    "projection": "5",
+    "verticalCenters": "31.9",
+    "url": "https://images.thdstatic.com/catalog/pdfImages/38/38605b7c75b747c1849134e4a1af52a8.pdf"
+  },
+  "cv-28-24": {
+    "model": "CV-28",
+    "sizes": [18, 24, 30, 36],
+    "lengthIsMountingCenters": true,
+    "height": "35.64",
+    "projection": "4.84",
+    "url": "https://images.thdstatic.com/catalog/pdfImages/82/823a8010f1fb4dfca6563026d2000931.pdf"
+  },
+  "dt-94": {
+    "model": "DT-94",
+    "width": "21.7",
+    "height": "28.5",
+    "uprightProjection": "3",
+    "url": "https://cdn.shopify.com/s/files/1/0287/8658/9828/files/DT94-Specification.PDF"
+  },
+  "pb-32": {
+    "model": "PB-32",
+    "width": "4.43",
+    "height": "3.37",
+    "projection": "4.98",
+    "url": "https://cdn.shopify.com/s/files/1/0287/8658/9828/files/PB32-Specification.pdf"
+  },
+  "ta-72": {
+    "model": "TA-72",
+    "sizes": [18],
+    "horizontalCenters": "18.5",
+    "upperBarCenterOffset": "1.6",
+    "url": "https://assets.alliedbrass.com/documents/TA-72-18-Specification.pdf"
+  }
+}

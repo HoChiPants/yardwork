@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { retailerFromUrl, retailerSchema } from "./retailers";
 import { storeProductLocationSchema } from "./storeProductLocation";
+import { homeDepotStockEvidence } from "./homeDepotCatalogSchema";
 
 export const maxSupplyQuantity = 100000;
 
@@ -24,6 +25,7 @@ export const supplyInventorySchema = z
     zip: z.string().regex(/^\d{5}$/),
     checkedAt: z.iso.datetime(),
     location: storeProductLocationSchema.optional(),
+    evidence: homeDepotStockEvidence.optional(),
     url: z.url(),
   })
   .superRefine((observation, ctx) => {

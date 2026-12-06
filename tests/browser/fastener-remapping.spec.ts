@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test, type Page } from "@playwright/test";
 import { blank, part, projectSchema, uid, type Project } from "../../src/model";
 import { CURRENT_DRAFT_KEY } from "../../src/drafts";
@@ -165,7 +166,7 @@ async function load(page: Page, project: Project) {
   );
 }
 async function openPanel(page: Page) {
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("button", { name: "Plan wood-fastener locations", exact: true })
     .click();

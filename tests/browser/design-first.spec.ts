@@ -3,7 +3,7 @@ import { addFramingLumber } from "../helpers/materialPlacement";
 import { CURRENT_DRAFT_KEY } from "../../src/drafts";
 import { test, expect } from "@playwright/test";
 import { blank, part } from "../../src/model";
-test("starts empty, preserves the old draft explicitly, and offers no coop template", async ({
+test("resumes the working draft and starts empty only for a new project", async ({
   page,
 }) => {
   const old = blank("Previous unsaved work");
@@ -23,30 +23,18 @@ test("starts empty, preserves the old draft explicitly, and offers no coop templ
     { project: old, key: CURRENT_DRAFT_KEY },
   );
   await page.goto("/");
-  await expect(page.locator(".statusbar")).toContainText("0 parts");
-  await expect(
-    page.getByRole("heading", { name: "Untitled project", exact: true }),
-  ).toBeVisible();
   expect(
     await page.evaluate(
       (draftKey) => JSON.parse(localStorage.getItem(draftKey)!).project.name,
       CURRENT_DRAFT_KEY,
     ),
   ).toBe(old.name);
-  await page.getByRole("button", { name: "Open project", exact: true }).click();
-  await page
-    .getByRole("button", { name: /Resume previous browser draft/ })
-    .click();
   await expect(page.locator(".statusbar")).toContainText("1 parts");
   await expect(
     page.getByRole("heading", { name: old.name, exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Assemblies", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Start a new project", exact: true })
-    .click();
-  await expect(page.getByRole("dialog")).not.toContainText(/coop/i);
-  await page.getByRole("button", { name: /A blank canvas/ }).click();
+  await page.getByRole("button", { name: "Open project", exact: true }).click();
+  await page.getByRole("button", { name: "New project", exact: true }).click();
   await expect(page.locator(".statusbar")).toContainText("0 parts");
 });
 test("work zone, stock sizes, quick turns and local-axis cuts round trip through export", async ({
@@ -217,7 +205,7 @@ test("connection controls record nails and brackets as distinct purchase materia
   ).toContainText("2 each");
 });
 
-test("saving an untouched blank archives the previous unsaved draft before overwriting local storage", async ({
+test("a new blank stays active after refresh and preserves the earlier draft", async ({
   page,
 }) => {
   const old = blank("Unsaved old design");
@@ -238,12 +226,13 @@ test("saving an untouched blank archives the previous unsaved draft before overw
     { project: old, key: CURRENT_DRAFT_KEY },
   );
   await page.reload();
+  await expect(page.getByRole("heading", { name: old.name, exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Open project", exact: true }).click();
+  await page.getByRole("button", { name: "New project", exact: true }).click();
   await expect(page.locator(".statusbar")).toContainText("0 parts");
-  await page.getByRole("button", { name: "Save project", exact: true }).click();
-  await expect(
-    page.getByText("Saved to library", { exact: true }),
-  ).toBeVisible();
   await page.reload();
+  await expect(page.getByRole("heading", { name: "Untitled project", exact: true })).toBeVisible();
+  await expect(page.locator(".statusbar")).toContainText("0 parts");
   await page.getByRole("button", { name: "Open project", exact: true }).click();
   await page
     .getByRole("button", { name: /Open earlier browser draft/ })
@@ -265,7 +254,7 @@ test("a delayed save cannot assign another project's revision to a new blank", a
   await page
     .getByRole("button", { name: "Import a plan", exact: true })
     .click();
-  await page.locator("input[type=file]").setInputFiles({
+  await page.getByRole("dialog").locator("input[type=file]").setInputFiles({
     name: "save-a.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(a)),
@@ -294,7 +283,6 @@ test("a delayed save cannot assign another project's revision to a new blank", a
   await expect.poll(() => writes.length).toBe(1);
   await page.getByRole("button", { name: "Open project", exact: true }).click();
   await page.getByRole("button", { name: "New project", exact: true }).click();
-  await page.getByRole("button", { name: /A blank canvas/ }).click();
   release();
   await expect(
     page.getByRole("button", { name: "Save project", exact: true }),

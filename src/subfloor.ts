@@ -2,6 +2,7 @@ import { Vector3 } from "three";
 import { subfloorPanel } from "./bottomPlateSealReference";
 import { woodBearingSurfaces } from "./connectionContacts";
 import { inspectCutStock, pieceCutKerf } from "./cutStock";
+import { levelFloorMember } from "./floorBearingSeats";
 import { formatPreciseInches as dim } from "./measurement";
 import { material, type Piece, type Project, type V3 } from "./model";
 import { partLabel } from "./partLabels";
@@ -35,11 +36,35 @@ function stockDirection(piece: Piece, axis: number) {
 }
 
 export function isSubfloorPanel(piece: Piece) {
-  if (piece.offcut || piece.material !== subfloorPanel.id || piece.cutPlanes.length || pieceThroughOpenings(piece).length) return false;
+  return !pieceThroughOpenings(piece).length && isSubfloorBlank(piece);
+}
+
+export function isSubfloorBlank(piece: Piece) {
+  if (piece.offcut || piece.material !== subfloorPanel.id || piece.cutPlanes.length) return false;
   const { thickness, length, width } = stockAxes(piece);
   return Math.abs(piece.size[thickness] - subfloorPanel.size[1]) < tolerance &&
     piece.size[length] <= subfloorPanel.size[2] + tolerance && piece.size[width] <= subfloorPanel.size[0] + tolerance &&
     Math.abs(stockDirection(piece, thickness).y) > 1 - tolerance;
+}
+
+/** Locate a cut joist from its stock envelope if the cut interrupted its actual sheet contact. */
+export function joistBlankAtSubfloor(joist: Piece, panel: Piece) {
+  if (joist.offcut || !material(joist.material).wood || material(joist.material).stockKind !== "linear") return false;
+  const frame = levelFloorMember(joist);
+  if (!frame) return false;
+  const { thickness, length, width } = stockAxes(panel);
+  if (Math.abs(joist.position[1] + joist.size[frame.depthAxis] / 2 -
+    (panel.position[1] - panel.size[thickness] / 2)) > tolerance) return false;
+  const alongPanel = stockDirection(panel, length);
+  const acrossPanel = stockDirection(panel, width);
+  if (Math.abs(frame.direction.dot(acrossPanel)) < 1 - tolerance) return false;
+  const offset = new Vector3(...joist.position).sub(new Vector3(...panel.position));
+  const offsetAcross = Math.abs(offset.dot(acrossPanel));
+  if (offsetAcross + panel.size[width] / 2 > frame.long / 2 + tolerance) return false;
+  const offsetAlong = offset.dot(alongPanel);
+  const overlap = Math.min(panel.size[length] / 2, offsetAlong + frame.wide / 2) -
+    Math.max(-panel.size[length] / 2, offsetAlong - frame.wide / 2);
+  return overlap >= ref.minimumBearing - tolerance;
 }
 
 const panelEdges = [

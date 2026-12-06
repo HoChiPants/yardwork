@@ -1,51 +1,36 @@
-import { addFramingLumber } from "../helpers/materialPlacement";
-import { test, expect } from "@playwright/test";
-test("records a Lowe's snapshot and keeps purchase links and handoff in the selected retailer", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await addFramingLumber(page);
-  await page.getByRole("button", { name: "List", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Record store snapshot", exact: true })
-    .click();
-  await page
-    .getByLabel("Snapshot retailer", { exact: true })
-    .selectOption("lowes");
-  await page
-    .getByLabel("Lowe's product URL", { exact: true })
-    .fill("https://www.lowes.com/pd/test/1114951");
-  await expect(
-    page.getByLabel("Retailer product number", { exact: true }),
-  ).toHaveValue("1114951");
-  await page.getByLabel("Unit price (USD)", { exact: true }).fill("4.75");
-  await page.getByLabel("Available stock units", { exact: true }).fill("16");
-  await page.getByLabel("Exact store number", { exact: true }).fill("101");
-  await page.getByRole("checkbox").check();
-  await page
-    .getByRole("button", { name: "Save snapshot", exact: true })
-    .click();
-  await page
-    .getByRole("button", { name: "Prepare Lowe's list", exact: true })
-    .click();
-  await expect(page.getByRole("dialog")).toContainText(
-    "Native Lowe's list import and account synchronization have not been verified",
-  );
-  const checklist = page.getByRole("textbox", { name: "Lowe's material list", exact: true });
-  await expect(checklist).toHaveValue(/Retailer: Lowe's/);
-  await expect(checklist).toHaveValue(/https:\/\/www\.lowes\.com\/pd\/test\/1114951/);
-  await expect(checklist).toHaveValue(/16 available at store 101/);
-  await page.getByRole("button", { name: "Close dialog", exact: true }).click();
-  await page
-    .getByRole("button", { name: "Project settings", exact: true })
-    .click();
-  await page
-    .getByLabel("Project retailer", { exact: true })
-    .selectOption("home-depot");
-  await expect(
-    page.getByLabel("Exact store number", { exact: true }),
-  ).toHaveValue("");
-  await page.getByRole("button", { name: "Done", exact: true }).click();
-  await page.getByRole("button", { name: "Prepare Home Depot list", exact: true }).click();
-  await expect(page.getByRole("list", { name: "Home Depot purchase review" })).toContainText("No recent store snapshot");
+import { expect, test } from "@playwright/test";
+import { CURRENT_DRAFT_KEY } from "../../src/drafts";
+import { blank, part } from "../../src/model";
+
+test("a saved Lowe's project retains its retailer and can switch to Home Depot", async ({ page }) => {
+  const project = blank("Saved workshop");
+  project.retailer = "lowes";
+  project.store = "101";
+  project.pieces = [part("Cut stud", "stud", [1.5, 36, 3.5], [12, 18, 12], project.steps[0].id, "Workshop")];
+
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: "Import a plan", exact: true }).click();
+  await page.getByRole("dialog").locator("input[type=file]").first().setInputFiles({
+    name: "previous-workshop.yardwork.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect.poll(() => page.evaluate((key) => {
+    const draft = localStorage.getItem(key);
+    const saved = draft && JSON.parse(draft).project;
+    return saved && { retailer: saved.retailer, store: saved.store, pieces: saved.pieces.length };
+  }, CURRENT_DRAFT_KEY)).toEqual({ retailer: "lowes", store: "101", pieces: 1 });
+
+  const inspector = page.getByRole("complementary", { name: "Inspector" });
+  await inspector.getByRole("button", { name: "List", exact: true }).click();
+  await inspector.getByRole("button", { name: "Shopping checklist" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("list", { name: "Lowe's shopping checklist" })).toBeVisible();
+  await dialog.getByLabel("Shopping retailer").selectOption("home-depot");
+  await dialog.getByRole("button", { name: "Close dialog" }).click();
+  await inspector.getByText("Cut lists, pricing and shopping", { exact: true }).click();
+  await inspector.getByRole("button", { name: "Prepare Home Depot list", exact: true }).click();
+  await expect(page.getByRole("dialog").getByText(/Lowe.s/i)).toHaveCount(0);
+  await expect(page.getByRole("list", { name: "Home Depot purchase review" })).toBeVisible();
 });

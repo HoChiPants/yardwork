@@ -66,16 +66,18 @@ class StudyPreviewBoundary extends Component<
 const choices = listBuildFixtures();
 export default function BuildStudies({
   project,
+  initialStudy = "storage-banquette",
   onOpen,
   onClose,
 }: {
   project: Project;
+  initialStudy?: BuildFixtureId;
   onOpen: (next: Project) => void;
   onClose: () => void;
 }) {
-  const [selected, setSelected] = useState<BuildFixtureId>("storage-banquette"),
+  const [selected, setSelected] = useState<BuildFixtureId>(initialStudy),
     [parameters, setParameters] = useState<BuildStudyParameters>(() =>
-      defaultBuildStudyParameters("storage-banquette"),
+      defaultBuildStudyParameters(initialStudy),
     ),
     [selections, setSelections] = useState<StructureMaterials>({}),
     [preset, setPreset] = useState("iso"),

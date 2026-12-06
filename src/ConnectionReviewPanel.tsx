@@ -10,7 +10,7 @@ import { GreenhouseConnectionsPanel } from "./GreenhouseConnectionsPanel";
 import { GreenhouseBasePanel, type GreenhouseRailAdjustment } from "./GreenhouseBasePanel";
 import { BearingConnectionsPanel } from "./BearingConnectionsPanel";
 import { FloorBaseConnectionsPanel } from "./FloorBaseConnectionsPanel";
-import type { FloorHangerPlan } from "./floorHangerSchema";
+import type { FloorHangerCapacityInput, FloorHangerPlan } from "./floorHangerSchema";
 import type { BearingConnectionReview, FittedSupportBlockJointReview } from "./bearingConnections";
 import { modeledWoodContactDetail, modeledWoodContactScope, type ModeledWoodContact, type ModeledWoodContactReview } from "./modeledWoodContacts";
 import { TrimSeamPanel } from "./TrimSeamPanel";
@@ -43,6 +43,7 @@ export type ConnectionReviewPanelProps = {
   onSaveBearingDecision: (topId: string, baseId: string, note: string) => void;
   onClearBearingDecision: (topId: string, baseId: string) => void;
   onSaveHangers?: (sectionId: string, plan: FloorHangerPlan | null) => void;
+  onSaveHangerCapacity?: (sectionId: string, pair: string, detail: FloorHangerCapacityInput | null) => void;
   onTestRemoval: (topId: string, baseId: string) => void;
   onBack: () => void;
   backLabel?: string;
@@ -89,6 +90,7 @@ export function ConnectionReviewPanel({
   onSaveBearingDecision,
   onClearBearingDecision,
   onSaveHangers,
+  onSaveHangerCapacity,
   onTestRemoval,
   onBack,
   backLabel = "Back",
@@ -381,9 +383,9 @@ export function ConnectionReviewPanel({
       <GreenhouseBasePanel project={project} memberIds={memberIds} intents={context.coverage?.intents ?? []}
         entryId={scope.baseEntryId ?? (scope.stageKey === "base" ? scope.ownerId : undefined)}
         onPlanPair={planPair} onReviewIntent={onReviewIntent} onInspectPiece={onInspectPiece} adjustment={baseRailAdjustment} onMeasureFoundation={onMeasureFoundation} />
-      <FloorBaseConnectionsPanel project={project} memberIds={memberIds} ownerId={scope.ownerId}
+      <FloorBaseConnectionsPanel project={project} memberIds={memberIds} ownerId={scope.ownerId} focusPair={scope.focusPair}
         intents={context.coverage?.intents ?? []} onPlanPair={planPair} onReviewIntent={onReviewIntent} onInspectPiece={onInspectPiece}
-        onSaveHangers={onSaveHangers} />
+        onSaveHangers={onSaveHangers} onSaveCapacity={onSaveHangerCapacity} />
       <BearingConnectionsPanel
         key={scopeKey}
         project={project}

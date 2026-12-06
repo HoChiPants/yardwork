@@ -188,6 +188,7 @@ const paletteSearch = (text: string) => text.toLowerCase()
 export function groupedMaterials(
   category = "All",
   search = "",
+  homeDepotOnly = false,
 ): MaterialGroup[] {
   const result: MaterialGroup[] = [];
   const terms = paletteSearch(search.trim()).match(/\d+(?:\.\d+)? ft\b|[^\s·,]+/g) ?? [];
@@ -200,6 +201,7 @@ export function groupedMaterials(
       ? catalog.filter((m) => family.ids.includes(m.id))
       : [item];
     const variants = all.filter((m) => {
+      if (homeDepotOnly && m.id.startsWith("lowes-")) return false;
       if (category !== "All" && m.category !== category) return false;
       const keywords = paletteSearch(`${family?.name ?? plainNames[m.id] ?? ""} ${m.name} ${m.subtitle} ${m.search} ${pipeSize(m.id)?.label ?? ""}`);
       return terms.every((term) => keywords.includes(term));
@@ -300,5 +302,5 @@ export function materialPlacementName(group: MaterialGroup, id: MaterialId) {
 }
 
 export function lumberCutGroups() {
-  return groupedMaterials("Lumber").filter((group) => materialPlacementOptions(group).canCutToLength);
+  return groupedMaterials("Lumber", "", true).filter((group) => materialPlacementOptions(group).canCutToLength);
 }

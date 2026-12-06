@@ -58,6 +58,7 @@ test("saved sheet properties drive a live sag estimate and actual center support
   const formula = (5 * (120 / 36) * 34.5 ** 4) / (384 * 200000);
   assert.ok(Math.abs(result.deflection - formula) < 1e-10);
   assert.equal(result.withinTarget, false);
+  assert.deepEqual(result.reactions.map(({ force }) => force), [60, 60]);
   const finding = () =>
     validate(planned).find(({ id }) => id === `shelf-sag-${piece.id}`)!;
   assert.equal(finding().severity, "warning");
@@ -69,11 +70,14 @@ test("saved sheet properties drive a live sag estimate and actual center support
   assert.equal(improved.geometry.longest.length, 17.25);
   assert.equal(improved.deflection, result.deflection / 16);
   assert.equal(improved.withinTarget, true);
+  assert.deepEqual(improved.reactions.map(({ force }) => force), [31.25, 57.5, 31.25]);
+  assert.equal(improved.reactions.reduce((sum, { force }) => sum + force, 0), plan.weight);
   assert.equal(finding().severity, "info");
   assert.match(
     guideMarkdown(planned),
     /Shelf sag estimates[\s\S]+Within the 0\.125 in target/,
   );
+  assert.match(guideMarkdown(planned), /57\.5 lbf downward/);
   assert.deepEqual(
     projectSchema.parse(JSON.parse(JSON.stringify(planned))).shelfSagPlans,
     [plan],

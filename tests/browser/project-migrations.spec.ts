@@ -1,4 +1,3 @@
-import { addFramingLumber } from "../helpers/materialPlacement";
 import { PROJECT_FORMAT_VERSION } from "../../src/projectVersion";
 import { test, expect, type Page } from "@playwright/test";
 import { readFile, writeFile, unlink, mkdir, rm } from "node:fs/promises";
@@ -23,7 +22,7 @@ async function stableDraft(page: Page) {
   );
 }
 for (const sourceVersion of [1, 2, 3, 4, 5, 6, 7, 8, 9, PROJECT_FORMAT_VERSION - 1])
-  test(`legacy browser format ${sourceVersion} opens explicitly, saves in the current format and keeps original bytes`, async ({
+  test(`legacy browser format ${sourceVersion} resumes, saves in the current format and keeps original bytes`, async ({
     page,
   }) => {
     const project = blank(`Legacy migration ${Date.now()}`);
@@ -49,13 +48,6 @@ for (const sourceVersion of [1, 2, 3, 4, 5, 6, 7, 8, 9, PROJECT_FORMAT_VERSION -
       { raw, key: sourceKey },
     );
     await page.goto("/");
-    await expect(page.locator(".statusbar")).toContainText("0 parts");
-    await page
-      .getByRole("button", { name: "Open project", exact: true })
-      .click();
-    await page
-      .getByRole("button", { name: /Resume previous browser draft/ })
-      .click();
     await expect(
       page.getByRole("heading", { name: project.name, exact: true }),
     ).toBeVisible();
@@ -93,7 +85,8 @@ test("an unreadable future browser draft remains downloadable after creating a n
     { key: currentKey, raw },
   );
   await page.goto("/");
-  await addFramingLumber(page);
+  await page.getByRole("button", { name: "Open project", exact: true }).click();
+  await page.getByRole("button", { name: "New project", exact: true }).click();
   await stableDraft(page);
   await page.getByRole("button", { name: "Open project", exact: true }).click();
   await page.getByText(/Preserved browser drafts/).click();
@@ -201,9 +194,13 @@ test("an earlier saved revision opens and saves as a copy while both original an
     expect(revision.ok()).toBeTruthy();
     expect((await revision.json()).project.pieces).toEqual(cut.pieces);
     expect((await request.get(`${url}/revisions/1e0`)).status()).toBe(400);
+    const unsaved = blank("Unsaved browser design");
+    unsaved.pieces.push(part("Unsaved board", "stud", [1.5, 24, 3.5], [0, 12, 0], unsaved.steps[0].id, "Draft"));
+    await page.addInitScript(({ key, project }) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ project, revision: 0 }));
+    }, { key: currentKey, project: unsaved });
     await page.goto("/");
-    await addFramingLumber(page);
-    const unsaved = await stableDraft(page);
+    await expect(page.getByRole("heading", { name: unsaved.name, exact: true })).toBeVisible();
     const openLibrary = page.getByRole("button", { name: "Open project", exact: true });
     await openLibrary.click();
     await expect(page.locator(`[data-earlier-saves-for="${initial.id}"] summary`)).toHaveText("Earlier saves · 1");

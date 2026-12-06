@@ -11,9 +11,10 @@ test.use({
 
 async function openStudies(page: Page) {
   await page.goto("/");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
   await page
-    .getByRole("button", { name: "Explore whole builds", exact: true })
+    .getByRole("button", { name: "Browse example builds", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toContainText("Explore whole builds.");
 }

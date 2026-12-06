@@ -161,10 +161,6 @@ test("cut operations produce a tool checklist and reviewed models persist into t
     page.getByText("Saved to library", { exact: true }),
   ).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Open project", exact: true }).click();
-  await page
-    .getByRole("button", { name: /Resume previous browser draft/ })
-    .click();
   await page.getByRole("button", { name: "Tools", exact: true }).click();
   await expect(
     page.getByRole("checkbox", { name: "Reviewed DWE575SB", exact: true }),
@@ -277,10 +273,6 @@ test("reviewed hand tools cover narrow functions with real sources and retired o
     page.getByText("Saved to library", { exact: true }),
   ).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Open project", exact: true }).click();
-  await page
-    .getByRole("button", { name: /Resume previous browser draft/ })
-    .click();
   await page.getByRole("button", { name: "Tools", exact: true }).click();
   await expect(
     page.getByRole("checkbox", { name: "Reviewed E3-16S", exact: true }),

@@ -152,20 +152,24 @@ function cabinetDoorTests(project: Project, plans: MotionPlan[]) {
   ];
 }
 
-export function previewCabinetDoors(project: Project, fields: CabinetDoorsInput) {
+export function previewCabinetDoors(project: Project, fields: CabinetDoorsInput, cabinetLabel?: string) {
   const input = cabinetDoorsInputSchema.parse(fields);
   if (project.sections.some(({ cabinetDoors }) => cabinetDoors && input.frameIds.every((id) => cabinetDoors.frameIds.includes(id))))
     throw Error("This opening already has fitted doors. Remove their section before fitting a new set.");
   const layout = doorLayout(project, input);
-  const label = input.leaves === "pair" ? "Inset cabinet doors" : "Inset cabinet door";
-  const task = step(`Fit ${label.toLowerCase()}`);
+  const leafLabel = input.leaves === "pair" ? "Inset cabinet doors" : "Inset cabinet door";
+  const label = cabinetLabel ? `${cabinetLabel} · Door` : leafLabel;
+  const task = step(cabinetLabel ? `Fit the door on ${cabinetLabel.toLowerCase()}` : `Fit ${label.toLowerCase()}`);
   const leaves: Piece[] = layout.geometry.map(({ side, position, rotation, size }) => ({
-    ...part(`Cabinet door · ${side}`, input.stock, size, position, task.id, label, rotation),
+    ...part(cabinetLabel ? `${cabinetLabel} · Door` : `Cabinet door · ${side}`, input.stock, size, position, task.id, label, rotation),
     designRole: `cabinet-inset-door-${side}`,
     stockLengthAxis: 1 as const,
   }));
-  const pulls = layout.geometry.flatMap(({ side, handle }, index) =>
-    handle ? [cabinetPullPiece(leaves[index], side, handle)] : []);
+  const pulls = layout.geometry.flatMap(({ side, handle }, index) => {
+    if (!handle) return [];
+    const pull = cabinetPullPiece(leaves[index], side, handle);
+    return [cabinetLabel ? { ...pull, name: `${cabinetLabel} · Door pull` } : pull];
+  });
   const pieces = [...leaves, ...pulls];
   let next: Project = { ...project, pieces: [...project.pieces, ...pieces], steps: [...project.steps, task], guideFingerprint: null };
   if (input.banding) {

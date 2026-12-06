@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { Matrix4, Vector3 } from "three";
@@ -198,7 +199,7 @@ async function assertFramed(
   return telemetry;
 }
 async function start(page: Page, sectionId: string) {
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("combobox", { name: "Current section", exact: true })
     .selectOption(sectionId);

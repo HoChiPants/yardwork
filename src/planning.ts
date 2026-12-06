@@ -1,4 +1,4 @@
-import { blank, uid, type Project, type V3 } from "./model";
+import { blank, material, uid, type Project, type V3 } from "./model";
 import { bounds } from "./engine";
 import {
   ideaPlanSchema,
@@ -24,6 +24,7 @@ import {
   appendIdeaPlan,
   editFurniturePlan,
   furnitureMeasurements,
+  dimensionPairs,
   isAddition,
   referencedFamily,
   ambiguousShelfReference,
@@ -39,12 +40,15 @@ import {
   widthAppliesToEach,
 } from "./ideaEdits";
 import { localStructureIdea } from "./structureIdeas";
+import { chickenCoopPlan, coopFeatureRequest } from "./coopPlanning";
 import { groundUnsupportedPlan } from "./unsupportedIntent";
 import { carryPlacementQuestions, refinePlacement } from "./placementEdits";
 import { localDimensionEditPlan } from "./relativeIdeaResize";
 import { localSeatLayoutPlan } from "./seatLayoutEdits";
 import { localSeatFeaturePlan } from "./seatFeatureEdits";
 import { assembleCompoundIdea, componentRequest, compoundIdeaRequest } from "./compositeIdea";
+import { binShelfFitText, sizeBinShelving } from "./binShelving";
+import { shelfBinsSchema } from "./recipeSchemas";
 
 function placeLocalPlan(plan: IdeaPlan, request: PlannerRequest): IdeaPlan {
   if (!plan.modules.length || !request.existingSections?.length) return plan;
@@ -106,6 +110,13 @@ export function localPlacementPlan(request: PlannerRequest): IdeaPlan | null {
 
 export function workspacePlanningResult(request: PlannerRequest) {
   if (compoundIdeaRequest(request)) return null;
+  if (coopFeatureRequest(request) && !groundUnsupportedPlan(request)) {
+    const plan = chickenCoopPlan(request);
+    return { plan: ideaPlanSchema.parse(groundUnsupportedPlan(request, plan) ?? plan),
+      provider: "Coop layout", message: "Review the coop layout before applying." };
+  }
+  const binShelf = binShelfPlan(request);
+  if (binShelf) return { plan: ideaPlanSchema.parse(binShelf), provider: "Storage-bin sizing", message: "Review the bin openings before applying." };
   const shelves = editCaseworkShelfCount(request.previousPlan, request.prompt, true);
   if (shelves) return {
     plan: ideaPlanSchema.parse(groundUnsupportedPlan(request, shelves) ?? shelves),
@@ -128,10 +139,56 @@ export function workspacePlanningResult(request: PlannerRequest) {
     message: "Review the requested seat changes and resulting fit before applying.",
   };
   const resize = localDimensionEditPlan(request);
+  if (!resize && referencedFamily(request.prompt, request.previousPlan) === "chicken-coop" && !groundUnsupportedPlan(request))
+    return { plan: localIdeaPlanWithoutWorkspace(request), provider: "Coop layout", message: "Review the layout and the open build details." };
   return resize ? {
     plan: resize, provider: "Workspace dimensions",
     message: "Review the requested dimensions and resulting fit before applying.",
   } : null;
+}
+
+function binShelfPlan({ prompt, previousPlan, existingSections, workZone }: PlannerRequest): IdeaPlan | null {
+  const text = normalizeIdeaText(prompt);
+  const binFields = /\b(?:bin|tote) (?:width|depth|height|count|clearance)\b/;
+  const candidates = previousPlan?.modules.filter(({ kind }) => kind === "shelf") ?? [];
+  const current = candidates.length === 1 ? candidates[0] : undefined;
+  const initial = /\bgarage\b/.test(text) && mentionedFamily(text) === "shelf" && /\b(?:bins?|totes?)\b/.test(text);
+  if ((!initial && !binFields.test(text)) || (previousPlan && !current)) return null;
+  const latest = (labels: string) => text.split(/\n/).reverse().map((line) => namedMeasurement(line, labels)).find(Boolean);
+  const inches = (labels: string) => latest(labels)?.inches;
+  const binField = (field: "width" | "depth" | "height" | "clearance", labels: string) => {
+    const measured = latest(labels);
+    return measured ? measured.inches ?? undefined : current?.bins?.[field];
+  };
+  const count = [...text.matchAll(/\b(?:bin|tote) count\s*(?:is|to|:|=)?\s*(\d+)\b|\b(\d+)\s+(?:(?:storage|plastic)\s+)?(?:bins|totes)\b/g)].at(-1);
+  const input = {
+    width: binField("width", "(?:bin|tote) width"),
+    depth: binField("depth", "(?:bin|tote) depth"),
+    height: binField("height", "(?:bin|tote) height"),
+    count: count ? Number(count[1] ?? count[2]) : current?.bins?.count,
+    clearance: binField("clearance", "(?:bin|tote|handling|pull-out) clearance"),
+  };
+  const title = previousPlan?.title ?? "Garage bin shelving";
+  const question = (message: string): IdeaPlan => ({
+    title, assumptions: [], suggestions: [], modules: [], structures: [],
+    summary: "Size the shelving around the bins you need to reach.", questions: [message],
+  });
+  const missing = Object.entries(input).filter(([, value]) => value === undefined).map(([field]) => `bin ${field}`);
+  if (missing.length) return question(`What are the ${missing.join(", ")}? Include units with each measurement, for example “bin width 16 in, bin depth 20 in, bin height 12 in, bin count 4, bin clearance 1 in.”`);
+  const bins = shelfBinsSchema.safeParse(input);
+  if (!bins.success) return question("Enter positive bin dimensions, a bin count from 1 to 60 and handling clearance from 0 to 12 inches.");
+  const dimensions = { width: inches("(?:shelf|shelving|overall|outside) width"), height: inches("(?:shelf|shelving|overall|outside) height"),
+    depth: inches("(?:shelf|shelving|overall|outside) depth") };
+  const module: PlanModule = sizeBinShelving({
+    ...(current ?? { kind: "shelf", name: "Garage bin shelving", position: [0, 0, 0], yaw: 0,
+      frameMaterial: "stud", panelMaterial: "plywood", backHeight: 0, storage: false, openingLid: false, lidOpen: false, levels: 2 }),
+    width: dimensions.width ?? current?.width ?? Math.min(workZone?.width ?? 48, 48),
+    height: dimensions.height ?? current?.height ?? Math.min(workZone?.height ?? 60, 60),
+    depth: dimensions.depth ?? current?.depth ?? 16, shelfRails: true, bins: bins.data,
+  }, bins.data, dimensions.depth == null && (!current?.bins || input.depth !== current.bins.depth || input.clearance !== current.bins.clearance));
+  const plan = { ...(previousPlan ?? question("")), questions: [], summary: binShelfFitText(module, bins.data),
+    modules: previousPlan ? previousPlan.modules.map((entry) => entry === current ? module : entry) : [module] };
+  return previousPlan ? plan : placeLocalPlan(plan, { prompt, existingSections, workZone });
 }
 
 /** Local presets are deliberately disclosed, not represented as language-model inference. */
@@ -144,6 +201,10 @@ export function localIdeaPlan(request: PlannerRequest): IdeaPlan {
   if (boundary) return ideaPlanSchema.parse(boundary);
   const workspace = workspacePlanningResult(request);
   if (workspace) return workspace.plan;
+  return localIdeaPlanWithoutWorkspace(request);
+}
+
+function localIdeaPlanWithoutWorkspace(request: PlannerRequest): IdeaPlan {
   const proposed = { ...localSupportedIdeaPlan(request) };
   delete proposed.placementChanges;
   return ideaPlanSchema.parse(
@@ -291,7 +352,7 @@ function localSupportedIdeaPlan(request: PlannerRequest): IdeaPlan {
   const zone = request.workZone,
     kind: PlanModule["kind"] | undefined =
       family &&
-      !["greenhouse", "sauna", "closet-insert", "casework-shelves"].includes(
+      !["greenhouse", "sauna", "closet-insert", "casework-shelves", "chicken-coop"].includes(
         family,
       )
         ? (family as PlanModule["kind"])
@@ -314,10 +375,9 @@ function localSupportedIdeaPlan(request: PlannerRequest): IdeaPlan {
     });
   const named = (labels: string) =>
     namedMeasurement(text, labels)?.inches ?? undefined;
-  const pair = text.match(
-    /(\d+(?:\.\d+)?)\s*(ft|feet|in|inches)?\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)\s*(ft|feet|in|inches)?/,
-  );
-  if (pair && !pair[2] && !pair[4])
+  const pairs = dimensionPairs(text);
+  const pair = pairs[0];
+  if (pair && !pair.inches)
     return ideaPlanSchema.parse({
       title: "Confirm the measurement units",
       summary:
@@ -328,13 +388,24 @@ function localSupportedIdeaPlan(request: PlannerRequest): IdeaPlan {
       modules: [],
       structures: [],
     });
-  const pairUnit = pair?.[4] ?? pair?.[2] ?? "ft";
-  const pairW = pair
-    ? Number(pair[1]) * (/^in/.test(pair[2] ?? pairUnit) ? 1 : 12)
+  const [pairW, pairD] = pair?.inches ?? [];
+  const containerClause = /\b(?:for|to hold|holds)\b[^.!?]*?\b(?:containers?|bins?|totes?|baskets?)\b/.exec(text);
+  const containerPair = kind === "shelf" && containerClause && pair && pair.index < containerClause.index
+    ? pairs.find((size) => size.index > containerClause.index)
     : undefined;
-  const pairD = pair
-    ? Number(pair[3]) * (/^in/.test(pairUnit) ? 1 : 12)
-    : undefined;
+  if (containerPair && !containerPair.inches)
+    return ideaPlanSchema.parse({
+      title: "Confirm container dimensions",
+      summary: "The shelving dimensions are set. The container pair still needs a unit.",
+      assumptions: [],
+      questions: ["Are the container dimensions in inches or feet?"],
+      suggestions: [],
+      modules: [],
+      structures: [],
+    });
+  const containerSize = containerPair?.inches;
+  const [, postDepth] = [...material("stud").size].sort((a, b) => a - b);
+  const containerShelfDepth = containerSize ? containerSize[1]! + 2 * postDepth + 1 : undefined;
   const lShape =
     kind === "bench" && requestsBanquetteReturn(text);
   const seating = kind === "bench" ? requestedSeatingSections(text) : undefined;
@@ -344,8 +415,8 @@ function localSupportedIdeaPlan(request: PlannerRequest): IdeaPlan {
     : named(widthLabels)) ?? pairW ?? (kind === "bench" ? inlineSeatRunWidth(text) : undefined);
   const seatedWidth = seating?.widthEach === undefined ? undefined : seating.widthEach * sectionCount;
   const suppliedD =
-    named("deep|depth|seat depth") ?? (!lShape ? pairD : undefined);
-  const suppliedH = named("seat height|high|height|tall") ?? undefined;
+    named("deep|depth|seat depth") ?? containerShelfDepth ?? (!lShape ? pairD : undefined);
+  const suppliedH = named("seat height|high|height|tall") ?? (containerSize ? pairD : undefined);
   if (request.previousPlan?.modules.length)
     return ideaPlanSchema.parse(editFurniturePlan(request.previousPlan, text));
   const defaults = {
@@ -374,6 +445,11 @@ function localSupportedIdeaPlan(request: PlannerRequest): IdeaPlan {
     assumptions.push(
       `Provisional ${kind === "bench" ? "finished seat" : "overall"} height: ${height} in. Confirm before cutting.`,
     );
+  if (containerSize) {
+    assumptions.push(
+      `I read the shelf pair as width × height and the container pair as width × depth. The preview is ${width} in wide × ${height} in tall × ${depth} in deep. Check the actual container height, depth and door swing before cutting.`,
+    );
+  }
   const seat = kind === "bench" ? requestedSeatFeatures(text) : null;
   const backHeight = seat && !seat.noBack ? 16 : 0;
   if (backHeight)

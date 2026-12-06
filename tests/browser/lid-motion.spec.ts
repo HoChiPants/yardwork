@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { blank, part, projectSchema, uid, type Project } from "../../src/model";
@@ -92,7 +93,7 @@ async function load(page: Page, project: Project) {
   return draft(page, (actual) => actual.name.startsWith(project.name));
 }
 async function openLidPanel(page: Page, sectionId: string) {
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("combobox", { name: "Current section", exact: true })
     .selectOption(sectionId);
@@ -362,7 +363,7 @@ test("temporary lid review catches a midpoint-only obstruction and scrubbing pre
   await secondPanel
     .getByRole("button", { name: "Review lid travel", exact: true })
     .click();
-  await page.getByRole("button", { name: "Part", exact: true }).click();
+  await page.getByRole("button", { name: "Checks", exact: true }).click();
   await expect(scene).toHaveCount(0);
   expect(await editable(page)).toEqual(before);
   expect(plannerRequests).toBe(0);
@@ -488,7 +489,7 @@ test("preparation opens the affected banquette lid at the intermediate collision
   await expect(scene).toHaveCount(0);
   await expect(page.locator(".build-preparation-print")).toContainText("Lid interference");
   expect(await editable(page)).toEqual(before);
-  await page.getByRole("button", { name: "Part", exact: true }).click();
+  await page.getByRole("button", { name: "Checks", exact: true }).click();
   await expect(page.locator(".build-preparation-print")).not.toContainText("Lid interference");
   await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
   await expect(page.locator(".build-preparation-print")).toContainText("Lid interference");

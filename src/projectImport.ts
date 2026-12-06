@@ -1,6 +1,6 @@
 import { unzipSync } from "fflate";
 import { rekeyGuidePlacements } from "./guidePlacement";
-import { projectSchema, uid, type Project } from "./model";
+import { currentProjectSchema, projectSchema, uid, type Project } from "./model";
 import { PROJECT_FORMAT_VERSION } from "./projectVersion";
 
 const mb = 1024 * 1024;
@@ -9,6 +9,7 @@ const maxBatchBytes = 32 * mb;
 const maxFiles = 32;
 const zipName = /\.zip$/i;
 const jsonName = /\.json$/i;
+const importSuffix = " · imported";
 
 export type ImportCandidate = {
   source: string;
@@ -54,10 +55,10 @@ export async function readProjectImports(files: readonly File[]): Promise<Projec
     }
     const original = parsed.data;
     const project = rekeyGuidePlacements(original, uid());
-    review.candidates.push({
-      source,
-      project: { ...project, name: `${original.name.slice(0, 108)} · imported` },
-    });
+    const label = original.name + importSuffix;
+    const name = !original.name.endsWith(importSuffix) && currentProjectSchema.shape.name.safeParse(label).success
+      ? label : original.name;
+    review.candidates.push({ source, project: { ...project, name } });
   };
   for (const file of files) {
     try {

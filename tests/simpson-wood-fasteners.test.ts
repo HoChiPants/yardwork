@@ -208,8 +208,11 @@ test("original GRK object content and factory default remain exact", () => {
   };
   for (const [id, hash] of Object.entries(expected)) {
     const product = getWoodFastenerProduct(id)!;
+    const { nominalHeadDiameter, countersinkingHead, ...original } = product;
+    assert.equal(nominalHeadDiameter, id === "grk-r4-103101" ? 0.329 : undefined);
+    assert.equal(countersinkingHead, id === "grk-r4-103101" ? true : undefined);
     assert.equal(
-      createHash("sha256").update(JSON.stringify(product)).digest("hex"),
+      createHash("sha256").update(JSON.stringify(original)).digest("hex"),
       hash,
     );
     assert.ok(

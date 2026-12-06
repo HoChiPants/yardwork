@@ -15,10 +15,11 @@ import type { AttachmentReview } from "./attachments";
 import type { RestraintReview } from "./restraints";
 import { connectorReviews, type ConnectorReview } from "./connectors";
 import { formatGlueArea, modeledGluePlan } from "./woodGlueFaces";
+import { reviewPartitions } from "./partitionFraming";
 
 /** Evidence about saved intent only. No state represents installed or load-approved work. */
 export type ConnectionIntentKind =
-  "legacy-joint" | "wood-fastener" | "lid-hinge" | "shelf-pin" | "restraint" | "angle-connector" | "wood-glue";
+  "legacy-joint" | "wood-fastener" | "lid-hinge" | "shelf-pin" | "restraint" | "angle-connector" | "wood-glue" | "partition-nailing";
 export type ConnectionPurpose =
   "assembly" | "lid-mounting" | "shelf-support" | "external-restraint";
 export type ConnectionIntentState =
@@ -272,7 +273,7 @@ export function connectionCoverage(
       row.coveragePieceIds.some((id) => byPart.has(id)) &&
       !excluded(row.state) &&
       row.state !== "started" &&
-      (row.explicitLocationCount > 0 || row.kind === "legacy-joint");
+      (row.explicitLocationCount > 0 || row.kind === "legacy-joint" || row.kind === "partition-nailing");
     intents.push(row);
   };
   const base = (
@@ -304,6 +305,20 @@ export function connectionCoverage(
     external: null as ConnectionIntent["external"],
   });
   const bounds = new Map<string, ReturnType<typeof legacyBounds>>();
+  const partitionPlans = new Set(project.sections.filter(({ partitionNailing }) => partitionNailing).map(({ id }) => id));
+  if (partitionPlans.size) {
+    for (const { section, nailing, joints } of reviewPartitions(project, partitionPlans)) {
+      if (nailing !== "current") continue;
+      for (const { studId, plateId } of joints) {
+        const label = `Stud-to-plate nails/${labels.get(studId) ?? studId} to ${labels.get(plateId) ?? plateId}`;
+        const row = base("partition-nailing", "assembly", section.id, `${studId}/${plateId}`, label, section.name, [studId, plateId]);
+        row.explicitLocationCount = 0;
+        row.sourceState = "schedule-recorded";
+        row.stepId = preparationStep("partition-nailing", section.id, studId);
+        append(row);
+      }
+    }
+  }
   const partBounds = (piece: Piece) => {
     if (!bounds.has(piece.id)) bounds.set(piece.id, legacyBounds(piece));
     return bounds.get(piece.id)!;

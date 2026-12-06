@@ -4,7 +4,7 @@ import type { V3 } from "./model";
 export type BuildFamily =
   PlanModule["kind"] | IdeaPlan["structures"][number]["kind"];
 const familyPattern =
-  /\b((?:all[- ]plywood|plywood|panel(?:[- ](?:built|based))?|casework)[ -]+(?:bookcases?|bookshelves|bookshelf|shelves|shelf|shelving)|(?:bookcases?|bookshelves|bookshelf|shelves|shelf|shelving)\s+(?:built|made|constructed)\s+(?:entirely\s+)?(?:of|from|with)\s+(?:plywood|panels?)|panel[ -]casework|casework(?:-shelves)?|workbenches|workbench|worktables?|banquettes?|benches|bench|seating|seats?|cabinetry|cabinets?|cupboards?|bookshelves|bookshelf|shelves|shelf|shelving|bookcases?|frames?|boxes|box|green\s?houses?|saunas?|closets?)\b/g;
+  /\b((?:all[- ]plywood|plywood|panel(?:[- ](?:built|based))?|casework)[ -]+(?:bookcases?|bookshelves|bookshelf|shelves|shelf|shelving)|(?:bookcases?|bookshelves|bookshelf|shelves|shelf|shelving)\s+(?:built|made|constructed)\s+(?:entirely\s+)?(?:of|from|with)\s+(?:plywood|panels?)|panel[ -]casework|casework(?:-shelves)?|workbenches|workbench|worktables?|banquettes?|benches|bench|seating|seats?|cabinetry|cabinets?|cupboards?|bookshelves|bookshelf|shelves|shelf|shelving|bookcases?|frames?|boxes|box|green\s?houses?|saunas?|closets?|(?:(?:chicken|hen|poultry)[ -])?coops?|hen[ -]?houses?)\b/g;
 export function normalizeIdeaText(input: string) {
   const ones: Record<string, number> = {
       one: 1,
@@ -47,7 +47,8 @@ export function normalizeIdeaText(input: string) {
       /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen)\b/g,
       (w) => String(ones[w]),
     )
-    .replace(/(\d)-(foot|feet|ft|inch|inches|in)\b/g, "$1 $2");
+    .replace(/(\d)-(foot|feet|ft|inch|inches|in)\b/g, "$1 $2")
+    .replace(/(\d\s+(?:foot|feet|ft|inch|inches|in))-(?=[a-z])/g, "$1 ");
 }
 export function requestsBanquetteReturn(input: string) {
   const text = input.toLowerCase().replace(
@@ -87,6 +88,7 @@ export function mentionedFamily(input: string): BuildFamily | undefined {
   if (/green/.test(word)) return "greenhouse";
   if (/^sauna/.test(word)) return "sauna";
   if (/^closet/.test(word)) return "closet-insert";
+  if (/coop|hen[ -]?house/.test(word)) return "chicken-coop";
   return "frame";
 }
 /** A saved casework family stays casework when a follow-up simply calls it shelves. */
@@ -271,7 +273,7 @@ function numberValue(raw: string) {
   }, 0);
 }
 
-function measuredInches(match: RegExpMatchArray, offset = 1) {
+function measuredInches(match: readonly string[], offset = 1) {
   const value = numberValue(match[offset]), unit = match[offset + 1];
   const extra = match[offset + 2] ? numberValue(match[offset + 2]) : 0;
   const inches = unit
@@ -281,6 +283,62 @@ function measuredInches(match: RegExpMatchArray, offset = 1) {
     throw Error("Enter a finite measurement with a nonzero fraction denominator.");
   return inches;
 }
+const pairUnit = "(?:feet|foot|ft|inches|inch|in(?!\\s+(?:feet|foot|ft|inches|inch)\\b))(?![a-z])|[′'″\"]";
+const dimensionPair = new RegExp(
+  `(?<![\\w.])(${numeric})\\s*(${pairUnit})?\\s*(?:x|×|by)\\s*(${numeric})(?![\\d.])(?:\\s*(${pairUnit}))?`,
+  "g",
+);
+export function dimensionPairs(text: string) {
+  return [...text.matchAll(dimensionPair)].map((match) => {
+    const [raw, first, firstUnit, second, secondUnit] = match;
+    const a = firstUnit ?? secondUnit;
+    const b = secondUnit ?? firstUnit;
+    const values = [numberValue(first), numberValue(second)] as const;
+    const inches = a && b
+      ? [measuredInches(["", first, a]), measuredInches(["", second, b])] as const
+      : null;
+    return { raw, index: match.index!, values, inches };
+  });
+}
+
+const unitConfirmation = "(feet|foot|ft|inches|inch|in)";
+const asUnit = (unit: string) => /^in/.test(unit) ? "in" : "ft";
+
+export function resolveDimensionUnitReply(request: string, answer: string) {
+  const text = normalizeIdeaText(answer).trim().replace(/[.!?]+$/, "");
+  const clauses = text.split(/\s*[,;]\s*|\s+and\s+(?=(?:the\s+)?\d)/);
+  const bySize = new Map<string, string>();
+  const scoped = clauses.every((clause) => {
+    const pair = dimensionPairs(clause)[0];
+    if (!pair || !/^(?:the\s+)?$/.test(clause.slice(0, pair.index))) return false;
+    const tail = clause.slice(pair.index + pair.raw.length).trim();
+    const named = tail.match(new RegExp(`^(?:measurements? )?(?:are|is|were|was|should be)?\\s*(?:in )?${unitConfirmation}(?: (?:as well|too))?$`));
+    if (!named) return false;
+    bySize.set(pair.values.join("/"), asUnit(named[1]));
+    return true;
+  });
+  const general = text.match(new RegExp(`^(?:yes[, ]+)?(?:(?:both|all(?: (?:the )?(?:sizes|measurements|dimensions))?|the (?:sizes|measurements|dimensions)|they)(?: are| were)? |they['’]re )?(?:in )?${unitConfirmation}$`));
+  if (!scoped && !general) return null;
+
+  // Older drafts may already contain repeated answers. Keep the design request
+  // and its other details while dropping those redundant reference pairs.
+  const lines = request.split("\n").filter((line, index) =>
+    index === 0 || !/^(?:the\s+)?\d[\d.]*\s*(?:by|x|×)\s*\d[\d.]*\s+(?:are|is|were|was)\s+(?:in\s+)?(?:feet|foot|ft|inches|inch|in)\b/i.test(line.trim()));
+  const previous = normalizeIdeaText(lines.join("\n"));
+  let revised = previous;
+  let matched = false;
+  for (const pair of dimensionPairs(previous).reverse()) {
+    const unit = scoped ? bySize.get(pair.values.join("/")) : asUnit(general![1]);
+    if (!unit) continue;
+    matched = true;
+    if (!pair.inches || scoped) {
+      const [a, b] = pair.values;
+      revised = `${revised.slice(0, pair.index)}${a} ${unit} by ${b} ${unit}${revised.slice(pair.index + pair.raw.length)}`;
+    }
+  }
+  return matched ? revised : null;
+}
+
 /** A single shared inch conversion. A bare measurement has no invented unit. */
 export function namedMeasurement(
   input: string,

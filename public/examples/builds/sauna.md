@@ -654,6 +654,7 @@ No tool models have been reviewed for this project; required capabilities remain
 
 ### Derived process checklist
 - Measure and mark dimensions — REQUIRED — UNKNOWN.
+  - Used in Sauna: Dry-fit the sauna exterior frames, Sauna: Check the sauna rough opening, Sauna: Dry-fit the ceiling framing.
   - Why: Lay out and dry-fit Sauna exterior framing · bottom plate. (piece a3ccab3b-01ac-43f4-837e-9e10366e142e).
   - Why: Lay out and dry-fit Sauna exterior framing · top plate. (piece c1092f5b-a046-4051-b287-546d27928acf).
   - Why: Lay out and dry-fit Sauna exterior framing · stud. (piece 31c3dfc9-970a-460a-bf78-fc720566eeda).
@@ -748,6 +749,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Cut P046 · Sauna ceiling framing · ceiling joist from 2 × 4 framing lumber. (piece 2adc627c-0963-42dc-8349-abad8fd4e1fa).
   - Operation check: Confirm real clearances, stock measurements, and tool accuracy.
 - Check square and layout angles — REQUIRED — UNKNOWN.
+  - Used in Sauna: Dry-fit the sauna exterior frames, Sauna: Check the sauna rough opening, Sauna: Dry-fit the ceiling framing.
   - Why: Lay out and dry-fit Sauna exterior framing · bottom plate. (piece a3ccab3b-01ac-43f4-837e-9e10366e142e).
   - Why: Lay out and dry-fit Sauna exterior framing · top plate. (piece c1092f5b-a046-4051-b287-546d27928acf).
   - Why: Lay out and dry-fit Sauna exterior framing · stud. (piece 31c3dfc9-970a-460a-bf78-fc720566eeda).
@@ -796,6 +798,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Lay out and dry-fit Sauna ceiling framing · ceiling joist. (piece 2adc627c-0963-42dc-8349-abad8fd4e1fa).
   - Operation check: Check actual frame angles during dry fitting; a rectangle in the model is not proof the build is square.
 - Secure workpieces with clamps or a suitable fixture — REQUIRED — UNKNOWN.
+  - Used in Sauna: Dry-fit the sauna exterior frames, Sauna: Check the sauna rough opening, Sauna: Dry-fit the ceiling framing.
   - Why: Lay out and dry-fit Sauna exterior framing · bottom plate. (piece a3ccab3b-01ac-43f4-837e-9e10366e142e).
   - Why: Lay out and dry-fit Sauna exterior framing · top plate. (piece c1092f5b-a046-4051-b287-546d27928acf).
   - Why: Lay out and dry-fit Sauna exterior framing · stud. (piece 31c3dfc9-970a-460a-bf78-fc720566eeda).
@@ -892,6 +895,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Cut stock to length — CONDITIONAL — UNKNOWN.
   - Condition: The modeled part is smaller than its stock length; verify its cutting orientation and schedule.
+  - Used in Sauna: Dry-fit the sauna exterior frames, Sauna: Check the sauna rough opening, Sauna: Dry-fit the ceiling framing.
   - Why: Cut P001 · Sauna exterior framing · bottom plate from 2 × 4 framing lumber. (piece a3ccab3b-01ac-43f4-837e-9e10366e142e).
   - Why: Cut P002 · Sauna exterior framing · top plate from 2 × 4 framing lumber. (piece c1092f5b-a046-4051-b287-546d27928acf).
   - Why: Cut P003 · Sauna exterior framing · stud from 2 × 4 framing lumber. (piece 31c3dfc9-970a-460a-bf78-fc720566eeda).
@@ -941,6 +945,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Operation check: Check blade, stock size, supported cutting setup, and the selected saw's documented capacity. No saw model or blade is automatically selected.
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Eye protection appropriate to the operation — REQUIRED — UNKNOWN.
+  - Used in Sauna: Dry-fit the sauna exterior frames, Sauna: Check the sauna rough opening, Sauna: Dry-fit the ceiling framing.
   - Why: Cut P001 · Sauna exterior framing · bottom plate from 2 × 4 framing lumber. (piece a3ccab3b-01ac-43f4-837e-9e10366e142e).
   - Why: Cut P002 · Sauna exterior framing · top plate from 2 × 4 framing lumber. (piece c1092f5b-a046-4051-b287-546d27928acf).
   - Why: Cut P003 · Sauna exterior framing · stud from 2 × 4 framing lumber. (piece 31c3dfc9-970a-460a-bf78-fc720566eeda).
@@ -991,6 +996,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Hearing protection for powered operations — CONDITIONAL — UNKNOWN.
   - Condition: When using powered cutting tools, according to their instructions and exposure conditions.
+  - Used in Sauna: Dry-fit the sauna exterior frames, Sauna: Check the sauna rough opening, Sauna: Dry-fit the ceiling framing.
   - Why: Cut P001 · Sauna exterior framing · bottom plate from 2 × 4 framing lumber. (piece a3ccab3b-01ac-43f4-837e-9e10366e142e).
   - Why: Cut P002 · Sauna exterior framing · top plate from 2 × 4 framing lumber. (piece c1092f5b-a046-4051-b287-546d27928acf).
   - Why: Cut P003 · Sauna exterior framing · stud from 2 × 4 framing lumber. (piece 31c3dfc9-970a-460a-bf78-fc720566eeda).
@@ -1041,6 +1047,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Dust control and appropriate respiratory protection — CONDITIONAL — UNKNOWN.
   - Condition: When cutting creates dust; check the material, extraction setup, and exposure conditions.
+  - Used in Sauna: Dry-fit the sauna exterior frames, Sauna: Check the sauna rough opening, Sauna: Dry-fit the ceiling framing.
   - Why: Cut P001 · Sauna exterior framing · bottom plate from 2 × 4 framing lumber. (piece a3ccab3b-01ac-43f4-837e-9e10366e142e).
   - Why: Cut P002 · Sauna exterior framing · top plate from 2 × 4 framing lumber. (piece c1092f5b-a046-4051-b287-546d27928acf).
   - Why: Cut P003 · Sauna exterior framing · stud from 2 × 4 framing lumber. (piece 31c3dfc9-970a-460a-bf78-fc720566eeda).

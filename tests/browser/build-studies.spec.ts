@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { addFramingLumber } from "../helpers/materialPlacement";
 import { CURRENT_DRAFT_KEY, PREVIOUS_DRAFT_KEY } from "../../src/drafts";
 import { test, expect, type Page } from "@playwright/test";
@@ -27,7 +28,7 @@ test("the Home Depot sauna package checks body placement and exports the correct
   await page.goto("/");
   await page.getByRole("button", { name: "Import a plan", exact: true }).click();
   await page.locator("input[type=file]").setInputFiles("public/examples/builds/sauna.yardwork.json");
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   const heading = page.getByText("Plan sauna heater clearance", { exact: true });
   const heater = heading.locator("..");
   await heading.click();
@@ -172,7 +173,7 @@ async function draft(page: Page): Promise<Project | null> {
 async function openStudies(page: Page) {
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
   await page
-    .getByRole("button", { name: "Explore whole builds", exact: true })
+    .getByRole("button", { name: "Browse example builds", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toContainText("Explore whole builds.");
 }
@@ -1006,7 +1007,7 @@ test("a sourced sauna bench updates heater and doorway clearance as it moves", a
     page.getByRole("link", { name: "View at Cedarbrook", exact: true }),
   ).toHaveAttribute("href", long.url);
   await expect(page.getByText("1 kit · 1 part", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   const heaterTitle = page.getByText("Plan sauna heater clearance", {
     exact: true,
   });
@@ -1057,7 +1058,7 @@ test("a sourced sauna bench updates heater and doorway clearance as it moves", a
         (await draft(page))?.pieces.find((p) => p.id === bench.id)?.position[2],
     )
     .toBe(-17);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await heaterTitle.click();
   await expect(
     heaterPanel.getByText(

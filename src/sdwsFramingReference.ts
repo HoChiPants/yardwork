@@ -4,11 +4,18 @@ export const sdwsFramingReview = {
     "https://www.strongtie.com/strongdrive_exteriorwoodscrews/sdws-q_screw/p/strong-drive-sdws-framing-screw",
   report: "https://forms.iapmo.org/ues_reports/reports/er_0192.pdf",
   reportRevision:
-    "IAPMO UES ER-192 revised February 10, 2026 · valid through February 28, 2027",
+    "IAPMO UES ER-192 revised November 10, 2026 · valid through February 28, 2027",
   historical:
     "https://images.thdstatic.com/catalog/pdfImages/a2/a23015d2-a2a5-4319-84f1-2668f6f6ee54.pdf",
   drive: "T25",
 } as const;
+
+export const sdwsStrengthReport = { url: sdwsFramingReview.report, version: "IAPMO UES ER-192 · November 10, 2026", validThrough: "2027-02-28" } as const;
+export const isSdwsReportCurrent = (now: number) => now <= Date.parse(`${sdwsStrengthReport.validThrough}T23:59:59.999Z`);
+export const sdwsLateralSpacing = { inRow: 2, betweenRows: 1, stagger: 7 / 16 } as const;
+export const sdwsWithdrawalSpacing = { along: 1.625, across: 0.875 } as const;
+// ER-192 Table 1 · SDWS16 major thread diameter.
+export const sdwsThreadMajorDiameterIn = 0.216;
 
 export const sdwsFramingPacks = [
   {
@@ -42,6 +49,7 @@ export const sdwsFramingPacks = [
 ] as const;
 
 export type SdwsFramingPack = (typeof sdwsFramingPacks)[number];
+export const sdwsMultiRowFactor = (model: SdwsFramingPack["evaluatedModel"]) => model === "SDWS16212" ? 0.93 : 0.91;
 
 /** IAPMO UES ER-192, Tables 26 and 39. These are separate load cases. */
 export function sdwsReceiverDistanceCases(productId: string) {

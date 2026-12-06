@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { createBuildStudy } from "../../src/buildFixtures";
@@ -66,7 +67,7 @@ test("banquette driver clearance shows the blocking panel and saves the assembly
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(project)),
   });
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("button", { name: "Plan wood-fastener locations", exact: true })
     .click();

@@ -1,3 +1,5 @@
+import { drywallCompoundEvidence, drywallSheetEvidence, type DrywallStockId } from "./drywallProductEvidence";
+import { productEvidenceLines } from "./wallProductEvidence";
 import { drywallInstallation, drywallStock } from "./drywallReference";
 import { doorHardwareRole } from "./doorHardwareReference";
 import { bounds } from "./engine";
@@ -11,9 +13,8 @@ import { throughOpeningProblem } from "./throughOpenings";
 
 type Side = "front" | "back";
 type Extents = { left: number; right: number; bottom: number; top: number };
-type Stock = (typeof drywallStock)[number]["id"];
+type DrywallRequest = { wallId: string; side: Side; stockId: DrywallStockId; floorGap: number; sourceProducts?: boolean };
 const tolerance = 0.001;
-const halfSheet = 0.25;
 const across: V3 = [1, 0, 0], up: V3 = [0, 1, 0];
 const axes: V3[] = [across, up, [0, 0, 1]];
 const nearly = (a: number, b: number) => Math.abs(a - b) < tolerance;
@@ -78,7 +79,7 @@ function sheetEnds(start: number, end: number, studs: number[], prior: number[],
   return ends;
 }
 
-export function previewWallDrywall(project: Project, request: { wallId: string; side: Side; stockId: Stock; floorGap: number }) {
+export function previewWallDrywall(project: Project, request: DrywallRequest) {
   const wall = project.sections.find(({ id }) => id === request.wallId);
   const command = wall?.generator;
   const stock = drywallStock.find(({ id }) => id === request.stockId);
@@ -113,7 +114,8 @@ export function previewWallDrywall(project: Project, request: { wallId: string; 
     bottom: window.sill, top: window.sill + window.height,
   });
 
-  const stockHeight = material(stock.id).stockSize?.[2] ?? 48;
+  const [stockHeight, thickness, stockLength] = material(stock.id).size;
+  const halfSheet = thickness / 2;
   const task = step("Hang drywall");
   const name = `Drywall · ${request.side} · ${wall.name}`.slice(0, 80);
   const rotation = composeRotation(wall.rotation, composeRotation([0, sign < 0 ? Math.PI : 0, 0], [Math.PI / 2, 0, 0]));
@@ -134,7 +136,7 @@ export function previewWallDrywall(project: Project, request: { wallId: string; 
     for (let i = 0; i < runs.length; i += 2) {
       let left = runs[i];
       const end = runs[i + 1];
-      for (const right of sheetEnds(left, end, studs, prior, stock.length)) {
+      for (const right of sheetEnds(left, end, studs, prior, stockLength)) {
         const x = (left + right) / 2, y = (bottom + top) / 2;
         const cuts = openings.flatMap<RectangularOpening>((hole) => {
           const a = Math.max(left, hole.left), b = Math.min(right, hole.right);
@@ -143,7 +145,7 @@ export function previewWallDrywall(project: Project, request: { wallId: string; 
           if (b - a < 0.125 || d - c < 0.125) throw Error("An opening leaves a cut smaller than ⅛ in in this layout. Adjust the gap or review that opening.");
           return [{ axis: 1, center: [y - (c + d) / 2, sign * ((a + b) / 2 - x)], spans: [d - c, b - a] }];
         });
-        const size: V3 = [right - left, 2 * halfSheet, top - bottom];
+        const size: V3 = [right - left, thickness, top - bottom];
         const problem = throughOpeningProblem(size, cuts);
         if (problem) throw Error(problem);
         const position = add(rotate([x, y, sign * (face + halfSheet)], wall.rotation), wall.origin);
@@ -176,11 +178,83 @@ export function previewWallDrywall(project: Project, request: { wallId: string; 
   const section: Section = {
     id: uid(), name, pieceIds: parts.map(({ id }) => id), origin: wall.origin, rotation: wall.rotation,
     generator: null, recipe: null,
-    wallDrywall: { wallId: wall.id, side: request.side, layoutKey: layoutKey(wall, frame, parts) },
+    wallDrywall: { wallId: wall.id, side: request.side, layoutKey: layoutKey(wall, frame, parts),
+      ...(request.sourceProducts && { floorGap: request.floorGap, sheet: drywallSheetEvidence(stock.id), compound: drywallCompoundEvidence }),
+    },
   };
   const candidate = projectSchema.parse({ ...project, steps: [...project.steps, task],
     pieces: [...project.pieces, ...parts], sections: [...project.sections, section] });
   return { project: candidate, section, parts, frame, wall };
+}
+
+/** Keep a lining's section identity while replacing an uncommitted layout. */
+export function replaceWallDrywall(project: Project, section: Section, request: DrywallRequest) {
+  const oldIds = new Set(section.pieceIds);
+  const oldParts = members(project, section);
+  if (![...oldIds].every((id) => oldParts.some((piece) => piece.id === id)) ||
+      oldParts.some(({ cutStock }) => cutStock) ||
+      project.steps.some(({ id, complete }) => complete && oldParts.some(({ stepId }) => stepId === id)) ||
+      project.joints.some(({ a, b }) => oldIds.has(a) || oldIds.has(b)) ||
+      project.fastenerPlans.some(({ head, receiver }) => oldIds.has(head.pieceId) || oldIds.has(receiver.pieceId)) ||
+      project.electricalRoughIn?.devices.some(({ anchor }) => anchor?.kind === "part" && oldIds.has(anchor.id)) ||
+      project.sections.some(({ trimKit }) => {
+        const target = trimKit?.target;
+        return target && ((target.kind === "piece" && oldIds.has(target.id)) ||
+          (target.kind === "parts" && target.ids.some((id) => oldIds.has(id))) ||
+          (target.kind === "section" && target.id === section.id));
+      })) {
+    throw Error("This lining has saved cuts, completed steps, or attached work. Review those records before replacing the sheets.");
+  }
+  const next = previewWallDrywall({
+    ...project,
+    pieces: project.pieces.filter(({ id }) => !oldIds.has(id)),
+    sections: project.sections.filter(({ id }) => id !== section.id),
+    partLabels: project.partLabels.filter(({ partId }) => !oldIds.has(partId)),
+    guideFingerprint: null,
+  }, request);
+  const prior = section.wallDrywall;
+  const proposed = next.section.wallDrywall!;
+  const replaced = { ...next.section, id: section.id, name: section.name, wallDrywall: {
+    ...proposed,
+    sheet: prior?.sheet?.id === proposed.sheet?.id ? prior?.sheet : proposed.sheet,
+    compound: prior?.compound?.id === proposed.compound?.id ? prior?.compound : proposed.compound,
+  } };
+  const priorStepIds = new Set(oldParts.map(({ stepId }) => stepId));
+  const stepId = priorStepIds.size === 1 ? oldParts[0].stepId : undefined;
+  const task = next.project.steps.at(-1)!;
+  const parts = next.parts.map((piece) => ({ ...piece, assembly: section.name, stepId: stepId ?? task.id }));
+  const pieces = new Map(parts.map((piece) => [piece.id, piece]));
+  return {
+    ...next, section: replaced, parts,
+    project: projectSchema.parse({
+      ...next.project,
+      steps: stepId ? next.project.steps.filter(({ id }) => id !== task.id) : next.project.steps,
+      pieces: next.project.pieces.map((piece) => pieces.get(piece.id) ?? piece),
+      sections: project.sections.map((entry) => entry.id === section.id ? replaced : entry),
+    }),
+  };
+}
+
+export function refreshSourcedDrywall(previous: Project, candidate: Project) {
+  const prior = new Map(previous.sections.map((section) => [section.id, section]));
+  const next = new Map(candidate.sections.map((section) => [section.id, section]));
+  for (const section of candidate.sections) {
+    const plan = section.wallDrywall;
+    const stock = drywallStock.find(({ id }) => id === plan?.sheet?.id);
+    if (!plan || !stock || plan.floorGap === undefined) continue;
+    const wall = next.get(plan.wallId);
+    if (wall?.generator?.type !== "wall" ||
+        JSON.stringify(wall.generator) === JSON.stringify(prior.get(plan.wallId)?.generator) ||
+        wallDrywallFit(candidate, section).current) continue;
+    try {
+      candidate = replaceWallDrywall(candidate, section, {
+        wallId: plan.wallId, side: plan.side, floorGap: plan.floorGap, stockId: stock.id, sourceProducts: true,
+      }).project;
+    } catch {
+      // Keep the original panels and their linked records. Fit-dependent estimates display a review hold.
+    }
+  }
+  return candidate;
 }
 
 export function drywallCutMarks(sheet: Piece) {
@@ -200,7 +274,14 @@ export function drywallFaceCutBounds(sheet: Piece): [[number, number], [number, 
 
 export function drywallGuideNotes(project: Project, section: Section, parts: Piece[]) {
   const { current } = wallDrywallFit(project, section, parts);
+  const products = [section.wallDrywall?.sheet, section.wallDrywall?.compound];
   return [
+    ...products.flatMap((product) => product ? [
+      ...productEvidenceLines(product),
+      ...product.facts.map(({ label, original, provider, url, observedAt }) =>
+        `${label} · ${original} · ${provider}, ${observedAt.slice(0, 10)} · ${url}`),
+    ] : []),
+    ...(section.wallDrywall?.sheet ? ["Assembly scope · single-layer drywall for a dry interior. Use the specified tested assembly for any required fire rating."] : []),
     ...(current ? [] : ["The source wall or fitted sheets changed. Recheck the measured opening, depth, backing and panel positions before cutting."]),
     "Hang this drywall face after checking concealed services and any required rough-in review. Check perimeter backing, opening backing and sheet-edge support in the actual wall. Hang the upper row first and confirm fastener and joint placement against the assembly requirements.",
     ...parts.flatMap(drywallCutMarks),

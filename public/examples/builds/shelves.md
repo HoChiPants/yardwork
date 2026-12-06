@@ -261,6 +261,7 @@ No tool models have been reviewed for this project; required capabilities remain
 
 ### Derived process checklist
 - Measure and mark dimensions — REQUIRED — UNKNOWN.
+  - Used in Bookcase: Dry-fit the bookcase carcass, Bookcase: Set up supports and place shelves.
   - Why: Lay out and dry-fit Left side · panel. (piece fb72ea13-4c63-480d-9961-be8672142c14).
   - Why: Lay out and dry-fit Right side · panel. (piece 0b84ebca-4794-48c9-a8ed-aae48b8bc594).
   - Why: Lay out and dry-fit Back · panel. (piece 4588c404-97b5-47f2-8d66-daab5265fcf8).
@@ -279,6 +280,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Cut P008 · Adjustable shelf 3 · panel from Plytanium BC pine plywood · 23/32 category. (piece 44b0ce4a-a6fa-4610-921c-beb280207dda).
   - Operation check: Confirm real clearances, stock measurements, and tool accuracy.
 - Check square and layout angles — REQUIRED — UNKNOWN.
+  - Used in Bookcase: Dry-fit the bookcase carcass, Bookcase: Set up supports and place shelves.
   - Why: Lay out and dry-fit Left side · panel. (piece fb72ea13-4c63-480d-9961-be8672142c14).
   - Why: Lay out and dry-fit Right side · panel. (piece 0b84ebca-4794-48c9-a8ed-aae48b8bc594).
   - Why: Lay out and dry-fit Back · panel. (piece 4588c404-97b5-47f2-8d66-daab5265fcf8).
@@ -289,6 +291,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Why: Lay out and dry-fit Adjustable shelf 3 · panel. (piece 44b0ce4a-a6fa-4610-921c-beb280207dda).
   - Operation check: Check actual frame angles during dry fitting; a rectangle in the model is not proof the build is square.
 - Secure workpieces with clamps or a suitable fixture — REQUIRED — UNKNOWN.
+  - Used in Bookcase: Dry-fit the bookcase carcass, Bookcase: Set up supports and place shelves.
   - Why: Lay out and dry-fit Left side · panel. (piece fb72ea13-4c63-480d-9961-be8672142c14).
   - Why: Lay out and dry-fit Right side · panel. (piece 0b84ebca-4794-48c9-a8ed-aae48b8bc594).
   - Why: Lay out and dry-fit Back · panel. (piece 4588c404-97b5-47f2-8d66-daab5265fcf8).
@@ -309,6 +312,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Cut stock to length — CONDITIONAL — UNKNOWN.
   - Condition: The modeled part is smaller than its stock length; verify its cutting orientation and schedule.
+  - Used in Bookcase: Dry-fit the bookcase carcass, Bookcase: Set up supports and place shelves.
   - Why: Cut P001 · Left side · panel from Plytanium BC pine plywood · 23/32 category. (piece fb72ea13-4c63-480d-9961-be8672142c14).
   - Why: Cut P002 · Right side · panel from Plytanium BC pine plywood · 23/32 category. (piece 0b84ebca-4794-48c9-a8ed-aae48b8bc594).
   - Why: Cut P003 · Back · panel from Plytanium BC pine plywood · 23/32 category. (piece 4588c404-97b5-47f2-8d66-daab5265fcf8).
@@ -321,6 +325,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Cut stock or panels to width — CONDITIONAL — UNKNOWN.
   - Condition: The modeled cross-section is smaller than stock; verify whether this is a width cut or a different orientation/product.
+  - Used in Bookcase: Dry-fit the bookcase carcass, Bookcase: Set up supports and place shelves.
   - Why: Cut P001 · Left side · panel from Plytanium BC pine plywood · 23/32 category. (piece fb72ea13-4c63-480d-9961-be8672142c14).
   - Why: Cut P002 · Right side · panel from Plytanium BC pine plywood · 23/32 category. (piece 0b84ebca-4794-48c9-a8ed-aae48b8bc594).
   - Why: Cut P003 · Back · panel from Plytanium BC pine plywood · 23/32 category. (piece 4588c404-97b5-47f2-8d66-daab5265fcf8).
@@ -332,6 +337,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Operation check: Check the cutting guide, blade, stock thickness, and supported setup. Grain direction and resaw suitability are not inferred from a box model.
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Eye protection appropriate to the operation — REQUIRED — UNKNOWN.
+  - Used in Bookcase: Dry-fit the bookcase carcass, Bookcase: Set up supports and place shelves.
   - Why: Cut P001 · Left side · panel from Plytanium BC pine plywood · 23/32 category. (piece fb72ea13-4c63-480d-9961-be8672142c14).
   - Why: Cut P002 · Right side · panel from Plytanium BC pine plywood · 23/32 category. (piece 0b84ebca-4794-48c9-a8ed-aae48b8bc594).
   - Why: Cut P003 · Back · panel from Plytanium BC pine plywood · 23/32 category. (piece 4588c404-97b5-47f2-8d66-daab5265fcf8).
@@ -344,6 +350,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Hearing protection for powered operations — CONDITIONAL — UNKNOWN.
   - Condition: When using powered cutting tools, according to their instructions and exposure conditions.
+  - Used in Bookcase: Dry-fit the bookcase carcass, Bookcase: Set up supports and place shelves.
   - Why: Cut P001 · Left side · panel from Plytanium BC pine plywood · 23/32 category. (piece fb72ea13-4c63-480d-9961-be8672142c14).
   - Why: Cut P002 · Right side · panel from Plytanium BC pine plywood · 23/32 category. (piece 0b84ebca-4794-48c9-a8ed-aae48b8bc594).
   - Why: Cut P003 · Back · panel from Plytanium BC pine plywood · 23/32 category. (piece 4588c404-97b5-47f2-8d66-daab5265fcf8).
@@ -356,6 +363,7 @@ No tool models have been reviewed for this project; required capabilities remain
   - Reference: https://www.dewalt.com/GLOBALBOM/QU/DCS565P1/1/Instruction_Manual/EN/N862094_DCS565.pdf
 - Dust control and appropriate respiratory protection — CONDITIONAL — UNKNOWN.
   - Condition: When cutting creates dust; check the material, extraction setup, and exposure conditions.
+  - Used in Bookcase: Dry-fit the bookcase carcass, Bookcase: Set up supports and place shelves.
   - Why: Cut P001 · Left side · panel from Plytanium BC pine plywood · 23/32 category. (piece fb72ea13-4c63-480d-9961-be8672142c14).
   - Why: Cut P002 · Right side · panel from Plytanium BC pine plywood · 23/32 category. (piece 0b84ebca-4794-48c9-a8ed-aae48b8bc594).
   - Why: Cut P003 · Back · panel from Plytanium BC pine plywood · 23/32 category. (piece 4588c404-97b5-47f2-8d66-daab5265fcf8).

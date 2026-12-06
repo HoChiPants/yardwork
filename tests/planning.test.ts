@@ -2,12 +2,42 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { blank, part, projectSchema } from "../src/model";
 import { bounds, distance } from "../src/engine";
+import { resolveDimensionUnitReply } from "../src/ideaEdits";
 import {
   applyIdeaPlan,
   ideaPlanSchema,
   localIdeaPlan,
   previewIdeaPlan,
 } from "../src/planning";
+
+const storageShelfRequest =
+  "A 4 by 4 foot shelf for little storage containers that are about 1 foot by 1 foot. Some have doors and some dont";
+const confirmShelfUnits = "The 4 by 4 are in feet, the 1 by 1 is feet as well";
+
+test("singular foot authoritatively sizes the shelf and leaves room around the storage containers", () => {
+  const plan = localIdeaPlan({ prompt: storageShelfRequest });
+  assert.deepEqual(plan.questions, []);
+  const [shelf] = plan.modules;
+  assert.equal(shelf.kind, "shelf");
+  assert.deepEqual([shelf.width, shelf.height, shelf.depth], [48, 48, 20]);
+  assert.match(plan.assumptions.join(" "), /door swing/);
+  const applied = applyIdeaPlan(blank(), plan);
+  assert.ok(applied.pieces.some((piece) => piece.name.endsWith("shelf 1") && piece.size[2] === 13));
+});
+
+test("unit answers replace the corresponding dimension pairs, including a previously repeated reply", () => {
+  const original = storageShelfRequest.replace("4 foot", "4");
+  assert.match(localIdeaPlan({ prompt: original }).questions[0], /inches or feet/);
+  const prompt = resolveDimensionUnitReply(`${original}\n${confirmShelfUnits}`, confirmShelfUnits);
+  assert.ok(prompt);
+  assert.match(prompt, /4 ft by 4 ft shelf/);
+  assert.doesNotMatch(prompt, /are in feet/);
+  assert.deepEqual(localIdeaPlan({ prompt }).questions, []);
+  const mixed = resolveDimensionUnitReply("A 4 by 4 shelf for 12 by 12 containers", "The 4 by 4 are feet and the 12 by 12 are inches");
+  assert.equal(mixed, "a 4 ft by 4 ft shelf for 12 in by 12 in containers");
+  assert.equal(localIdeaPlan({ prompt: mixed }).modules[0].depth, 20);
+  assert.equal(resolveDimensionUnitReply(original, "Use feet and make the shelf taller"), null);
+});
 
 test("a general banquette idea produces disclosed provisional dimensions and editable geometry without wall fallback", () => {
   const plan = localIdeaPlan({

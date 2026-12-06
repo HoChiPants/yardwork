@@ -4,39 +4,46 @@ import { floorBaseConnections, floorBaseConnectionScope, floorBaseJointFit, floo
 import type { Project } from "./model";
 import { partLabel } from "./partLabels";
 import { FloorHangerPanel } from "./FloorHangerPanel";
-import type { FloorHangerPlan } from "./floorHangerSchema";
+import { FloorHangerCapacityPanel } from "./FloorHangerCapacityPanel";
+import type { FloorHangerCapacityInput, FloorHangerPlan } from "./floorHangerSchema";
 
-export function FloorBaseConnectionsPanel({ project, intents, memberIds, ownerId, onPlanPair, onReviewIntent, onInspectPiece, onSaveHangers }: {
+export function FloorBaseConnectionsPanel({ project, intents, memberIds, ownerId, focusPair, onPlanPair, onReviewIntent, onInspectPiece, onSaveHangers, onSaveCapacity }: {
   project: Project;
   intents: readonly ConnectionIntent[];
   memberIds: readonly string[];
   ownerId?: string;
+  focusPair?: readonly [string, string];
   onPlanPair: (rim: string, joist: string) => void;
   onReviewIntent: (intent: ConnectionIntent) => void;
   onInspectPiece: (id: string) => void;
   onSaveHangers?: (sectionId: string, plan: FloorHangerPlan | null) => void;
+  onSaveCapacity?: (sectionId: string, pair: string, detail: FloorHangerCapacityInput | null) => void;
 }) {
   const reviews = useMemo(() => floorBaseConnections(project, intents), [project, intents]);
   const scope = new Set(memberIds);
   return reviews.filter((base) => base.id === ownerId || base.memberIds.some((id) => scope.has(id)))
     .map((base) => (
-      <FloorBaseJointList key={base.id} project={project} base={base} scope={scope} focused={base.id === ownerId}
+      <FloorBaseJointList key={JSON.stringify([base.id, focusPair])} project={project} base={base} scope={scope} focused={base.id === ownerId}
         onPlanPair={onPlanPair} onReviewIntent={onReviewIntent} onInspectPiece={onInspectPiece}
-        onSaveHangers={onSaveHangers ? (plan) => onSaveHangers(base.id, plan) : undefined} />
+        onSaveHangers={onSaveHangers ? (plan) => onSaveHangers(base.id, plan) : undefined}
+        focusPair={focusPair} onSaveCapacity={onSaveCapacity ? (pair, detail) => onSaveCapacity(base.id, pair, detail) : undefined} />
     ));
 }
 
-function FloorBaseJointList({ project, base, scope, focused, onPlanPair, onReviewIntent, onInspectPiece, onSaveHangers }: {
+function FloorBaseJointList({ project, base, scope, focused, focusPair, onPlanPair, onReviewIntent, onInspectPiece, onSaveHangers, onSaveCapacity }: {
   project: Project;
   base: ReturnType<typeof floorBaseConnections>[number];
   scope: ReadonlySet<string>;
   focused: boolean;
+  focusPair?: readonly [string, string];
   onPlanPair: (rim: string, joist: string) => void;
   onReviewIntent: (intent: ConnectionIntent) => void;
   onInspectPiece: (id: string) => void;
   onSaveHangers?: (plan: FloorHangerPlan | null) => void;
+  onSaveCapacity?: (pair: string, detail: FloorHangerCapacityInput | null) => void;
 }) {
-  const [side, setSide] = useState<"back" | "front">("back");
+  const [side, setSide] = useState<"back" | "front">(() => base.rows.find(({ rim, joist }) =>
+    rim && focusPair?.includes(rim.id) && focusPair.includes(joist.id))?.side ?? "back");
   const rows = base.rows.filter(({ rim, joist }) => focused || scope.has(joist.id) || (rim && scope.has(rim.id)));
   const back = rows.filter(({ side }) => side === "back");
   const front = rows.filter(({ side }) => side === "front");
@@ -56,6 +63,8 @@ function FloorBaseJointList({ project, base, scope, focused, onPlanPair, onRevie
       {focused && project.retailer === "home-depot" && onSaveHangers && (
         <FloorHangerPanel project={project} base={base} saved={savedHangers} onSave={onSaveHangers} />
       )}
+      {focused && savedHangers && onSaveCapacity && <FloorHangerCapacityPanel key={focusPair?.join("/")}
+        project={project} base={base} plan={savedHangers} onSave={onSaveCapacity} focusPair={focusPair} />}
       {!!back.length && !!front.length && (
         <div className="segmented" role="group" aria-label="Floor base rim">
           <button type="button" className={side === "back" ? "active" : ""} aria-pressed={side === "back"} onClick={() => setSide("back")}>Back rim ({back.length})</button>

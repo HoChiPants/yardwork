@@ -107,10 +107,10 @@ function RecordedMember({
       )}
       {product && (
         <p>
-          {referenceOffersForProduct(product).map((offer) => (
+          {referenceOffersForProduct(product).filter(({ retailer }) => retailer === "home-depot").map((offer) => (
             <span key={`${offer.retailer}/${offer.productId}`}>
               <a href={offer.url} target="_blank" rel="noreferrer">
-                {offer.retailer === "lowes" ? "Lowe’s" : "Home Depot"} product
+                Home Depot product
                 reference
               </a>
               {" · "}
@@ -152,7 +152,7 @@ export function FastenerReferenceHistory({
         <details key={entry.id} className="attachment-plan">
           <summary>
             {plan.label} ·{" "}
-            {entry.kind === "remap"
+            {entry.kind === "layout" ? "Screw layout revision" : entry.kind === "remap"
               ? "Member replacement"
               : "Reference refresh"}{" "}
             {index + 1} · {new Date(entry.at).toLocaleString()}
@@ -166,6 +166,13 @@ export function FastenerReferenceHistory({
               : "retained without scaling"}
             .
           </p>
+          {entry.previous.sdwsStrength && <details>
+            <summary>Archived service cases</summary>
+            <ul>{entry.previous.sdwsStrength.input.cases.map(({ name, lateralLbf, lateralDirection, withdrawalLbf, eccentric }) =>
+              <li key={name}>{name} · {lateralLbf} lbf lateral {lateralDirection} to receiving grain · {withdrawalLbf} lbf withdrawal
+                {eccentric && <> · {eccentric.loadSense} force at a {pointText(eccentric.offsetIn, true)} offset from the earlier group center</>}.</li>)}</ul>
+            <p className="small-note">Earlier basis · {entry.previous.sdwsStrength.input.source}</p>
+          </details>}
           <RecordedMember
             project={project}
             reference={entry.previous.head}

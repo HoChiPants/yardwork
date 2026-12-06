@@ -14,6 +14,8 @@ import {
 } from "./fastenerLayout";
 import { partLabel } from "./partLabels";
 import { formatPreciseInches } from "./measurement";
+import { reviewSdwsPlacement, type SdwsPlacementMode } from "./sdwsPlacement";
+import { SdwsPlacementCase, SdwsPlacementResult } from "./SdwsPlacementResult";
 
 export type FastenerLayoutRequest = { seedId: string; nonce: number };
 export type FastenerLayoutPanelProps = {
@@ -246,6 +248,15 @@ export function FastenerLayoutPanel({
     [error, setError] = useState(""),
     [message, setMessage] = useState("");
   const callback = useRef(onPreview);
+  const [placementMode, setPlacementMode] = useState<SdwsPlacementMode>("all");
+  const placementReview = useMemo(() => {
+    if (!preview) return;
+    const candidateIds = new Set(preview.candidateIds);
+    const selectedIds = new Set(selected);
+    const locations = selected.length ? preview.review.locations.filter(({ location }) =>
+      !candidateIds.has(location.id) || selectedIds.has(location.id)) : preview.review.locations;
+    return reviewSdwsPlacement(project, { ...preview.review, locations }, placementMode);
+  }, [project, preview, selected, placementMode]);
   callback.current = onPreview;
   const appendedDraft = useRef<string | null>(null);
   const draftKey = JSON.stringify(draft);
@@ -603,6 +614,12 @@ export function FastenerLayoutPanel({
             focusedId={focusedId}
             onFocus={focus}
           />
+          {placementReview && <>
+            <SdwsPlacementCase mode={placementMode} onChange={setPlacementMode} />
+            <SdwsPlacementResult result={placementReview} scope={selected.length
+              ? "Checking existing and selected locations."
+              : "Checking existing and all previewed locations."} />
+          </>}
           {onInspectLayout && (
             <button
               type="button"

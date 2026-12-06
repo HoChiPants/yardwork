@@ -81,7 +81,10 @@ export function fastenerPurchaseSummary(project: Project) {
         `${review.plan.name}: legacy pairwise connection quantities also exist for these parts. Review whether they represent the same physical fasteners; those separate records are retained and are not automatically offset or substituted.`,
       );
   }
-  return { products, warnings: [...new Set(warnings)] };
+  const filledLocations = reviews.reduce((sum, { plan, locations }) => sum +
+    (plan.measurements.filledCountersink ? locations.filter(({ includedInDemand, entranceWorld, driveWorld }) =>
+      includedInDemand && entranceWorld && driveWorld).length : 0), 0);
+  return { products, filledLocations, warnings: [...new Set(warnings)] };
 }
 
 /** An explicit, repeatable action. Recomputing demand alone never adds purchases. */

@@ -1,3 +1,5 @@
+import { electricalWallProductBatch, knownElectricalBox } from "./electricalProductEvidence";
+import { sidingPanels, sidingWallProductBatch } from "./sidingProductEvidence";
 import { libertyBarPull } from "./cabinetPullReference";
 import { sdConnectorScrews, simpsonConnectorReviewedAt, simpsonFramingAngles, simpsonFramingAnglesSource } from "./simpsonConnectorReference";
 import { subfloorAdhesive, subfloorNails } from "./subfloorReference";
@@ -44,8 +46,9 @@ import { gibraltarDripEdge, wissSnips } from "./dripEdgeReference";
 import { edgeBandingProductIds, edgeBandingProducts, edgeBandingReviewedAt, edgeTrimmer } from "./edgeBandingReference";
 import { paslodeFinishNailer, paslodeFinishNails, paslodeFinishReviewedAt } from "./paslodeFinishReference";
 import { bottomPlateSealant, subfloorPanel } from "./bottomPlateSealReference";
-import { drywallInstallation, drywallJointTape, drywallReviewedAt, drywallScrewScope, drywallScrews, drywallSpecification, drywallStock } from "./drywallReference";
+import { drywallCompound, drywallInstallation, drywallJointTape, drywallReviewedAt, drywallScrewScope, drywallScrews, drywallSpecification, drywallStock } from "./drywallReference";
 import { doorCasingInstallation, flatCasing } from "./doorCasingReference";
+import { trimKitProducts } from "./trimKitReference";
 import { libertyFlushHinge } from "./cabinetDoorsReference";
 import { everbiltFloorStop } from "./doorFloorStopReference";
 import { georgianPassage } from "./doorHardwareReference";
@@ -94,6 +97,11 @@ const sourceHosts = new Set([
   "www.dewalt.com",
   "www.stanleytools.com",
   "www.usg.com",
+  "empower.abb.com",
+  "library.e.abb.com",
+  "leviton.com",
+  "www.southwire.com",
+  "www.plygem.com",
   "images.thdstatic.com",
   "pdf.lowes.com",
   "www.palram.com",
@@ -1307,6 +1315,27 @@ const commonInteriorProducts = [
 ];
 
 /** Curated references/specifications ONLY. No seeded price or current inventory. */
+const wallAccessoryCatalog = [...electricalWallProductBatch, ...sidingWallProductBatch].flatMap(
+  (product): z.input<typeof retailerProductSchema>[] => {
+    const { id, name, manufacturer, model, listing, facts, discrepancies } = product;
+    if (!listing) return [];
+    const { internetNumber, storeSku, retailerModel, url, observedAt } = listing;
+    const count = knownElectricalBox(product)?.packCount ?? sidingPanels.find((panel) => panel.product.id === id)?.piecesPerCarton ?? 1;
+    const sources = [...new Map(facts.map((fact) => [fact.url, {
+      url: fact.url, verifiedAt: fact.observedAt, note: facts.filter(({ url }) => url === fact.url)
+        .map(({ label, original }) => `${label} · ${original}`).join(" · "),
+    }])).values()];
+    return [{
+      id, name, manufacturer, manufacturerPartNumber: model,
+      category: "consumable", status: "reviewed-specs", verifiedAt: observedAt,
+      profile: profile("consumable", null, count, { materialFamily: product.role }),
+      offers: [hd(internetNumber, retailerModel ?? model, storeSku)],
+      sources, discrepancies, roleQualifications: [], capabilities: [],
+      purchaseSpec: { kind: "counted", count, sourceRefs: [url] },
+    }];
+  },
+);
+
 export const retailerCatalog: RetailerProduct[] = retailerCatalogSchema.parse([
   {
     id: "sunlite-132506",
@@ -1938,6 +1967,27 @@ export const retailerCatalog: RetailerProduct[] = retailerCatalogSchema.parse([
       "Manufacturer and retailer model strings differ by .0; preserve the exact reviewed offers.",
       "Drawing and evaluation report length/thread values and datums conflict; no exact installed envelope or measured surface-to-tip depth is selected.",
     ],
+    capabilities: [],
+  },
+  {
+    id: "grk-r4-96080",
+    name: "GRK R4 #8 × 1¼ in screws · 110",
+    manufacturer: "GRK Fasteners",
+    manufacturerPartNumber: "96080",
+    category: "fastener",
+    status: "reviewed-specs",
+    verifiedAt: "2026-12-01T00:00:00.000Z",
+    profile: profile("fastener", null, 110, {
+      fastenerLength: 1.25, finish: "Climatek coating", drive: "T15",
+    }),
+    offers: [hd("204837653", "96080", "1000037106")],
+    sources: [
+      woodFastenerSource("https://www.grkfasteners.com/grk-products/structural-framing-screws/r4-multi-purpose-screw",
+        "Manufacturer handy pack 96080, nominal #8 × 1¼ inches, T15, 110 screws."),
+      woodFastenerSource("https://www.homedepot.com/p/204837653",
+        "Exact Home Depot model and pack count. Local price and stock need a store check."),
+    ],
+    discrepancies: [],
     capabilities: [],
   },
   {
@@ -4446,6 +4496,17 @@ export const retailerCatalog: RetailerProduct[] = retailerCatalogSchema.parse([
     ],
     discrepancies: [], capabilities: [],
   },
+  ...trimKitProducts.map((stock) => ({
+    id: stock.id, name: stock.name, manufacturer: stock.manufacturer,
+    manufacturerPartNumber: stock.sku === stock.model ? null : stock.model,
+    identityBasis: "retailer-specification",
+    category: "lumber", status: "reviewed-specs", verifiedAt: stock.reviewedAt,
+    profile: profile("linear", [...stock.size], 1, { wood: true, finish: "Primed" }),
+    offers: [hd(stock.internet, stock.model, stock.sku)],
+    purchaseSpec: { kind: "counted", count: 1, sourceRefs: [stock.listing] },
+    sources: [{ url: stock.listing, verifiedAt: stock.reviewedAt, note: stock.note }],
+    discrepancies: [], capabilities: [],
+  })),
   {
     id: libertyFlushHinge.id, name: libertyFlushHinge.name, manufacturer: "Liberty",
     manufacturerPartNumber: libertyFlushHinge.model, category: "equipment", status: "reviewed-specs",
@@ -4487,19 +4548,32 @@ export const retailerCatalog: RetailerProduct[] = retailerCatalogSchema.parse([
     discrepancies: ["Use the manufacturer preparation drawing for bore dimensions. The retailer lists a different cross-bore value. Measure the installed projection on each face."],
     capabilities: [],
   },
-  ...drywallStock.map(({ id, length, model, internet, sku }): z.input<typeof retailerProductSchema> => ({
+  {
+    id: drywallCompound.id, name: drywallCompound.name, manufacturer: "USG",
+    manufacturerPartNumber: drywallCompound.model, category: "consumable",
+    status: "reviewed-specs", verifiedAt: drywallCompound.reviewedAt,
+    profile: profile("consumable", null, 1, { materialFamily: "ready-mixed joint compound" }),
+    offers: [hd(drywallCompound.internet, drywallCompound.model, drywallCompound.sku)],
+    sources: [
+      { url: drywallCompound.listing, verifiedAt: drywallCompound.reviewedAt, note: "Exact 3.5 qt ready-mixed container." },
+      { url: drywallCompound.specification, verifiedAt: drywallCompound.reviewedAt, note: "USG J1969 estimates 10 US gallons per 1,000 square feet of gypsum panels for conventional all-purpose compound." },
+    ],
+    purchaseSpec: { kind: "counted", count: 1, sourceRefs: [drywallCompound.listing, drywallCompound.specification] },
+    roleQualifications: [], discrepancies: [], capabilities: [],
+  },
+  ...drywallStock.map(({ id, length, model, internet, sku, reviewedAt }): z.input<typeof retailerProductSchema> => ({
     id,
     name: `USG Sheetrock UltraLight ½ in × 4 ft × ${length / 12} ft`,
     manufacturer: "USG",
     manufacturerPartNumber: model,
     category: "panel",
     status: "reviewed-specs",
-    verifiedAt: drywallReviewedAt,
+    verifiedAt: reviewedAt,
     profile: profile("sheet", [48, 0.5, length], 1, { materialFamily: "gypsum wallboard" }),
     offers: [hd(internet, model, sku)],
     sources: [
-      { url: `https://www.homedepot.com/p/${internet}`, verifiedAt: drywallReviewedAt, note: "Reviewed single-sheet listing and panel dimensions." },
-      { url: drywallSpecification, verifiedAt: drywallReviewedAt, note: "USG identifies the ½ in paper-faced gypsum panel for dry interior wall and ceiling applications." },
+      { url: `https://www.homedepot.com/p/${internet}`, verifiedAt: reviewedAt, note: "Reviewed single-sheet listing and panel dimensions." },
+      { url: drywallSpecification, verifiedAt: reviewedAt, note: "USG identifies the ½ in paper-faced gypsum panel for dry interior wall and ceiling applications." },
     ],
     roleQualifications: [],
     discrepancies: [],
@@ -5145,6 +5219,7 @@ export const retailerCatalog: RetailerProduct[] = retailerCatalogSchema.parse([
     discrepancies: [],
     capabilities: [],
   },
+  ...wallAccessoryCatalog,
 ]);
 
 export const findRetailerProduct = (id: string) =>

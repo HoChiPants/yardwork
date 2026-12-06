@@ -34,6 +34,34 @@ export function reconcileSections(p: Project): Project {
   const active = new Set(p.pieces.filter((a) => !a.offcut).map((a) => a.id));
   return reconcileIdeaBindings({
     ...p,
+    ...(p.floorBeamEvidence && { floorBeamEvidence: p.floorBeamEvidence.filter(({ pieceId }) => active.has(pieceId)) }),
+    ...(p.floorBeamRollEvidence && { floorBeamRollEvidence: p.floorBeamRollEvidence.filter(({ pieceId }) => active.has(pieceId)) }),
+    ...(p.floorRollBackingEvidence && { floorRollBackingEvidence: p.floorRollBackingEvidence.filter(({ backingId }) => active.has(backingId)) }),
+    ...(p.gravityBearingCases && { gravityBearingCases: p.gravityBearingCases.filter(({ pieceId }) => active.has(pieceId)) }),
+    ...(p.deckLedgerEvidence && { deckLedgerEvidence: p.deckLedgerEvidence.filter(({ ledgerId, bandId }) => active.has(ledgerId) && active.has(bandId)) }),
+    ...(p.interiorLedgerEvidence && { interiorLedgerEvidence: p.interiorLedgerEvidence.filter(({ ledgerId, backingId }) => active.has(ledgerId) && active.has(backingId)) }),
+    ...(p.deckLateralEvidence && { deckLateralEvidence: p.deckLateralEvidence.filter(({ ledgerId, bandId }) => active.has(ledgerId) && active.has(bandId)) }),
+    ...(p.deckGuardEvidence && { deckGuardEvidence: p.deckGuardEvidence.filter(({ postId }) => active.has(postId)) }),
+    ...(p.deckGuardBays && { deckGuardBays: p.deckGuardBays.filter(({ topId }) => active.has(topId)) }),
+    ...(p.deckStairFlights && { deckStairFlights: p.deckStairFlights.filter(({ upperId, lowerId }) => active.has(upperId) || active.has(lowerId)) }),
+    ...(p.deckStairLandings && { deckStairLandings: p.deckStairLandings.filter(({ upperId, landingId, lowerId }) => active.has(upperId) || active.has(landingId) || active.has(lowerId)) }),
+    ...(p.floorSeatEvidence && { floorSeatEvidence: p.floorSeatEvidence.filter(({ beamId, supportId }) => active.has(beamId) && active.has(supportId)) }),
+    ...(p.floorJoistSeatEvidence && { floorJoistSeatEvidence: p.floorJoistSeatEvidence.filter(({ joistId, supportId }) => active.has(joistId) && active.has(supportId)) }),
+    ...(p.floorJoistUpliftEvidence && { floorJoistUpliftEvidence: p.floorJoistUpliftEvidence.filter(({ joistId, supportId }) =>
+      active.has(joistId) && active.has(supportId)) }),
+    ...(p.floorJoistDesignEvidence && { floorJoistDesignEvidence: p.floorJoistDesignEvidence.filter(({ joistId }) => active.has(joistId)) }),
+    ...(p.floorBearingPartitions && { floorBearingPartitions: p.floorBearingPartitions.filter(({ sectionId }) =>
+      p.sections.some((section) => section.id === sectionId && section.pieceIds.some((id) => active.has(id)))) }),
+    ...(p.floorJoistRestraintEvidence && { floorJoistRestraintEvidence: p.floorJoistRestraintEvidence.filter(({ joistId }) => active.has(joistId)) }),
+    ...(p.floorOpeningLoadPlans && { floorOpeningLoadPlans: p.floorOpeningLoadPlans.filter(({ panelId }) => active.has(panelId)) }),
+    ...(p.floorPostEvidence && { floorPostEvidence: p.floorPostEvidence.filter(({ postId }) => active.has(postId)) }),
+    ...(p.floorPostTensionEvidence && { floorPostTensionEvidence: p.floorPostTensionEvidence.filter(({ postId }) => active.has(postId)) }),
+    ...(p.floorPostConnectionEvidence && { floorPostConnectionEvidence: p.floorPostConnectionEvidence.filter(({ postId, jointKey }) =>
+      active.has(postId) && (jointKey === "base" || active.has(jointKey.slice("top/".length)))) }),
+    ...(p.floorFootingEvidence && { floorFootingEvidence: p.floorFootingEvidence.filter(({ postId }) => active.has(postId)) }),
+    ...(p.floorConcreteBaseGravityEvidence && { floorConcreteBaseGravityEvidence: p.floorConcreteBaseGravityEvidence
+      .filter(({ postId, baseId }) => active.has(postId) && active.has(baseId)) }),
+    ...(p.floorFoundationUpliftEvidence && { floorFoundationUpliftEvidence: p.floorFoundationUpliftEvidence.filter(({ postId }) => active.has(postId)) }),
     ...(p.shelfSagPlans && { shelfSagPlans: p.shelfSagPlans.filter(({ pieceId }) => active.has(pieceId)) }),
     sections: p.sections
       .map((s) => ({
@@ -137,6 +165,7 @@ export function duplicateSection(
   const section = p.sections.find((s) => s.id === id);
   if (!section) throw Error("Choose a section first.");
   if (section.cabinetDoors) throw Error("Fit new cabinet doors at the other opening, or copy the individual panels.");
+  if (section.trimKit) throw Error("Use Trim kits to fit this finish to another face.");
   if (section.doorFloorStop) throw Error("Use Plan a floor door stop to fit a stop for another doorway.");
   if (section.recordedLidMotion) throw Error("Close the measured lid before duplicating its section. Select actual members for a new hinge plan afterward.");
   const members = new Set(section.pieceIds),
@@ -217,7 +246,7 @@ export function looseSectionParts(p: Project): Piece[] {
 export function isSimpleSection(section: Section): boolean {
   return !section.recipe && !section.generator && !section.floorHangerPlan &&
     !section.recordedLidMotion && !section.wallDrywall && !section.doorFloorStop &&
-    !section.cabinetDoors && !section.doorCasing && !section.roomFraming;
+    !section.cabinetDoors && !section.doorCasing && !section.roomFraming && !section.trimKit;
 }
 
 /** Removing a group must preserve references that belong to physical parts. */
@@ -232,7 +261,8 @@ export function ungroupSectionBlocker(project: Project, section: Section): strin
     return "Move the linked parts to another task in the Guide before ungrouping.";
   if (project.waterRuns?.some(({ sectionId }) => sectionId === id) ||
       project.sections.some((other) => other.wallDrywall?.wallId === id ||
-        other.doorCasing?.wallId === id || other.doorFloorStop?.wallId === id) ||
+        other.doorCasing?.wallId === id || other.doorFloorStop?.wallId === id ||
+        (other.trimKit?.target.kind === "section" && other.trimKit.target.id === id)) ||
       project.cabinetBacking?.some(({ input }) => input.wallId === id) ||
       project.rimAirSeals?.some(({ input }) => input.sectionId === id)) {
     return "A saved installation uses this section.";

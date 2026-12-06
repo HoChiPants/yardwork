@@ -1,3 +1,9 @@
+import { drywallReferenceIssue, drywallSheetEvidence } from "./drywallProductEvidence";
+import { electricalWallProductBatch } from "./electricalProductEvidence";
+import { sidingWallProductBatch } from "./sidingProductEvidence";
+import { electricalMaterialOrders } from "./electricalRoughIn";
+import { sidingMaterialOrders, sidingReviews } from "./wallSiding";
+import { drywallCompoundTakeoff, squareFeet } from "./drywallFinishTakeoff";
 import { formatGlueArea, modeledGluePlan } from "./woodGlueFaces";
 import { woodGlue } from "./woodGlueReference";
 import { bottomPlateSealReviews, bottomPlateSealTakeoff } from "./bottomPlateSeal";
@@ -5,7 +11,7 @@ import { wallPlateSealTakeoff } from "./topPlateSeal";
 import { subfloorAdhesiveTakeoff } from "./subfloorAdhesive";
 import { subfloorAdhesive, subfloorNails } from "./subfloorReference";
 import { subfloorCommonNailTakeoff } from "./subfloorFastening";
-import { drywallJointTape, drywallScrews } from "./drywallReference";
+import { drywallCompound, drywallJointTape, drywallScrews } from "./drywallReference";
 import { drywallScrewTakeoff } from "./wallDrywallScrews";
 import { drywallJointTapeTakeoff } from "./wallDrywallJoints";
 import { formatStockLength } from "./measurement";
@@ -23,6 +29,7 @@ import { reviewRoofValleys } from "./roofValleys";
 import { oateyRoofVentBoot, roofVentPurchasePurpose } from "./roofVentFlashingReference";
 import { floorRegisterBoot, floorRegisterPurchasePurpose } from "./floorRegisterReference";
 import { floorRegisterBootCount } from "./floorRegister";
+import { hasReviewedRoundDuctStock } from "./roundDuctSchema";
 import { roundDuctPurchaseCount } from "./roundDuct";
 import { roundDuctElbowCount } from "./roundDuctElbow";
 import { reviewRoundDuctSeal } from "./roundDuctSeal";
@@ -59,6 +66,7 @@ import { hingePurchaseSummary } from "./hingePurchases";
 import { hingePurchaseAllocations } from "./hinges";
 import { material, type Project } from "./model";
 import { purchaseUnitLabel } from "./purchaseUnits";
+import { retailerName } from "./retailers";
 import { restraintPurchaseSummary } from "./restraintPurchases";
 import {
   findRetailerProduct,
@@ -117,12 +125,73 @@ type PurchaseDemand = {
   review?: string;
 };
 
+const wallPurchasePurpose = "Sourced wall estimate";
+const purchasePlanNote = "Counted from the current saved plan. Confirm the delivered product and installation before building.";
+const wallSupplyIds = new Set([
+  drywallCompound.id, drywallScrews.id, drywallJointTape.id,
+  ...electricalWallProductBatch.map(({ id }) => id), ...sidingWallProductBatch.map(({ id }) => id),
+]);
+
+export function sourcedSheetPurchaseIssue(project: Project, id: string) {
+  if (!project.sections.some(({ wallDrywall }) => wallDrywall?.sheet?.id === id)) return;
+  const sheet = drywallSheetEvidence(id);
+  const reference = project.homeDepotReferences?.find((row) =>
+    "internetNumber" in row && row.internetNumber === sheet?.listing?.internetNumber);
+  return reference && drywallReferenceIssue(reference, sheet);
+}
+
+export function wallPurchaseDemands(project: Project) {
+  const demand: PurchaseDemand[] = [];
+  const include = (id: string, basis: string, required: number | null, review?: string) => {
+    demand.push({ id, basis, required, review });
+  };
+  if (project.electricalRoughIn) for (const { product, basis, required, issue } of electricalMaterialOrders(project)) {
+    include(product.id, basis, required, issue);
+  }
+  for (const { product, basis, required, issue } of sidingMaterialOrders(sidingReviews(project), project.homeDepotReferences)) {
+    include(product.id, basis, required, issue);
+  }
+  const drywallBoxes = drywallScrewTakeoff(project);
+  if (drywallBoxes) include(drywallScrews.id, drywallBoxes.marks === null ? "Drywall screw layout"
+    : `${drywallBoxes.marks} planned drywall screws · estimated at ${drywallScrews.estimatedBoxCount} per 1-lb box`,
+    drywallBoxes.required, drywallBoxes.required === null ? "Review backing and screw paths before estimating boxes." : undefined);
+  const jointCompound = drywallCompoundTakeoff(project);
+  if (jointCompound) include(drywallCompound.id, jointCompound.netArea === null ? "Drywall joint compound"
+    : `${squareFeet(jointCompound.netArea)} of installed gypsum · USG finishing estimate plus 10% · 3.5 qt per tub`,
+    jointCompound.required, jointCompound.required === null ? "Review changed drywall layouts before estimating compound." : undefined);
+  const jointTape = drywallJointTapeTakeoff(project);
+  if (jointTape) include(drywallJointTape.id, jointTape.length === null ? "Drywall joint tape"
+    : formatStockLength(jointTape.length) + " of flat drywall joints · 250 ft per roll",
+    jointTape.required, jointTape.required === null ? "Review changed drywall layouts before counting tape rolls." : undefined);
+  return demand;
+}
+
+export function wallPurchaseHold(supply: ReturnType<typeof supplyRows>[number], demands: readonly PurchaseDemand[]) {
+  if (!wallSupplyIds.has(supply.productId)) return;
+  const matches = ({ purpose, note }: ReturnType<typeof supplyRows>[number]["selections"][number]) =>
+    purpose === wallPurchasePurpose || note === purchasePlanNote;
+  const linked = supply.selections.filter(matches).reduce((total, { quantity }) => total + quantity, 0);
+  if (!linked) return;
+  const demand = demands.find(({ id }) => id === supply.productId);
+  const target = demand?.required ?? 0;
+  const manual = supply.quantity - linked;
+  const withheld = linked - Math.max(0, target - manual);
+  if (withheld <= 0) return;
+  return {
+    matches, withheld, name: supply.name,
+    reason: `Review ${withheld} previously selected ${purchaseUnitLabel(supply.purchaseUnit, withheld)}. ${demand?.review ?? `The current wall estimate calls for ${target}.`}`,
+  };
+}
+
 export function homeDepotPurchaseNeeds(
   project: Project,
   rows = bom(project),
   supplies = supplyRows(project),
 ) {
-  if (project.retailer === "lowes") return [];
+  return project.retailer === "lowes" ? [] : plannedRetailPurchases(project, rows, supplies);
+}
+
+export function plannedRetailPurchases(project: Project, rows = bom(project), supplies = supplyRows(project)) {
   const demand: PurchaseDemand[] = [];
   const include = (
     id: string,
@@ -209,14 +278,7 @@ export function homeDepotPurchaseNeeds(
       marks === null ? "Subfloor fastening plans" : `${marks} planned subfloor nails · about ${subfloorNails.estimatedBoxCount} per 1-lb box`,
       required, required === null ? "Review changed or incomplete nail paths to finish the box estimate." : undefined);
   }
-  const drywallBoxes = drywallScrewTakeoff(project);
-  if (drywallBoxes) include(drywallScrews.id, drywallBoxes.marks === null ? "Drywall screw layout"
-    : `${drywallBoxes.marks} planned drywall screws · estimated at ${drywallScrews.estimatedBoxCount} per 1-lb box`,
-    drywallBoxes.required, drywallBoxes.required === null ? "Review backing and screw paths before estimating boxes." : undefined);
-  const jointTape = drywallJointTapeTakeoff(project);
-  if (jointTape) include(drywallJointTape.id, jointTape.length === null ? "Drywall joint tape"
-    : formatStockLength(jointTape.length) + " of flat drywall joints · 250 ft per roll",
-    jointTape.required, jointTape.required === null ? "Review changed drywall layouts before counting tape rolls." : undefined);
+  for (const { id, basis, required, review } of wallPurchaseDemands(project)) include(id, basis, required, review);
   const cabinetHinges = cabinetDoorHingeTakeoff(project);
   if (cabinetHinges.required || cabinetHinges.review) include(libertyFlushHinge.id,
     cabinetHinges.hinges ? `${cabinetHinges.hinges} flush cabinet door hinges` : "Fitted cabinet door hinges",
@@ -258,7 +320,7 @@ export function homeDepotPurchaseNeeds(
     include(floorRegisterBoot.id, floorRegisterPurchasePurpose, count,
       count === null ? "Recheck the selected floor register cut and boot clearance before ordering." : undefined);
   }
-  if (project.roundDuctRuns?.length) {
+  if (project.roundDuctRuns?.some(({ input }) => hasReviewedRoundDuctStock(input))) {
     const count = roundDuctPurchaseCount(project);
     include(roundDuctStock.id, roundDuctPurchasePurpose, count,
       count === null ? "Recheck clearance, cut lengths and offcut reservations on the saved straight runs." : undefined);
@@ -407,7 +469,8 @@ export function homeDepotPurchaseNeeds(
 
   if (!demand.length) return [];
   const modeledPurchaseRows = rows.filter((row) => row.quantity > 0);
-  const purchasable = new Set(supplyProducts("home-depot").map(({ id }) => id));
+  const retailer = project.retailer;
+  const purchasable = new Set(supplyProducts(retailer).map(({ id }) => id));
   return [...new Set(demand.map(({ id }) => id))].flatMap((id) => {
     const sources = demand.filter((row) => row.id === id);
     const { required, review } = sources[0];
@@ -420,15 +483,15 @@ export function homeDepotPurchaseNeeds(
     const offer =
       product &&
       referenceOffersForProduct(product).find(
-        (row) => row.retailer === "home-depot",
+        (row) => row.retailer === retailer,
       );
-    const canBuy = purchasable.has(id) && offer?.seller === "The Home Depot";
+    const canBuy = purchasable.has(id) && !!offer && (retailer === "lowes" || offer.seller === "The Home Depot");
     const sameSku =
       !!offer &&
       (modeledPurchaseRows.some(
         (row) =>
           material(row.id).productReference === id ||
-          homeDepotStockMatch(row).productId === offer.productId,
+          (row.inventory?.internetNumber ?? shoppingOfferForMaterial(material(row.id), retailer)?.offer.productId) === offer.productId,
       ) ||
         supplies.some(
           (row) =>
@@ -440,7 +503,7 @@ export function homeDepotPurchaseNeeds(
     const issue = ambiguous
       ? "This product appears in multiple purchase sources. Check the combined quantity in List."
       : !canBuy
-        ? "An exact direct Home Depot listing is needed for this purchase."
+        ? `An exact direct ${retailerName(retailer)} listing is needed for this purchase.`
         : review;
     const unit = purchaseDefinition(id)?.purchaseUnit ?? "purchase unit";
     return [
@@ -468,8 +531,8 @@ export function addHomeDepotPurchaseNeed(project: Project, id: string) {
     project,
     id,
     row.missing,
-    row.basis,
-    "Counted from the current saved plan. Confirm the delivered product and installation before building.",
+    wallSupplyIds.has(id) ? wallPurchasePurpose : row.basis,
+    wallSupplyIds.has(id) ? `${row.basis}. Confirm the delivered product and installation before building.` : purchasePlanNote,
   );
 }
 

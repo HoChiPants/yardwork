@@ -61,7 +61,7 @@ async function studies(page: Page) {
   await page.goto("/");
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
   await page
-    .getByRole("button", { name: "Explore whole builds", exact: true })
+    .getByRole("button", { name: "Browse example builds", exact: true })
     .click();
   return page.getByRole("dialog");
 }

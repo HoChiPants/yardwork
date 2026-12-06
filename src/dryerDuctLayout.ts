@@ -1,4 +1,4 @@
-import { Euler, Quaternion, Vector3 } from "three";
+import { straightDuctEnvelope } from "./ductGeometry";
 import type { CodeReviewRow } from "./projectCode";
 import { formatPreciseInches, formatStockLength } from "./measurement";
 import type { DryerDuctLayout } from "./dryerExhaustSchema";
@@ -39,18 +39,7 @@ export function reviewDryerDuctLayout(
     .filter(({ shape }) => !shape)
     .map(({ piece }) => piece);
   return layout.runs.map((run) => {
-    const length = dryerDuctRunLength(run);
-    const start = new Vector3(...run.start),
-      end = new Vector3(...run.end);
-    const direction = end.clone().sub(start).normalize();
-    const q = new Quaternion().setFromUnitVectors(
-      new Vector3(0, 1, 0),
-      direction,
-    );
-    const euler = new Euler().setFromQuaternion(q);
-    const rotation: V3 = [euler.x, euler.y, euler.z];
-    const center = start.clone().lerp(end, 0.5).toArray();
-    const size: V3 = [layout.envelopeWidth, length, layout.envelopeWidth];
+    const { length, center, size, rotation } = straightDuctEnvelope(run, layout.envelopeWidth);
     const envelope = prepareCollisionBox(size, center, rotation);
     return {
       ...run,

@@ -7,6 +7,7 @@ import { material, type Piece, type Project, type V3 } from "./model";
 import { ensurePartLabels } from "./partLabels";
 import { formatPreciseInches } from "./measurement";
 import { stockAxes } from "./stockAxes";
+import { concreteStandoffMatches, concreteStandoffObstruction, concreteStandoffSeat } from "./concretePostStandoff";
 
 const EPSILON = 1e-7;
 
@@ -60,7 +61,7 @@ export function reviewWoodSupport(project: Project) {
   const children = new Map<string, string[]>();
   const floor: string[] = [];
   const wood = project.pieces.flatMap((piece) => {
-    if (piece.offcut || !material(piece.material).wood) return [];
+    if (piece.offcut || (!material(piece.material).wood && (!concreteStandoffSeat(piece) || concreteStandoffObstruction(project, piece)))) return [];
     const current: WoodSupportPart = {
       piece,
       geometryAvailable: false,
@@ -81,10 +82,12 @@ export function reviewWoodSupport(project: Project) {
     }
   });
   for (const top of wood) {
+    if (concreteStandoffSeat(top.piece)) continue;
     const current = byId.get(top.piece.id)!;
     for (const base of wood) {
       if (
         base === top ||
+        (concreteStandoffSeat(base.piece) && !concreteStandoffMatches(base.piece, top.piece)) ||
         top.min[1] > base.max[1] + EPSILON ||
         top.max[1] < base.min[1] - EPSILON
       )
@@ -123,6 +126,16 @@ export function reviewWoodSupport(project: Project) {
 }
 
 export type WoodSupportReview = ReturnType<typeof reviewWoodSupport>;
+
+export function woodSupportDependents(review: WoodSupportReview) {
+  const dependents = new Map<string, Set<string>>();
+  for (const { piece, supports } of review.values()) for (const { pieceId } of supports) {
+    const ids = dependents.get(pieceId) ?? new Set<string>();
+    ids.add(piece.id);
+    dependents.set(pieceId, ids);
+  }
+  return dependents;
+}
 
 export function woodSupportPath(review: WoodSupportReview, pieceId: string) {
   const path: Piece[] = [];

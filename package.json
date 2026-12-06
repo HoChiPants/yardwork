@@ -13,7 +13,11 @@
     "test": "tsx --test --test-concurrency=4 tests/*.test.ts",
     "test:e2e": "playwright test",
     "check:examples": "tsx scripts/export-studies.ts --check",
-    "check": "npm run test && npm run check:examples && npm run build"
+    "check": "npm run test && npm run check:examples && npm run build",
+    "catalog:discover": "tsx scripts/sync-home-depot-sitemap.ts",
+    "catalog:import": "tsx scripts/import-home-depot-feed.ts",
+    "catalog:reviewed": "tsx scripts/import-reviewed-home-depot.ts",
+    "catalog:index": "tsx scripts/index-home-depot-keywords.ts"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.6",
@@ -35,6 +39,7 @@
     "@types/react-dom": "^19.2.0",
     "@types/three": "^0.181.0",
     "@vitejs/plugin-react": "^5.1.0",
+    "json5": "2.2.3",
     "pdfjs-dist": "6.5.438",
     "prettier": "^3.10.1",
     "typescript": "^5.9.3",

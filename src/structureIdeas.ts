@@ -1,5 +1,6 @@
 import type { V3 } from "./model";
 import { greenhouseParamsSchema, structureIdeaSchema, type StructureIdea } from "./recipeSchemas";
+import { chickenCoopPlan, coopFeatureRequest } from "./coopPlanning";
 export { structureIdeaSchema, type StructureIdea } from "./recipeSchemas";
 import {
   buildGreenhouse,
@@ -7,9 +8,11 @@ import {
   buildSaunaCabin,
   buildClosetInsert,
   buildCaseworkShelves,
+  buildChickenCoop,
 } from "./structures";
 import { material, type Project } from "./model";
 import { closetBayLayout } from "./closetBayLayout";
+import { everbiltClosetRod } from "./closetRodReference";
 import type { IdeaPlan } from "./planning";
 import {
   referencedFamily,
@@ -38,6 +41,8 @@ export function updateStructureParameter(
 }
 
 export function applyStructureIdea(project: Project, idea: StructureIdea) {
+  if (idea.kind === "chicken-coop")
+    return buildChickenCoop(project, idea.parameters).project;
   if (idea.kind === "greenhouse")
     return buildGreenhouse(project, idea.parameters, idea.selections).project;
   if (idea.kind === "sauna")
@@ -58,7 +63,7 @@ export function localStructureIdea(request: {
     family = referencedFamily(text, request.previousPlan),
     namedKind =
       family &&
-      ["greenhouse", "sauna", "closet-insert", "casework-shelves"].includes(
+      ["greenhouse", "sauna", "closet-insert", "casework-shelves", "chicken-coop"].includes(
         family,
       )
         ? (family as StructureIdea["kind"])
@@ -68,6 +73,8 @@ export function localStructureIdea(request: {
         (s) => !namedKind || s.kind === namedKind,
       ) ?? [],
     previous = matching[0];
+  if (namedKind === "chicken-coop" || coopFeatureRequest(request) || (!family && previous?.kind === "chicken-coop"))
+    return chickenCoopPlan(request);
   if (family && !namedKind) return null;
   if (!namedKind && !previous) return null;
   if (matching.length > 1)
@@ -99,6 +106,7 @@ export function localStructureIdea(request: {
       /(\d+(?:\.\d+)?)\s*(ft|feet|in|inches)?\s*(?:x|×|by)\s*(\d+(?:\.\d+)?)\s*(ft|feet|in|inches)?/,
     ),
     pairUnit = pair?.[4] ?? pair?.[2] ?? "ft";
+  const heightLabels = "high|height|tall|eave height";
   const clarify = (question: string) =>
     request.previousPlan
       ? retainWithQuestion(request.previousPlan, question)
@@ -119,7 +127,7 @@ export function localStructureIdea(request: {
     [
       "wide|width",
       "deep|depth|long|length",
-      "high|height|tall|eave height",
+      heightLabels,
     ].some((labels) => namedMeasurement(envelope, labels)?.inches === null) ||
     Object.values(closet?.facts ?? opening?.facts ?? {}).some((fact) => fact?.inches === null)
   )
@@ -132,7 +140,7 @@ export function localStructureIdea(request: {
     d =
       dimension("deep|depth|long|length", true) ??
       (pair ? unitValue(pair[3], pairUnit) : undefined),
-    h = dimension("high|height|tall|eave height", true);
+    h = dimension(heightLabels, true);
   const prior = previous?.kind === kind ? previous : null;
   let parameters: Record<string, unknown> = prior
     ? structuredClone(prior.parameters)
@@ -235,7 +243,12 @@ export function localStructureIdea(request: {
     entryId: prior?.entryId,
     kind,
     parameters,
-    selections: prior?.selections ?? {},
+    selections: {
+      ...prior?.selections,
+      ...(kind === "closet-insert" && /\beverbilt (?:96 (?:in|inch) )?(?:closet )?rods?\b/.test(text) ? {
+        closetRod: { materialId: everbiltClosetRod.materialId, productRegistryRef: everbiltClosetRod.productId },
+      } : {}),
+    },
   });
   if (!candidate.success) {
     if (closet) return clarify("Check the cabinet size, clear bay widths and rod height against the supported measurements.");

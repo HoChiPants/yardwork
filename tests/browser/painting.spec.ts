@@ -1,0 +1,52 @@
+import { readFile } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
+
+test("a measured paint plan survives reload and reaches the booklet, print and shopping exports", async ({ page }) => {
+  await page.route("https://fonts.googleapis.com/**", (route) => route.abort());
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const inspector = page.getByRole("complementary", { name: "Inspector" });
+  await inspector.getByRole("button", { name: "List", exact: true }).click();
+  await inspector.getByRole("button", { name: "Plan painting" }).click();
+  const painting = page.getByRole("dialog", { name: "Painting" });
+  const fill = (label: string, value: string) => painting.getByLabel(label, { exact: true }).fill(value);
+  await fill("Area name", "Garage walls");
+  await fill("Measured gross area (sq ft)", "300");
+  await fill("Excluded area (sq ft)", "50");
+  await fill("Extra allowance (%)", "10");
+  await painting.getByLabel("Add a primer").check();
+  await fill("Primer product, color and sheen", "Wall sealer");
+  await fill("Primer coverage (sq ft/gal)", "300");
+  await fill("Primer container size (gal)", "0.25");
+  await fill("Topcoat product, color and sheen", "Interior white eggshell");
+  await fill("Topcoat coats", "2");
+  await fill("Topcoat coverage (sq ft/gal)", "350");
+  await fill("Topcoat recoat interval (hr)", "4");
+  await painting.getByRole("button", { name: "Preview paint quantities" }).click();
+  await expect(painting.getByRole("status")).toContainText("250 sq ft net");
+  await expect(painting.getByRole("status")).toContainText("1.5714 gal · 2 × 1 gal");
+  await painting.getByRole("button", { name: "Save paint plan" }).click();
+  await expect(painting.getByRole("button", { name: "Edit Garage walls" })).toBeVisible();
+  await painting.getByRole("button", { name: "Close dialog" }).click();
+  await expect(page.locator(".print-guide")).toContainText("Recorded recoat interval 4 hr");
+
+  await inspector.getByRole("button", { name: "Guide", exact: true }).click();
+  await inspector.getByRole("button", { name: "Read booklet" }).click();
+  const booklet = page.getByRole("dialog", { name: "Build booklet" });
+  await booklet.getByRole("button", { name: /Paint the planned surfaces/ }).first().click();
+  await expect(booklet.getByRole("heading", { name: "Painting schedule" })).toBeVisible();
+  await expect(booklet.getByText(/Primer · Wall sealer · 4 × 0.25 gal/)).toBeVisible();
+  await booklet.getByRole("button", { name: "Close booklet" }).click();
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Show inspector", exact: true }).click();
+  await inspector.getByRole("button", { name: "List", exact: true }).click();
+  await inspector.getByRole("button", { name: "Shopping checklist", exact: true }).click();
+  const shopping = page.getByRole("dialog", { name: "Shopping checklist" });
+  await expect(shopping.getByRole("region", { name: "Paint estimates" })).toContainText("Interior white eggshell · 2 × 1 gal");
+  const pending = page.waitForEvent("download");
+  await shopping.getByRole("button", { name: "Download checklist" }).click();
+  const path = await (await pending).path();
+  expect(await readFile(path!, "utf8")).toContain("Wall sealer · 4 × 0.25 gal");
+  expect(await shopping.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+});

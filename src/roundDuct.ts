@@ -1,12 +1,13 @@
 import { dryerDuctRunLength, reviewDryerDuctLayout } from "./dryerDuctLayout";
 import { floorRegisterReviews } from "./floorRegister";
+import { hvacRequiredPipeEnds } from "./hvacPorts";
 import { formatStockLength } from "./measurement";
 import { projectSchema, uid, type Project } from "./model";
 import { partLabel } from "./partLabels";
 import { ductLengthTolerance as tolerance, fitRoundDuctOffcut } from "./roundDuctEndFit";
 import { requiredRoundDuctEnds, roundDuctMatingInstruction, roundDuctMatingSchedule, roundDuctRequiredTips } from "./roundDuctMating";
 import { roundDuctSealNote, roundDuctStock } from "./roundDuctReference";
-import { roundDuctInputSchema, roundDuctRecoveryKey, roundDuctSlotKey, type RoundDuctEnds, type RoundDuctInput, type RoundDuctOffcut } from "./roundDuctSchema";
+import { hasReviewedRoundDuctStock, roundDuctDiameter, roundDuctInputSchema, roundDuctRecoveryKey, roundDuctSlotKey, type RoundDuctEnds, type RoundDuctInput, type RoundDuctOffcut } from "./roundDuctSchema";
 import { ductRunSignature, reviewRoundDuctStock } from "./roundDuctStock";
 import { prepareCollisionBox, solidOverlap } from "./solidCollision";
 
@@ -65,11 +66,13 @@ export function previewRoundDuct(project: Project, values: RoundDuctInput, editi
     if (solidOverlap(box, prepareCollisionBox(envelope.size, envelope.center, envelope.rotation), tolerance))
       issues.push(`Envelope crosses the saved run “${other.name}”.`);
   }
+  const diameter = roundDuctDiameter(input);
+  if (!hasReviewedRoundDuctStock(input)) return { geometry, issues, diameter };
   try {
     const cuts = previewCuts(input, span);
-    return { geometry, issues, cuts, jointCount: cuts.length + 1 };
+    return { geometry, issues, diameter, cuts, jointCount: cuts.length + 1 };
   } catch (problem) {
-    return { geometry, issues: [...issues, problem instanceof Error ? problem.message : "Review the pipe lengths."] };
+    return { geometry, diameter, issues: [...issues, problem instanceof Error ? problem.message : "Review the pipe lengths."] };
   }
 }
 
@@ -77,7 +80,7 @@ export function saveRoundDuct(project: Project, input: RoundDuctInput, id?: stri
   const records = project.roundDuctRuns ?? [];
   if (id && !records.some((record) => record.id === id)) throw Error("This saved run changed. Reopen it.");
   const preview = previewRoundDuct(project, input, id);
-  if (preview.issues.length || !preview.cuts) throw Error(preview.issues[0] ?? "Preview the measured run first.");
+  if (preview.issues.length || !preview.geometry) throw Error(preview.issues[0] ?? "Preview the measured run first.");
   return projectSchema.parse({ ...project,
     roundDuctRuns: [...records.filter((record) => record.id !== id), { id: id ?? uid(), input }],
     guideFingerprint: null,
@@ -105,9 +108,10 @@ export function roundDuctTakeoff(project: Project) {
   const pending = new Set(records.flatMap(({ id, assignment }) =>
     assignment && stock.stale.has(id) ? [roundDuctSlotKey(assignment.runId, assignment.index)] : []));
   const requiredTips = roundDuctRequiredTips(project.roundDuctElbows ?? []);
+  for (const [tip, end] of hvacRequiredPipeEnds(project)) requiredTips.set(tip, end);
   const endSchedules = new Map<string, ReturnType<typeof roundDuctMatingSchedule>>();
   const targets = reviews.flatMap((run) => {
-    if (run.issues.length) return [];
+    if (run.issues.length || !run.cuts) return [];
     const signature = ductRunSignature(run.input);
     const cuts = run.cuts ?? [];
     const [startEnd, finishEnd] = requiredRoundDuctEnds(requiredTips, run.id);
@@ -154,7 +158,7 @@ export function reserveRoundDuctOffcut(project: Project, id: string, key: string
   const target = takeoff.targets.find(({ revisionKey }) => revisionKey === key);
   if (!target) throw Error("Choose an available pipe section from a clear duct run.");
   if (target.requiredEnds.some((form, index) => form && form !== ends[index]))
-    throw Error("This reserved cut must use the mating end entered by the saved elbow.");
+    throw Error("This reserved cut must use the mating end required by the saved elbow or HVAC fitting.");
   if (!fitRoundDuctOffcut(offcut, target.cut.length, ends, target.run.input.cutLoss))
     throw Error("This offcut does not match the required length and mating ends with the entered cutting loss.");
   const assignment = { runId: target.run.id, index: target.index, signature: target.signature, ends };
@@ -217,7 +221,8 @@ export const availableRoundDuctOffcuts = (project: Project) => (project.roundDuc
 
 export function roundDuctPurchaseCount(project: Project) {
   const { reviews, stale, targets, endSchedules } = roundDuctTakeoff(project);
-  return reviews.some(({ issues }) => issues.length) || stale.size || [...endSchedules.values()].some(({ issue }) => issue)
+  return reviews.some(({ input, issues }) => hasReviewedRoundDuctStock(input) && issues.length)
+    || stale.size || [...endSchedules.values()].some(({ issue }) => issue)
     ? null : targets.length;
 }
 
@@ -226,6 +231,7 @@ export function roundDuctGuideLines(project: Project) {
   const clean = (label: string) => label.replace(/[\r\n]+/g, " ");
   const records = project.roundDuctOffcuts ?? [];
   const routes = reviews.flatMap(({ id, input, geometry, issues, cuts, jointCount }) => {
+    if (!hasReviewedRoundDuctStock(input)) return [];
     const name = clean(input.name);
     if (issues.length || !geometry || !cuts) return [`${name} · Recheck the run. ${issues.join(" ")}`];
     const schedule = endSchedules.get(id);

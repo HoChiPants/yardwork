@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { PreviewBoundary } from "./IdeaPlanner";
+import { PreviewBoundary } from "./PreviewBoundary";
 import { LengthInput } from "./LengthInput";
 import {
   furnitureBracePosts, furnitureBraceReference, furnitureBraceScope, furnitureBraceStockNames, previewFurnitureBrace,

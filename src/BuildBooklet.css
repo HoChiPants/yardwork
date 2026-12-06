@@ -1,0 +1,434 @@
+.build-booklet {
+  width: min(1040px, calc(100% - 48px));
+  height: min(790px, calc(100dvh - 48px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid #d1c8b5;
+  border-radius: 16px;
+  background: #fdfaf2;
+  color: var(--ink);
+  box-shadow: 0 20px 72px #21190d45;
+  overflow: hidden;
+}
+
+.build-booklet::backdrop {
+  background: #222a24a6;
+  backdrop-filter: blur(3px);
+}
+
+.booklet-layout {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(180px, 248px) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.booklet-header,
+.booklet-footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  grid-column: 1 / -1;
+  padding: 12px 20px;
+  background: #f4eee0;
+}
+
+.booklet-header {
+  border-bottom: 1px solid #dfd6c6;
+}
+
+.booklet-header > svg {
+  color: #8b583f;
+  flex: 0 0 auto;
+}
+
+.booklet-header h2 {
+  margin: 0 auto 0 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+
+.booklet-print,
+.booklet-close {
+  min-height: 36px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+
+.booklet-print {
+  padding: 0 9px;
+  font-weight: 700;
+}
+
+.booklet-close {
+  min-width: 36px;
+  border-color: #d8ccbb;
+}
+
+.booklet-print:hover,
+.booklet-close:hover {
+  background: #fffdf7;
+}
+
+.booklet-contents {
+  overflow-y: auto;
+  padding: 20px 14px;
+  background: #eee6d7;
+  border-right: 1px solid #dcd2bf;
+}
+
+.booklet-progress {
+  display: grid;
+  gap: 7px;
+  margin: 0 8px 16px;
+  color: #5e6458;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.booklet-progress progress {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  accent-color: #537459;
+}
+
+.booklet-progress progress::-webkit-progress-bar {
+  background: #d7cbb5;
+}
+.booklet-progress progress::-webkit-progress-value {
+  background: #537459;
+}
+.booklet-progress progress::-moz-progress-bar {
+  background: #537459;
+}
+
+.booklet-desktop-chapters ol,
+.booklet-overview-list,
+.booklet-parts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.booklet-chapter {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 9px 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  min-height: 40px;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.booklet-chapter[aria-current="page"],
+.booklet-chapter:hover {
+  background: #fdfaf2;
+  border-color: #e0d4c1;
+}
+
+.booklet-chapter[aria-current="page"] {
+  font-weight: 750;
+  color: #71472e;
+}
+
+.booklet-chapter-number {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0 4px;
+  min-width: 24px;
+  min-height: 24px;
+  border: 1px solid #dfd2bc;
+  border-radius: 5px;
+  color: #74583d;
+  background: #f8f1e3;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.booklet-chapter-number svg {
+  color: #3f694d;
+}
+
+.booklet-mobile-chapters {
+  display: none;
+}
+
+.booklet-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: linear-gradient(90deg, #eee3cf 0, #fdfaf2 24px);
+}
+
+.booklet-page {
+  max-width: 790px;
+  margin: auto;
+  padding: clamp(22px, 4vw, 48px);
+  font-size: 1.1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.booklet-page-heading {
+  margin: 0 0 20px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid #ded3c0;
+}
+
+.booklet-page-heading h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(1.75rem, 3.45vw, 3rem);
+  font-weight: 700;
+  line-height: 1.14;
+  letter-spacing: -0.025em;
+}
+
+.booklet-page-meta,
+.booklet-overview-count {
+  color: #7a5038;
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.booklet-page section,
+.booklet-page .guide-connections,
+.booklet-page .booklet-history {
+  margin-block: 22px;
+}
+
+.booklet-page h3:not(.booklet-page-heading h3),
+.booklet-page h4 {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  line-height: 1.35;
+}
+
+.booklet-instructions {
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.booklet-cut-list .manual-parts-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .85rem;
+}
+
+.booklet-cut-list :is(th, td) {
+  padding: 8px 6px;
+  border-bottom: 1px solid #dfd6c6;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.booklet-cut-list th[scope="col"] {
+  white-space: nowrap;
+}
+
+.booklet-step-picture .assembly-diagram {
+  margin-block: 6px;
+  background: #f5efe1;
+  border-radius: 8px;
+}
+
+.booklet-connection-note {
+  margin-block: 8px;
+  color: #733f2a;
+}
+
+.booklet-step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.booklet-overview-list button {
+  width: 100%;
+  min-height: 44px;
+  justify-content: start;
+  gap: 10px;
+  padding: 9px 4px;
+  text-align: left;
+  border-bottom: 1px solid #e8ddcc;
+}
+
+.booklet-overview-list button > svg:last-child {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+.booklet-parts {
+  border-top: 1px solid #e1d6c3;
+}
+
+.booklet-parts > li {
+  border-bottom: 1px solid #e1d6c3;
+  padding: 9px 0;
+}
+
+.booklet-part-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.booklet-part-heading strong {
+  line-height: 1.35;
+}
+
+.booklet-part-label {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: #eee4d2;
+  color: #65452d;
+  font-size: 0.83rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.booklet-parts p {
+  margin: 4px 0 0;
+}
+
+.booklet-part-position,
+.booklet-cut-details,
+.booklet-locate {
+  color: #5d6457;
+  font-size: 0.9rem;
+}
+
+.booklet-locate {
+  margin-left: auto;
+  min-height: 32px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #f2ebdd;
+  font-weight: 700;
+}
+
+.booklet-cut-details {
+  margin-top: 3px;
+}
+
+.booklet-cut-details summary,
+.booklet-history summary {
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.booklet-history ol {
+  padding-left: 20px;
+}
+
+.booklet-footer {
+  border-top: 1px solid #dfd6c6;
+  justify-content: space-between;
+  min-height: 62px;
+}
+
+.booklet-footer .button {
+  min-height: 36px;
+}
+
+.booklet-complete {
+  padding: 6px 9px;
+  min-height: 36px;
+  border: 1px solid #b8c6ac;
+  border-radius: 7px;
+  background: #f4f7ee;
+  color: #405a42;
+  font-weight: 750;
+}
+
+.booklet-complete[aria-pressed="true"] {
+  background: #47664d;
+  color: #fffdf7;
+}
+
+.booklet-complete[aria-pressed="true"]:hover {
+  color: white;
+  background: #3c5741;
+}
+
+.booklet-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .build-booklet {
+    width: calc(100% - 16px);
+    height: calc(100dvh - 16px);
+    border-radius: 12px;
+  }
+
+  .booklet-layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+
+  .booklet-header,
+  .booklet-footer {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .booklet-contents {
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid #ded3c0;
+  }
+
+  .booklet-progress {
+    grid-template-columns: auto minmax(28px, 1fr);
+    align-items: center;
+    margin: 0 0 6px;
+  }
+
+  .booklet-desktop-chapters {
+    display: none;
+  }
+  .booklet-mobile-chapters {
+    display: block;
+    padding-block: 7px;
+  }
+  .booklet-scroll {
+    background: #fdfaf2;
+  }
+  .booklet-page {
+    padding: 20px 16px;
+  }
+  .booklet-footer {
+    min-height: 54px;
+  }
+}
+
+@media (max-width: 350px) {
+  .booklet-footer .button {
+    padding-inline: 6px;
+  }
+  .booklet-complete {
+    padding-inline: 5px;
+  }
+}
+
+@media print {
+  .build-booklet,
+  .build-booklet::backdrop {
+    display: none !important;
+  }
+}

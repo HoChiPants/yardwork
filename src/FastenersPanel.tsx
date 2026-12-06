@@ -40,11 +40,15 @@ import {
 } from "./FastenerLayoutPanel";
 import type { FastenerLayoutMarkerPreview } from "./FastenerMarkers";
 import {
+  compareFastenerContactRows,
   previewFastenerContactRow,
   type FastenerContactRowPreview,
 } from "./fastenerContactRow";
 import { FastenerContactRowFields } from "./FastenerContactRowFields";
 import { FastenerEntryComparison } from "./FastenerEntryComparison";
+import { SdwsStrengthPanel } from "./SdwsStrengthPanel";
+import { previewSdwsLayoutRevision } from "./sdwsLayoutLoadComparison";
+import { supportsSdwsStrength } from "./sdwsStrength";
 import { FastenerRepeatPanel } from "./FastenerRepeatPanel";
 import { fastenerDistanceCaseText, fastenerEntryDistanceText } from "./fastenerEntryDistances";
 import { sdwsFramingReview } from "./sdwsFramingReference";
@@ -54,7 +58,7 @@ export type FastenersPanelProps = {
   onChange: (project: Project) => void;
   onBack: () => void;
   backLabel?: string;
-  initialPair?: { headId: string; receiverId: string; nonce: number; compareSides?: boolean };
+  initialPair?: { headId: string; receiverId: string; nonce: number; compareSides?: boolean; layoutRow?: "single" | "staggered" | "compare" };
   selectedPieceId?: string | null;
   selectedPlanId?: string | null;
   onSelectPlan?: (id: string | null) => void;
@@ -515,7 +519,7 @@ type RefreshPreview = {
 };
 function PlanEditor({
   project,
-  plan,
+  savedReview,
   onChange,
   onRequestEntrancePick,
   onCancelEntrancePick,
@@ -532,7 +536,7 @@ function PlanEditor({
   onFocusLocation,
 }: {
   project: Project;
-  plan: FastenerPlan;
+  savedReview: FastenerReview;
   onChange: (project: Project) => void;
   onRequestEntrancePick?: FastenersPanelProps["onRequestEntrancePick"];
   onCancelEntrancePick?: () => void;
@@ -548,12 +552,14 @@ function PlanEditor({
   focusedLocationId?: string | null;
   onFocusLocation?: FastenersPanelProps["onFocusLocation"];
 }) {
+  const { plan } = savedReview;
   const [draft, setDraft] = useState(() => structuredClone(plan)),
     [productChoice, setProductChoice] = useState(plan.productId),
     [pending, setPending] = useState<Record<string, boolean>>({}),
     [inputVersions, setInputVersions] = useState<Record<string, number>>({}),
     [error, setError] = useState(""),
     [preview, setPreview] = useState<RefreshPreview | null>(null),
+    [layoutRevision, setLayoutRevision] = useState<{ source: Project; plan: FastenerPlan } | null>(null),
     [layoutRequest, setLayoutRequest] = useState<FastenerLayoutRequest | null>(
       null,
     );
@@ -594,6 +600,7 @@ function PlanEditor({
   }, [pickedEntrance, plan.id, draft.locations, consumeEntrancePick]);
   const update = (patch: Partial<FastenerPlan>) => {
     onLayoutPreview?.(null);
+    setLayoutRevision(null);
     onDriverPreview?.(null);
     setDraft((current) => ({ ...current, ...patch }));
     setPreview(null);
@@ -640,6 +647,18 @@ function PlanEditor({
         ? focusedLocationId
         : "";
   const focusLocation = (id: string) => onFocusLocation?.(id, draft.id);
+  const pendingRevision = layoutRevision?.source === project && !hasUnsavedChanges ? layoutRevision.plan : null;
+  useEffect(() => {
+    if (layoutRevision && !pendingRevision) {
+      setLayoutRevision(null);
+      onLayoutPreview?.(null);
+    }
+  }, [layoutRevision, pendingRevision, onLayoutPreview]);
+  const clearLayoutRevision = () => {
+    if (!layoutRevision) return;
+    setLayoutRevision(null);
+    onLayoutPreview?.(null);
+  };
   return (
     <form
       className="fastener-plan-editor"
@@ -730,6 +749,76 @@ function PlanEditor({
       <ProductEvidence productId={productChoice} />
       <DriverAccessPanel project={project} review={context.review} draft={draft.driverAccess}
         onCheck={(value) => update({ driverAccess: value })} onShow={onDriverPreview} />
+      {(supportsSdwsStrength(plan.productId) || plan.sdwsStrength) && <SdwsStrengthPanel project={project}
+        review={savedReview} disabled={hasUnsavedChanges} onChange={onChange} onClearLayout={clearLayoutRevision}
+        onReviewLayout={(caseName, count, pattern, height) => {
+          setError("");
+          try {
+            if (hasUnsavedChanges) throw Error("Save or discard the current editor changes before previewing a revision.");
+            const revised = previewSdwsLayoutRevision(project, plan.id, caseName, count, pattern, undefined, height);
+            const ids = revised.plan.locations.map(({ id }) => id);
+            onCancelEntrancePick?.();
+            onDriverPreview?.(null);
+            setPreview(null);
+            setLayoutRequest(null);
+            setLayoutRevision({ source: project, plan: revised.plan });
+            onLayoutPreview?.({ kind: "contact-row", review: revised.review, seedLocationId: ids[0], candidateIds: ids, selectedCandidateIds: ids });
+          } catch (problem) {
+            clearLayoutRevision();
+            setError(errorText(problem));
+          }
+        }} />}
+      {pendingRevision && <section className="fastener-strip-preview" aria-label="Screw layout revision" aria-live="polite">
+        <p>{pendingRevision.locations.length} proposed locations for {plan.label}. Saving archives the earlier locations, measurements and load cases. The revised plan needs fresh seating and strength checks.</p>
+        <div className="button-row">
+          <button type="button" className="button primary" onClick={() => {
+            setError("");
+            try {
+              onChange(saveFastenerPlan(project, pendingRevision));
+              clearLayoutRevision();
+              focusLocation(pendingRevision.locations[0].id);
+            } catch (problem) {
+              setError(errorText(problem));
+            }
+          }}>Save revised screw layout</button>
+          <button type="button" className="text-button" onClick={clearLayoutRevision}>Cancel layout revision</button>
+          {onInspectLayout && <button type="button" className="text-button" onClick={onInspectLayout}>View revised layout in 3D</button>}
+        </div>
+      </section>}
+      <section className="attachment-plan" aria-label="Screw head finish">
+        <label className="field">
+          Screw head finish
+          <select value={draft.measurements.filledCountersink ? "filled" : "exposed"}
+            onChange={(event) => {
+              const { filledCountersink: _previous, ...measurements } = draft.measurements;
+              update({ measurements: { ...measurements, surfaceToTipDepth: null,
+                ...(event.target.value === "filled" && { filledCountersink: { diameter: null, depth: null } }),
+              } });
+            }}>
+            <option value="exposed">Leave screw head visible</option>
+            <option value="filled" disabled={!getWoodFastenerProduct(draft.productId)?.countersinkingHead}>
+              Countersink and fill
+            </option>
+          </select>
+        </label>
+        {draft.measurements.filledCountersink && <>
+          <OptionalLength
+            label="Countersink opening diameter"
+            value={draft.measurements.filledCountersink.diameter}
+            onChange={(diameter) => update({ measurements: { ...draft.measurements,
+              surfaceToTipDepth: null, filledCountersink: { ...draft.measurements.filledCountersink!, diameter },
+            } })}
+          />
+          <OptionalLength
+            label="Maximum countersink cut depth"
+            value={draft.measurements.filledCountersink.depth}
+            onChange={(depth) => update({ measurements: { ...draft.measurements,
+              surfaceToTipDepth: null, filledCountersink: { ...draft.measurements.filledCountersink!, depth },
+            } })}
+          />
+          <p className="small-note">Try the screw and cutter on matching scrap. Record the recess and the new seated screw reach under User measurements. Fit and inspect the joints before filling.</p>
+        </>}
+      </section>
       <div className="attachment-plan">
         <h3>Explicit screw locations</h3>
         <p className="small-note">
@@ -1322,7 +1411,13 @@ export function FastenersPanel({
     [contactRow, setContactRow] = useState<{
       project: Project;
       preview: FastenerContactRowPreview;
+    } | null>(null),
+    [rowComparison, setRowComparison] = useState<{
+      project: Project; headId: string; receiverId: string; productId: string;
+      alternatives: ReturnType<typeof compareFastenerContactRows>;
     } | null>(null);
+  const comparisonCurrent = rowComparison?.project === project && rowComparison.headId === headId &&
+    rowComparison.receiverId === receiverId && rowComparison.productId === productId ? rowComparison.alternatives : undefined;
   const selectedPlan =
     selectedPlanId === undefined ? localSelection : selectedPlanId;
   const setSelectedPlan = (id: string | null) => {
@@ -1463,9 +1558,11 @@ export function FastenersPanel({
       clearContactRow();
       setSelectedPlan(plan.id);
       if (kind) focusLocation(plan.locations[0].id, plan.id);
+      const placed = kind === "centered" ? "the centered entry" : contactCurrent && contactCurrent.pattern !== "single"
+        ? `the ${contactCurrent.pattern} rows` : "the screw row";
       setMessage(
         kind
-          ? `Added ${kind === "centered" ? "the centered entry" : "the screw row"}. Enter the seating depth and review the pilot for this joint.`
+          ? `Added ${placed}. Enter the seating depth and review the pilot for this joint.`
           : "Created an empty plan. Add the actual screw locations and measurements.",
       );
     } catch (problem) {
@@ -1528,6 +1625,14 @@ export function FastenersPanel({
     } catch (problem) {
       setError(errorText(problem));
     }
+  };
+  const compareContact = (inputs: Parameters<typeof compareFastenerContactRows>[3]) => {
+    setError("");
+    setMessage("");
+    clearContactRow();
+    setRowComparison({ project, headId, receiverId, productId,
+      alternatives: compareFastenerContactRows(project, headId, receiverId, inputs, planOptions()),
+    });
   };
   return (
     <section
@@ -1723,10 +1828,17 @@ export function FastenersPanel({
           )}
           {validPair && !selectedPlan && !centeredCurrent && (
             <FastenerContactRowFields
+              key={initialPair?.nonce}
+              initiallyOpen={initialPair?.layoutRow ? true : undefined}
+              initialPattern={initialPair?.layoutRow === "compare" ? "single" : initialPair?.layoutRow}
+              comparisonRequested={initialPair?.layoutRow === "compare"}
+              productId={productId}
               preview={contactCurrent}
+              alternatives={comparisonCurrent}
               onPreview={previewContact}
+              onCompare={compareContact}
               onUse={() => createPlan("row")}
-              onClear={clearContactRow}
+              onClear={() => { clearContactRow(); setRowComparison(null); }}
               onInspect={onInspectLayout}
             />
           )}
@@ -1774,9 +1886,9 @@ export function FastenersPanel({
           {selectedPlan === review.plan.id && (
             <>
               <PlanEditor
-                key={`${review.plan.id}/${review.plan.updatedAt}/${review.plan.head.pieceId}/${review.plan.receiver.pieceId}/${review.plan.referenceHistory.length}/${editorVersion}`}
+                key={`${review.plan.id}/${review.plan.updatedAt}/${review.plan.head.pieceId}/${review.plan.receiver.pieceId}/${review.plan.referenceHistory.length}/${review.plan.sdwsStrength?.signature ?? ""}/${editorVersion}`}
                 project={project}
-                plan={review.plan}
+                savedReview={review}
                 onRequestEntrancePick={onRequestEntrancePick}
                 onCancelEntrancePick={onCancelEntrancePick}
                 pickingLocationId={pickingLocationId}
@@ -1822,7 +1934,7 @@ export function FastenersPanel({
                 onChange={(next) => {
                   onChange(next);
                   setMessage(
-                    "Saved fastener intent and user measurements. Installation and capacity remain under review.",
+                    "Saved the fastener plan.",
                   );
                 }}
               />
@@ -1884,10 +1996,10 @@ export function FastenersPanel({
                 ))}
               </details>
               <p className="small-note">
-                {row.referenceOffers.map((offer) => (
+                {row.referenceOffers.filter(({ retailer }) => retailer === "home-depot").map((offer) => (
                   <span key={`${offer.retailer}/${offer.productId}`}>
                     <a href={offer.url} target="_blank" rel="noreferrer">
-                      {offer.retailer === "lowes" ? "Lowe's" : "Home Depot"}{" "}
+                      Home Depot{" "}
                       reference {offer.productId}
                     </a>
                     {" · "}

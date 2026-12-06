@@ -11,7 +11,7 @@ test("create a glazed roof vent, preview the sash, and reopen the unchanged clos
   await page.goto("/");
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
   await page
-    .getByRole("button", { name: "Explore whole builds", exact: true })
+    .getByRole("button", { name: "Browse example builds", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
   await dialog
@@ -118,7 +118,7 @@ test("editing the actual hinge rail updates the sash backing overlay and guide",
   await page.goto("/");
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
   await page
-    .getByRole("button", { name: "Explore whole builds", exact: true })
+    .getByRole("button", { name: "Browse example builds", exact: true })
     .click();
   const dialog = page.getByRole("dialog");
   await dialog

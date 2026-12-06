@@ -1,6 +1,8 @@
+import { electricalWallProductBatch, knownElectricalBox } from "./electricalProductEvidence";
+import { sidingPanels, sidingWallProductBatch } from "./sidingProductEvidence";
 import { subfloorNails } from "./subfloorReference";
 import { simpsonFramingAngles } from "./simpsonConnectorReference";
-import { drywallJointTape, drywallJointTapeScope, drywallScrewScope, drywallScrews } from "./drywallReference";
+import { drywallCompound, drywallCompoundScope, drywallJointTape, drywallJointTapeScope, drywallScrewScope, drywallScrews } from "./drywallReference";
 import { libertyFlushHinge } from "./cabinetDoorsReference";
 import { everbiltFloorStop } from "./doorFloorStopReference";
 import { georgianPassage } from "./doorHardwareReference";
@@ -159,6 +161,11 @@ export const supplyDefinitions: Record<string, SupplyDefinition> = {
       "The 2½ in label is nominal. Drawing/report length and thread values and datums conflict; record actual surface-to-tip depth with a basis/date rather than filling it from the product name.",
       "Purchasing alone creates no installed screw, pilot hole, joint capacity or connector approval. A separate fastening plan must retain actual members, locations and unresolved substrate, drilling, edge/end and driver-access evidence.",
     ],
+  },
+  "grk-r4-96080": {
+    purchaseUnit: "110-screw box",
+    contents: [{ name: "GRK R4 #8 × 1¼ in screw · T15 drive", quantity: 110 }],
+    requirements: ["Check the delivered screw, pilot, seating and plywood edge fit before drilling."],
   },
   "grk-cabinet-113079": {
     purchaseUnit: "100-screw box",
@@ -515,6 +522,11 @@ export const supplyDefinitions: Record<string, SupplyDefinition> = {
     contents: [{ name: subfloorNails.name, quantity: 1, unit: "lb", qualifier: "advertised" }],
     requirements: ["Check the actual count, specified dimensions and acceptable finish before using this bright hand-drive nail in a dry, untreated wood floor assembly."],
   },
+  [drywallCompound.id]: {
+    purchaseUnit: "3.5-qt tub",
+    contents: [{ name: "3.5 qt ready-mixed joint compound", quantity: 1, qualifier: "advertised" }],
+    requirements: [drywallCompoundScope],
+  },
   [drywallJointTape.id]: {
     purchaseUnit: "roll",
     contents: [{ name: "250 ft paper joint tape roll", quantity: 1, qualifier: "advertised" }],
@@ -647,17 +659,26 @@ const toolPurchaseDefinitions: Record<string, SupplyDefinition> = {
   },
 };
 
+const wallAccessorySupplies = new Map([...electricalWallProductBatch, ...sidingWallProductBatch].map((product): [string, SupplyDefinition] => {
+  const count = knownElectricalBox(product)?.packCount ??
+    sidingPanels.find((panel) => panel.product.id === product.id)?.piecesPerCarton ?? 1;
+  const purchaseUnit = product.role === "siding-panel" ? "carton"
+    : product.role === "electrical-cable" ? "250-ft roll"
+    : product.role.startsWith("siding-") ? "piece"
+    : count === 100 ? "100-box case" : "each";
+  return [product.id, { purchaseUnit, contents: [{ name: product.name, quantity: count }], requirements: product.discrepancies }];
+}));
+
 export function purchaseDefinition(productId: string) {
-  return supplyDefinitions[productId] ?? toolPurchaseDefinitions[productId];
+  return supplyDefinitions[productId] ?? toolPurchaseDefinitions[productId] ?? wallAccessorySupplies.get(productId);
 }
 
 export function supplyProducts(
   retailer?: Retailer,
   kind: "supplies" | "tools" = "supplies",
 ): RetailerProduct[] {
-  const ids = Object.keys(
-    kind === "tools" ? toolPurchaseDefinitions : supplyDefinitions,
-  );
+  const ids = kind === "tools" ? Object.keys(toolPurchaseDefinitions)
+    : [...Object.keys(supplyDefinitions), ...wallAccessorySupplies.keys()];
   return ids.flatMap((id) => {
     const product = findRetailerProduct(id) ?? null;
     const offer =

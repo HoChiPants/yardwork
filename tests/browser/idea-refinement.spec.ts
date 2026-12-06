@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { CURRENT_DRAFT_KEY } from "../../src/drafts";
 import { test, expect, type Page } from "@playwright/test";
 import { projectSchema, type Project } from "../../src/model";
@@ -22,7 +23,7 @@ test("a closet shelf request preserves the fitted panels and rods through save a
     buffer: Buffer.from(JSON.stringify(original)),
   });
   await expect(dialog).toHaveCount(0);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page.getByRole("button", { name: `Revise design ${binding.title}`, exact: true }).click();
   await explore(page, "Add a shelf to the closet tower");
   await expect(dialog.locator(".planner-provider")).toContainText("Workspace revisions");

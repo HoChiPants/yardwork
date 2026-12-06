@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { CURRENT_DRAFT_KEY } from "../../src/drafts";
 import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
@@ -105,7 +106,7 @@ async function importProject(page: Page, project: Project) {
   return draft(page, (actual) => actual.name.startsWith(project.name));
 }
 async function openSupports(page: Page) {
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("button", { name: "Plan shelf supports", exact: true })
     .click();
@@ -414,7 +415,7 @@ test("regenerated bookcase members leave saved targets stale until a reviewed re
   const initial = seeded("Refresh support references"),
     before = await importProject(page, initial),
     oldPlan = structuredClone(before.attachmentPlans[0]);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("button", {
       name: `Revise design ${before.ideaBindings[0].title}`,

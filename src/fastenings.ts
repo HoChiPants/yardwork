@@ -61,6 +61,8 @@ export type ReviewedFastenerLocation = {
     receiver?: FastenerEntryDistance;
     receiverCases?: ReturnType<typeof compareFastenerReceiverDistances>;
   };
+  /** Surface outline only. The cutter and seated head still require physical fit verification. */
+  recess?: { diameter: number; depth: number };
   pathDimensions?: {
     screwDepth: number | null;
     pilotDepth: number | null;
@@ -283,6 +285,8 @@ export function saveFastenerPlan(project: Project, raw: FastenerPlan): Project {
   const previous = plans(project).find((p) => p.id === plan.id);
   if (previous) {
     assertFastenerHistoryPrefix([previous], [plan]);
+    const added = plan.referenceHistory.slice(previous.referenceHistory.length);
+    const nextReferences = { head: plan.head, receiver: plan.receiver, productId: plan.productId, productEvidenceRevision: plan.productEvidenceRevision };
     const refsChanged =
       canonicalFastenerValue({
         head: previous.head,
@@ -290,17 +294,23 @@ export function saveFastenerPlan(project: Project, raw: FastenerPlan): Project {
         productId: previous.productId,
         productEvidenceRevision: previous.productEvidenceRevision,
       }) !==
-      canonicalFastenerValue({
-        head: plan.head,
-        receiver: plan.receiver,
-        productId: plan.productId,
-        productEvidenceRevision: plan.productEvidenceRevision,
-      });
+      canonicalFastenerValue(nextReferences);
+    if (added.some(({ kind }) => kind === "layout")) {
+      const row = added[0];
+      const head = actual(project, plan.head.pieceId), receiver = actual(project, plan.receiver.pieceId);
+      if (added.length !== 1 || refsChanged ||
+        !sameRelativePose(head, receiver, plan) || !fastenerSourceCurrent(head, plan.head) || !fastenerSourceCurrent(receiver, plan.receiver) ||
+        fastenerGeometryFingerprint(head) !== plan.head.geometryFingerprint || fastenerGeometryFingerprint(receiver) !== plan.receiver.geometryFingerprint ||
+        canonicalFastenerValue(row.previous) !== canonicalFastenerValue(fastenerReferenceSnapshot(previous, true)) ||
+        canonicalFastenerValue(row.next) !== canonicalFastenerValue({ ...nextReferences, layoutLocations: plan.locations }) ||
+        canonicalFastenerValue(plan.measurements) !== canonicalFastenerValue(emptyFastenerMeasurements()) ||
+        plan.sdwsStrength || plan.driverAccess || plan.nextLocationNumber !== previous.nextLocationNumber + plan.locations.length ||
+        plan.locations.some((location, index) => !location.entranceLocal || !location.driveLocal ||
+          Number(location.label.slice(1)) !== previous.nextLocationNumber + index || previous.locations.some(({ id }) => id === location.id)))
+        throw Error("Preview the layout revision again using the current screw plan, fresh labels and blank measurements.");
+    }
     if (refsChanged) {
-      const added = plan.referenceHistory.slice(
-          previous.referenceHistory.length,
-        ),
-        row = added[0];
+      const row = added[0];
       if (
         added.length !== 1 ||
         (row.kind === "refresh" &&
@@ -311,13 +321,7 @@ export function saveFastenerPlan(project: Project, raw: FastenerPlan): Project {
           plan.receiver.pieceId === previous.receiver.pieceId) ||
         canonicalFastenerValue(row.previous) !==
           canonicalFastenerValue(fastenerReferenceSnapshot(previous)) ||
-        canonicalFastenerValue(row.next) !==
-          canonicalFastenerValue({
-            head: plan.head,
-            receiver: plan.receiver,
-            productId: plan.productId,
-            productEvidenceRevision: plan.productEvidenceRevision,
-          }) ||
+        canonicalFastenerValue(row.next) !== canonicalFastenerValue(nextReferences) ||
         canonicalFastenerValue(plan.measurements) !==
           canonicalFastenerValue(emptyFastenerMeasurements())
       )
@@ -568,6 +572,11 @@ function distinctFaces(faces: ReturnType<typeof planes>) {
         ),
   );
 }
+export function fastenerEntranceNormal(piece: Piece, entranceLocal: V3) {
+  const faces = distinctFaces(planes(piece).filter(({ normal, constant }) =>
+    Math.abs(constant - dot(normal, entranceLocal)) <= EPS));
+  return faces.length === 1 ? rotate(faces[0].normal, piece.rotation) : undefined;
+}
 function entryDistances(solid: Solid, point: V3) {
   const { piece, retained } = solid;
   const stock = material(piece.material);
@@ -669,6 +678,41 @@ export function fastenerEntranceCovered(
     );
     return cover && cover.enter < -EPS && cover.exit >= -EPS;
   });
+}
+
+/** Trace a straight fastener through two retained members without assigning a product or capacity. */
+export function fastenerLineProbe(project: Project) {
+  const geometry = pathGeometry(project);
+  return (headId: string, receiverId: string, entrance: V3, drive: V3, depth: number, approach: number, radius: number) => {
+    const head = geometry.byId.get(headId), receiver = geometry.byId.get(receiverId);
+    if (!head || !receiver) return;
+    const headOrigin = localVector(head, subtract(entrance, head.piece.position));
+    const hDrive = localVector(head, drive);
+    const receiverOrigin = localVector(receiver, subtract(entrance, receiver.piece.position));
+    const rDrive = localVector(receiver, drive);
+    const h = interval(head.piece, headOrigin, hDrive, head.retained);
+    const r = interval(receiver.piece, receiverOrigin, rDrive, receiver.retained);
+    if (!h || !r || Math.abs(h.enter) > EPS || Math.abs(h.exit - r.enter) > EPS || r.enter <= EPS) return;
+    const edgeDistance = (solid: Solid, point: V3, direction: V3) => {
+      const faces = distinctFaces(solid.retained);
+      const contact = faces.filter(({ normal, constant }) => Math.abs(constant - dot(normal, point)) <= EPS);
+      if (contact.length !== 1 || dot(contact[0].normal, direction) <= EPS) return 0;
+      return Math.min(...faces.filter((face) => face !== contact[0]).map(({ normal, constant }) => constant - dot(normal, point)));
+    };
+    const contact = add(receiverOrigin, scale(rDrive, r.enter));
+    const tip = add(receiverOrigin, scale(rDrive, depth));
+    const clearOfSides = receiver.retained.every(({ normal, constant }) => {
+      const cosine = dot(normal, rDrive);
+      if (cosine < -EPS && Math.abs(constant - dot(normal, contact)) <= EPS) return true;
+      const reach = radius * Math.sqrt(Math.max(0, 1 - cosine ** 2));
+      return Math.min(constant - dot(normal, contact), constant - dot(normal, tip)) > reach + EPS;
+    });
+    return { receiverEntry: r.enter, receiverExit: r.exit,
+      edgeDistance: Math.min(edgeDistance(head, headOrigin, scale(hDrive, -1)),
+        edgeDistance(head, add(headOrigin, scale(hDrive, h.exit)), hDrive), edgeDistance(receiver, contact, scale(rDrive, -1))),
+      clearOfSides, blockedBy: obstruction(geometry, headId, receiverId, entrance, drive, depth)?.id,
+      approachBlockedBy: obstruction(geometry, headId, "", entrance, scale(drive, -1), approach)?.id };
+  };
 }
 
 /** Seed one direction at the centroid of the actual contact patch. */
@@ -827,6 +871,7 @@ function reviewPlan(
       for (const message of stockIssues(piece, sourceIssues))
         issue("invalid-source", "error", message);
   const measured = plan.measurements,
+    recess = measured.filledCountersink,
     measuredDate = measured.measuredAt && Date.parse(measured.measuredAt),
     dateValid =
       measuredDate !== null &&
@@ -836,8 +881,8 @@ function reviewPlan(
     hasMeasurements = [
       measured.surfaceToTipDepth,
       measured.pilotDiameter,
-      measured.pilotDepth,
-    ].some((v) => v !== null),
+      measured.pilotDepth, recess?.diameter, recess?.depth,
+    ].some((v) => v != null),
     measuredUsable =
       !hasMeasurements || (!!dateValid && !!measured.basis.trim());
   if (!measuredUsable)
@@ -861,6 +906,15 @@ function reviewPlan(
       "review",
       "Pilot diameter and deepest pilot-drill tip depth remain unknown where blank; no head diameter, drill-tip geometry or nominal screw length supplies them.",
     );
+  if (recess) {
+    if (!product?.countersinkingHead)
+      issue("countersink-head", "error", "The selected product has no reviewed countersinking head. Choose an exposed head or a compatible screw.");
+    if (recess.diameter === null || recess.depth === null)
+      issue("countersink-pending", "review", "Record the recess opening diameter and maximum cut depth before using the filled countersink.");
+    if (recess.diameter !== null && (recess.diameter < (product?.nominalHeadDiameter ?? 0) - EPS ||
+        (measured.pilotDiameter !== null && recess.diameter <= measured.pilotDiameter + EPS)))
+      issue("countersink-diameter", "error", "The recess must accommodate the screw head and be wider than the pilot.");
+  }
   if (
     project.joints.some(
       (j) =>
@@ -985,6 +1039,16 @@ function reviewPlan(
         ),
         rDrive = localVector(receiverSolid, drive),
         r = interval(receiver, rOrigin, rDrive, receiverSolid.retained);
+      if (recess && measuredUsable && recess.diameter !== null && recess.depth !== null) {
+        if (dot(activeFaces[0].normal, direction) > -1 + EPS || head.roundOpenings?.length || head.rectangularOpenings?.length)
+          localIssue("countersink-surface", "error", "The countersink check requires a perpendicular entry on a retained face without through openings.");
+        else if (recess.depth >= h.exit - EPS || receiverPilotCrossesEdge(
+          headSolid.retained, origin, direction, 0, recess.depth, recess.diameter / 2,
+        ))
+          localIssue("countersink-fit", "error", "The proposed recess reaches an edge or the far face of the head-side wood.");
+        else
+          reviewed.recess = { diameter: recess.diameter, depth: recess.depth };
+      }
       reviewed.headExitDepth = h.exit;
       reviewed.headExitWorld = add(entrance, scale(drive, h.exit));
       if (!r || r.exit <= EPS)
@@ -1124,7 +1188,7 @@ function reviewPlan(
       ? "conflict"
       : own.some((i) =>
             ["depth-pending", "location-pending"].includes(i.code),
-          ) || !measuredUsable
+          ) || !measuredUsable || (recess && !reviewed.recess)
         ? "needs-measurements"
         : "path-reviewed";
     reviewed.includedInDemand = reviewed.state !== "conflict";

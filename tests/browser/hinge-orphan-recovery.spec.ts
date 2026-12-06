@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { projectSchema, uid, type Project } from "../../src/model";
@@ -116,7 +117,7 @@ test("a deleted owner keeps H001 reachable for explicit new-section mapping with
   const original = await fixture(),
     imported = await load(page, original),
     old = imported.lidHingePlans.find((plan) => plan.selectedForMotion)!;
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("combobox", { name: "Current section", exact: true })
     .selectOption(old.sectionId);
@@ -254,7 +255,7 @@ test("phone can intentionally remove one orphan when no opening sections remain,
   const original = await fixture(true),
     imported = await load(page, original);
   expect(imported.sections).toEqual([]);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   const manager = page.getByRole("group", {
     name: "Hinge plans without an opening section",
     exact: true,

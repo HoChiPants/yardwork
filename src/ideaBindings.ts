@@ -9,7 +9,7 @@ import {
 import { ideaPlanSchema, type IdeaPlan } from "./planSchema";
 import { generateIdeaEntry, type GeneratedEntry } from "./ideaGeometry";
 import { composeRotation, inverseRotation, rotate } from "./spatial";
-import { bounds, bom, validate, projectPricingCoverage } from "./engine";
+import { bounds, bom, validate, projectPricingCoverage, type Finding } from "./engine";
 import { reconcileNarrative } from "./ideaNarrative";
 import { supplyRows } from "./supplies";
 import {
@@ -27,6 +27,7 @@ import { clearanceAxis, reviewSiteClearance } from "./siteClearance";
 import { prepareCollisionSolid, solidOverlap } from "./solidCollision";
 import { releasePlannedCutSources, untouchedPlannedCutSources } from "./plannedCutSources";
 import { movingSections, motionsUsingParts } from "./sectionAttachments";
+import { shelfDeckElevations } from "./binShelving";
 export type IdeaRevisionOptions = {
   entryIds?: string[];
   allowRebuild?: boolean;
@@ -298,6 +299,36 @@ function isClosetShelfCountChange(project: Project, old: IdeaEntry, fresh: IdeaE
     Array.from({ length: before.parameters.shelfCount }, (_, index) => `tower-shelf-${index + 1}`)
       .every((role) => roles.has(role));
 }
+
+function changedShelfLevelParts(project: Project, old: IdeaEntry, fresh: IdeaEntry) {
+  if (old.spec.type !== "furniture" || fresh.spec.type !== "furniture") return;
+  const before = old.spec.recipe, after = fresh.spec.recipe;
+  if (before.kind !== "shelf" || after.kind !== "shelf" || !before.shelfRails || !after.shelfRails ||
+      stableValue(old.pose) !== stableValue(fresh.pose) ||
+      stableValue(geometrySpec(old.spec)) !== stableValue(geometrySpec({
+        type: "furniture", recipe: { ...after, shelfElevations: before.shelfElevations },
+      }))) return;
+  const previous = shelfDeckElevations(before, before.bins);
+  const revised = shelfDeckElevations(after, after.bins);
+  const moved = new Set(revised.flatMap((y, index) => Math.abs(y - previous[index]) > 1e-7 ? [index + 1] : []));
+  if (!moved.size) return;
+  const members = entryPartIds(project, old);
+  const fittedDecks = new Set<string>();
+  for (const deck of expectedEntry(fresh).project.pieces) {
+    const level = Number(/^shelf-(\d+)$/.exec(deck.designRole ?? "")?.[1]);
+    if (!moved.has(level) || !deck.designRole) continue;
+    const matches = project.pieces.filter((piece) => members.has(piece.id) && !piece.offcut && piece.designRole === deck.designRole);
+    if (matches.length === 1 && signature({ ...matches[0], cutStock: null }, fresh.pose) === signature(deck, fresh.pose))
+      fittedDecks.add(deck.designRole);
+  }
+  return ({ designRole }: Piece) => {
+    if (!designRole || fittedDecks.has(designRole)) return false;
+    const match = /^shelf-(?:(rail|bearing-block)-)?(\d+)$/.exec(designRole);
+    if (!match) return false;
+    const level = Number(match[2]);
+    return moved.has(level) || (match[1] === "bearing-block" && moved.has(level - 1));
+  };
+}
 function moveDesignSections(
   project: Project,
   { pieceIds, sections }: ReturnType<typeof movingSections>,
@@ -537,6 +568,7 @@ export function bindStructureStudy(
 export function candidateIdeaPreview(
   project: Project,
   affectedIds?: Set<string>,
+  findings: readonly Finding[] = validate(project),
 ) {
   const parts = project.pieces.filter(
       (p) => !p.offcut && (!affectedIds || affectedIds.has(p.id)),
@@ -570,7 +602,7 @@ export function candidateIdeaPreview(
       rows.reduce((n, r) => n + r.total, 0) +
       supplies.reduce((n, r) => n + (r.total ?? 0), 0),
     incompleteEstimate: pricing.status === "partial",
-    findings: validate(project).filter((f) => f.severity !== "info"),
+    findings: findings.filter((f) => f.severity !== "info"),
   };
 }
 export function previewIdeaRevision(
@@ -594,7 +626,7 @@ export function previewIdeaRevision(
     );
   const incoming = new Map<string, IdeaEntry>(),
     newEntries: IdeaEntry[] = [];
-  for (const spec of [
+  for (let spec of [
     ...plan.modules.map(
       (recipe) => ({ type: "furniture", recipe }) as BoundSpec,
     ),
@@ -615,6 +647,15 @@ export function previewIdeaRevision(
       throw Error(
         "The revision repeats an existing entry identity. Repartition it with fresh entry identities.",
       );
+    if (old?.spec.type === "furniture" && old.spec.recipe.shelfElevations &&
+        spec.type === "furniture" && spec.recipe.kind === "shelf" && spec.recipe.shelfRails &&
+        spec.recipe.shelfElevations === undefined) {
+      const recipe = spec.recipe;
+      const shelfElevations = Object.fromEntries(
+        Object.entries(old.spec.recipe.shelfElevations).filter(([level]) => Number(level) < recipe.levels),
+      );
+      spec = { ...spec, recipe: { ...recipe, shelfElevations } };
+    }
     const pose = poseFromSpec(spec, old);
     if (old && Math.abs(old.pose.rotation[1] - pose.rotation[1]) > 1e-8 &&
       [old.pose.rotation[0], old.pose.rotation[2]].some((angle) => Math.abs(angle) > 1e-8))
@@ -631,7 +672,7 @@ export function previewIdeaRevision(
   }
   let next = structuredClone(project);
   const destructive: IdeaEntry[] = [],
-    shelfOnly = new Set<string>(),
+    partial = new Map<string, (piece: Piece) => boolean>(),
     updated = new Map<string, IdeaEntry>(),
     impact: IdeaImpact = {
       replacedParts: 0,
@@ -669,7 +710,8 @@ export function previewIdeaRevision(
       stableValue(geometrySpec(old.spec)) !==
       stableValue(geometrySpec(fresh.spec))
     ) {
-      if (isClosetShelfCountChange(project, old, fresh)) shelfOnly.add(old.id);
+      const parts = isClosetShelfCountChange(project, old, fresh) ? towerShelf : changedShelfLevelParts(project, old, fresh);
+      if (parts) partial.set(old.id, parts);
       destructive.push(old);
       updated.set(old.id, fresh);
       continue;
@@ -715,9 +757,9 @@ export function previewIdeaRevision(
   for (const old of destructive) {
     if (old.sections.some((mapping) => project.sections.some((s) => s.id === mapping.sectionId && s.recordedLidMotion)))
       throw Error("Close the measured lid before rebuilding or removing that saved idea section.");
-    const onlyShelves = shelfOnly.has(old.id);
-    const review = inspectEntry(project, old, pristine, onlyShelves ? towerShelf : undefined);
-    if (onlyShelves)
+    const partFilter = partial.get(old.id);
+    const review = inspectEntry(project, old, pristine, partFilter);
+    if (partFilter)
       for (const pid of entryPartIds(project, old))
         if (!review.actualIds.has(pid)) protectedStockParts.add(pid);
     impact.manualEdits += review.manualEdits;
@@ -770,7 +812,7 @@ export function previewIdeaRevision(
   impact.retainedOffcutIds = [...retained];
   impact.offcuts = retained.size;
   const removedSections = new Set(
-    destructive.filter((e) => !shelfOnly.has(e.id)).flatMap((e) => e.sections.map((m) => m.sectionId)),
+    destructive.filter((e) => !partial.has(e.id)).flatMap((e) => e.sections.map((m) => m.sectionId)),
   );
   next = {
     ...next,
@@ -786,15 +828,21 @@ export function previewIdeaRevision(
     const g = generateIdeaEntry(blank(), entry.spec, entry.pose),
       idMap = new Map<string, string>(),
       stepMap = new Map<string, string>();
-    if (old && shelfOnly.has(old.id)) {
-      const sectionId = old.sections.find(({ role }) => role === "casework-panels")!.sectionId;
+    const partFilter = old && partial.get(old.id);
+    if (old && partFilter) {
+      const role = entry.spec.type === "furniture" ? "body" : "casework-panels";
+      const sectionId = old.sections.find((mapping) => mapping.role === role)!.sectionId;
       const section = next.sections.find(({ id }) => id === sectionId)!;
-      const former = project.pieces.find((piece) => section.pieceIds.includes(piece.id) && towerShelf(piece))!;
-      const shelves = g.project.pieces.filter(towerShelf).map((piece) => ({ ...piece, stepId: former.stepId }));
+      const former = project.pieces.find((piece) => section.pieceIds.includes(piece.id) && partFilter(piece)) ??
+        project.pieces.find((piece) => section.pieceIds.includes(piece.id));
+      const shelves = g.project.pieces.filter(partFilter).map((piece) => ({ ...piece, stepId: former?.stepId ?? project.steps[0].id }));
       next.pieces.push(...shelves);
       next.sections = next.sections.map((current) => current.id === sectionId ? {
         ...current,
         pieceIds: [...current.pieceIds.filter((id) => !removedIds.has(id)), ...shelves.map(({ id }) => id)],
+        ...(entry.spec.type === "furniture" && { recipe: {
+          ...entry.spec.recipe, position: [...entry.pose.origin] as V3, yaw: yaw(entry.pose.rotation),
+        } }),
       } : current);
       impact.newParts += shelves.length;
       return { ...entry, sections: old.sections, generatedNotes: g.notes };

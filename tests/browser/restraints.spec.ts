@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { CURRENT_DRAFT_KEY } from "../../src/drafts";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
@@ -77,7 +78,7 @@ async function waitDraft(
   return (await currentDraft(page))!;
 }
 async function openPanel(page: Page) {
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("button", {
       name: "Plan furniture anti-tip restraints",

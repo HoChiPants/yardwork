@@ -52,7 +52,7 @@ test("the hosted workshop plans locally, saves revisions and exports a restorabl
 
   await page.reload();
   await page.getByRole("button", { name: "Open project", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Your workshop.", exact: true });
+  const dialog = page.getByRole("dialog", { name: "Projects", exact: true });
   await expect(dialog).toContainText("Projects and drafts are saved in this browser");
   await expect(dialog.locator(".project-list")).toContainText("43 parts");
   const waiting = page.waitForEvent("download");
@@ -80,7 +80,7 @@ test("the hosted workshop plans locally, saves revisions and exports a restorabl
 test("saved studies open under the hosted base path", async ({ page }) => {
   await page.goto("./");
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
-  await page.getByRole("button", { name: "Explore whole builds", exact: true }).click();
+  await page.getByRole("button", { name: "Browse example builds", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByText("Saved example and downloads", { exact: true }).click();
   const editable = dialog.getByRole("link", { name: "Editable project", exact: true });

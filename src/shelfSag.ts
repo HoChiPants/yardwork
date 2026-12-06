@@ -12,6 +12,8 @@ export const stiffnessSource =
   "https://www.apawood.org/guides-tools-training/technical-document-library/technical-guides/panel-design-specification/";
 export const shelfSagScope =
   "Compares immediate bending under evenly spread weight, treating each bay as a simple span. Review concentrated loads, long-term sag, shear, joints and support strength separately.";
+export const shelfReactionScope =
+  "Each simple bay sends half its load to each adjacent support. Weight beyond the outer support centerlines is assigned to those outer supports.";
 const tolerance = 1e-7;
 const axes = [0, 1, 2] as const;
 
@@ -35,7 +37,7 @@ export function shelfSagGeometry(row: PanelBearingReview) {
     const depth = piece.size[across];
     const width = piece.size[along];
     const strips = row.contacts
-      .flatMap(({ outline, area }) => {
+      .flatMap(({ outline, area, pieceId }) => {
         const points = outline.map(local);
         const low = Math.min(...points.map((p) => p[along]));
         const high = Math.max(...points.map((p) => p[along]));
@@ -44,7 +46,7 @@ export function shelfSagGeometry(row: PanelBearingReview) {
           Math.max(...points.map((p) => p[across])) >= depth / 2 - tolerance;
         return crossesDepth &&
           Math.abs(area - (high - low) * depth) <= tolerance * Math.max(1, area)
-          ? [{ low, high, center: (low + high) / 2 }]
+          ? [{ pieceId, low, high, center: (low + high) / 2 }]
           : [];
       })
       .sort((a, b) => a.low - b.low);
@@ -84,6 +86,7 @@ export function shelfSagGeometry(row: PanelBearingReview) {
       },
       width,
       depth,
+      strips,
       spans,
       longest,
       line: [world(longest.start), world(longest.end)] as [V3, V3],
@@ -120,6 +123,7 @@ type ShelfSagResult =
       targetSpan: number;
       midpointScenario: number;
       withinTarget: boolean;
+      reactions: { pieceId: string; force: number }[];
     };
 
 export function reviewShelfSag(
@@ -158,13 +162,26 @@ export function reviewShelfSag(
       reason:
         "These inputs exceed the small-deflection range used by this model. Review the load, units and material data.",
     };
+  const reactions = new Map<string, number>();
+  geometry.strips.forEach(({ center, pieceId }, index, strips) => {
+    const left = index === 0 ? -geometry.width / 2 : (strips[index - 1].center + center) / 2;
+    const right = index === strips.length - 1 ? geometry.width / 2 : (center + strips[index + 1].center) / 2;
+    reactions.set(pieceId, (reactions.get(pieceId) ?? 0) + (right - left) * loadPerInch);
+  });
   return {
     geometry,
     deflection,
     targetSpan,
     midpointScenario: deflection / 16,
     withinTarget: deflection <= plan.target + tolerance,
+    reactions: [...reactions].map(([pieceId, force]) => ({ pieceId, force })),
   };
+}
+
+export function shelfReactionLines(project: Project, result: ReturnType<typeof reviewShelfSag>) {
+  if ("reason" in result) return [];
+  return result.reactions.map(({ pieceId, force }) =>
+    `${partLabel(project, pieceId)} · ${force < 0.01 ? "<0.01" : Number(force.toFixed(2))} lbf downward`);
 }
 
 export function shelfSagSummary(
@@ -193,6 +210,9 @@ export function shelfSagGuideLines(
     const label = row
       ? `${partLabel(project, plan.pieceId)} · ${row.piece.name}`
       : partLabel(project, plan.pieceId);
-    return `${label} · ${row ? shelfSagSummary(reviewShelfSag(row, plan), plan.target) : "Reopen the shelf geometry before using the saved estimate."} Entered ${plan.weight} lb including the shelf, EI ${plan.stiffness} lbf·in² per ft, stiffness reference · ${plan.basis}.`;
+    const result = row && reviewShelfSag(row, plan);
+    const loads = result ? shelfReactionLines(project, result) : [];
+    const reactions = loads.length ? ` Estimated vertical support loads · ${loads.join(", ")}. ${shelfReactionScope}` : "";
+    return `${label} · ${result ? shelfSagSummary(result, plan.target) : "Reopen the shelf geometry before using the saved estimate."} Entered ${plan.weight} lb including the shelf, EI ${plan.stiffness} lbf·in² per ft, stiffness reference · ${plan.basis}.${reactions}`;
   });
 }

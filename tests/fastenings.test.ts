@@ -75,6 +75,36 @@ function review(p: Project, intent = plan(p)) {
   return fastenerReviews(saveFastenerPlan(p, intent), now)[0];
 }
 
+test("a filled countersink survives export and holds an unsafe recess at the affected mark", () => {
+  const p = fixture(0);
+  const draft = plan(p);
+  draft.measurements = { ...draft.measurements, pilotDiameter: 0.1, pilotDepth: 1.1,
+    filledCountersink: { diameter: 0.375, depth: 0.125 } };
+  const project = saveFastenerPlan(p, draft);
+  const saved = projectSchema.parse(JSON.parse(JSON.stringify(project)));
+  const fit = fastenerReviews(saved, now)[0];
+  assert.deepEqual(fit.locations[0].recess, { diameter: 0.375, depth: 0.125 });
+  assert.equal(fit.locations[0].state, "path-reviewed");
+  assert.match(fastenerGuideText(saved), /Countersink and fill · opening 0.375 in · maximum cut depth 0.125 in/);
+  assert.match(fastenerScheduleCsv(saved), /"Countersink and fill",0.375,0.125/);
+
+  const deep = structuredClone(draft);
+  deep.measurements.filledCountersink!.depth = 0.703;
+  const deepReview = review(p, deep);
+  assert.ok(deepReview.issues.some(({ code }) => code === "countersink-fit"));
+  assert.equal(deepReview.activePointCount, 0);
+  assert.doesNotMatch(fastenerScheduleCsv(saveFastenerPlan(p, deep)), /"Countersink and fill",0.375,0.703/);
+
+  const edge = structuredClone(draft);
+  edge.locations[0].entranceLocal = [4.9, 0, 0.703 / 2];
+  assert.ok(review(p, edge).issues.some(({ code }) => code === "countersink-fit"));
+
+  const pending = plan(p);
+  pending.measurements.filledCountersink = { diameter: null, depth: null };
+  assert.equal(review(p, pending).state, "needs-measurements");
+  assert.equal(review(p, pending).locations[0].recess, undefined);
+});
+
 test("measured crossing paths exclude both screw locations and identify the shared member", () => {
   let p = blank("Crossed cabinet screw paths");
   const step = p.steps[0].id;

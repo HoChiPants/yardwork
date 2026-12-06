@@ -14,10 +14,15 @@ import { ConflictError, ProjectReadError, ProjectStore, SavedRevisionError } fro
 import { PROJECT_FORMAT_VERSION } from "../src/projectVersion";
 import { retailerSchema } from "../src/retailers";
 import { plannerHandler } from "./planner";
-import { defaultOllamaModel, plannerConnectionStatus } from "./plannerConnection";
-import { completedOllamaJson } from "./ollamaResponse";
-import { ollamaTimeoutMs } from "./ollamaTimeout";
-import { toOllamaSchema } from "./ollamaSchema";
+import { workspaceCommandHandler } from "./workspaceCommand";
+import { plannerConnectionStatus } from "./plannerConnection";
+import { homeDepotCatalogRoute } from "./homeDepotCatalogRoute";
+import { homeDepotCatalogFilename } from "./homeDepotCatalogDb";
+import { homeDepotStoreDirectoryRoute } from "./homeDepotStoreDirectory";
+import {
+  generatePlannerJson, openAiKeyInput, plannerProviderForRequest,
+  plannerProviderLabel, plannerSettings, setPlannerSessionKey,
+} from "./plannerProvider";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.PORT ?? 4173);
 const app = express();
@@ -44,25 +49,37 @@ app.use("/api", (req, res, next) => {
   res.set("Cache-Control", "no-store");
   next();
 });
-const store = new ProjectStore(process.env.DATA_DIR ?? path.join(root, "data"));
-app.get("/api/health", (_req, res) =>
-  res.json({
+const dataDirectory = process.env.DATA_DIR ?? path.join(root, "data");
+const store = new ProjectStore(dataDirectory);
+const catalogFilename = process.env.HOME_DEPOT_CATALOG_DB ?? homeDepotCatalogFilename(dataDirectory);
+app.get("/api/home-depot/products", homeDepotCatalogRoute(catalogFilename));
+app.get("/api/home-depot/stores", homeDepotStoreDirectoryRoute(catalogFilename));
+app.get("/api/health", (req, res) => {
+  const provider = plannerProviderForRequest(req);
+  return res.json({
     ok: true,
-    ai: process.env.OLLAMA_URL ? "ollama" : "local-commands",
+    ai: provider === "built-in" ? "local-commands" : provider,
     catalog: !!process.env.CATALOG_URL,
     projectFormatVersion: PROJECT_FORMAT_VERSION,
-  }),
-);
-app.get("/api/planner/connection", async (_req, res) => {
+  });
+});
+app.get("/api/planner/connection", async (req, res) => {
   const controller = new AbortController();
   const cancel = () => controller.abort();
   res.once("close", cancel);
   try {
-    const status = await plannerConnectionStatus(controller.signal);
+    const status = await plannerConnectionStatus(controller.signal, plannerProviderForRequest(req));
     if (!controller.signal.aborted) res.json(status);
   } finally {
     res.off("close", cancel);
   }
+});
+app.get("/api/planner/settings", (req, res) => res.json(plannerSettings(req)));
+app.put("/api/planner/settings", (req, res) => {
+  const { key } = openAiKeyInput.parse(req.body);
+  if (!setPlannerSessionKey(req, key))
+    return res.status(403).json({ error: "Set credentials on the Yardwork server or open the loopback address." });
+  return res.json(plannerSettings(req));
 });
 app.get("/api/projects", async (_req, res) => res.json(await store.list()));
 app.get("/api/workshop-backup", async (_req, res) => {
@@ -123,7 +140,9 @@ app.put("/api/projects/:id", async (req, res) => {
   res.json(await store.save(payload.project, payload.baseRevision));
 });
 app.post("/api/planner", plannerHandler);
+app.post("/api/workspace-command", workspaceCommandHandler);
 app.post("/api/assistant", async (req, res) => {
+  const provider = plannerProviderForRequest(req);
   const { prompt, context, builtIn } = z
     .object({
       prompt: z.string().min(1).max(2000),
@@ -150,7 +169,7 @@ app.post("/api/assistant", async (req, res) => {
       throw Error("A targeted command must keep the selected section type.");
     return command;
   };
-  if (builtIn || !process.env.OLLAMA_URL || /\b(?:windows?|doorway|door opening)\b/i.test(prompt)) {
+  if (builtIn || provider === "built-in" || /\b(?:windows?|doorway|door opening)\b/i.test(prompt)) {
     try {
       return res.json({
         command: validateTarget(parsePrompt(prompt, context?.command)),
@@ -165,16 +184,18 @@ app.post("/api/assistant", async (req, res) => {
       });
     }
   }
-  const url = new URL("/api/chat", process.env.OLLAMA_URL);
-  const reply = await fetch(url, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    signal: AbortSignal.timeout(ollamaTimeoutMs()),
-    body: JSON.stringify({
-      model: process.env.OLLAMA_MODEL ?? defaultOllamaModel,
-      stream: false,
-      format: toOllamaSchema(commandSchema.toJSONSchema()),
-      options: { temperature: 0, seed: 0, num_ctx: 2048, num_predict: 256 },
+  const controller = new AbortController();
+  const cancel = () => {
+    if (!res.writableEnded) controller.abort();
+  };
+  res.once("close", cancel);
+  try {
+    const raw = await generatePlannerJson({
+      provider,
+      signal: controller.signal,
+      schema: commandSchema.toJSONSchema(),
+      contextTokens: 2048,
+      maxTokens: 256,
       messages: [
         {
           role: "system",
@@ -202,18 +223,18 @@ app.post("/api/assistant", async (req, res) => {
         },
         { role: "user", content: prompt },
       ],
-    }),
-  });
-  if (!reply.ok)
-    throw Error("The configured AI server could not complete the request.");
-  const suggested = validateTarget(commandSchema.parse(completedOllamaJson(await reply.json())));
-  res.json({
-    command: { ...suggested, windowOpening: context?.command.windowOpening, doorOpening: context?.command.doorOpening },
-    targetSectionId: context?.sectionId,
-    provider: "Ollama",
-    message:
-      "AI proposal. Review dimensions before applying. Parts remain individually editable.",
-  });
+    });
+    const suggested = validateTarget(commandSchema.parse(raw));
+    res.json({
+      command: { ...suggested, windowOpening: context?.command.windowOpening, doorOpening: context?.command.doorOpening },
+      targetSectionId: context?.sectionId,
+      provider: plannerProviderLabel(provider),
+      message:
+        "AI proposal. Review dimensions before applying. Parts remain individually editable.",
+    });
+  } finally {
+    res.off("close", cancel);
+  }
 });
 app.get("/api/catalog", async (req, res) => {
   const zip = z
@@ -225,7 +246,7 @@ app.get("/api/catalog", async (req, res) => {
   if (!process.env.CATALOG_URL)
     return res.status(503).json({
       error:
-        "Live catalog is not configured. Import a store inventory snapshot or configure CATALOG_URL with an authorized data provider.",
+        "Configure CATALOG_URL with an authorized provider to refresh store availability.",
     });
   const url = new URL(process.env.CATALOG_URL);
   url.searchParams.set("zip", zip);
@@ -269,7 +290,7 @@ app.use(
       return res.status(504).json({
         ...diagnostics,
         error:
-          "The local model reached the planning deadline. Its first load can take longer than a warm request. Try again with a shorter request.",
+          "The model reached the planning deadline. Try again with a shorter request.",
       });
     if (err instanceof ConflictError)
       return res.status(409).json({ ...diagnostics, error: err.message });

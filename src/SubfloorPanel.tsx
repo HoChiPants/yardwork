@@ -21,10 +21,19 @@ type Props = {
   onFastening: React.ComponentProps<typeof SubfloorFastenerPlan>["onSave"];
   onShowFastening: React.ComponentProps<typeof SubfloorFastenerPlan>["onShow"];
   onJoists: React.ComponentProps<typeof SubfloorJoistPanel>["onSave"];
+  initialJoistSeat?: string;
+  initialJoistRestraint?: string;
+  initialJoistDesign?: string;
+  onJoistDesign: React.ComponentProps<typeof SubfloorJoistPanel>["onSaveDesign"];
+  onJoistRestraint: React.ComponentProps<typeof SubfloorJoistPanel>["onSaveRestraint"];
+  onJoistSeat: React.ComponentProps<typeof SubfloorJoistPanel>["onSaveSeat"];
+  onJoistUplift: React.ComponentProps<typeof SubfloorJoistPanel>["onSaveUplift"];
   onShowJoists: React.ComponentProps<typeof SubfloorJoistPanel>["onShow"];
+  onInspectJoistSupport: (id: string) => void;
 };
 
-export function SubfloorPanel({ project, initialId, onShow, onShowJoint, onPreviewBlock, onTrack, onAdhesive, onFastening, onShowFastening, onJoists, onShowJoists }: Props) {
+export function SubfloorPanel({ project, initialId, onShow, onShowJoint, onPreviewBlock, onTrack, onAdhesive, onFastening, onShowFastening, onJoists,
+  onShowJoists, onInspectJoistSupport, initialJoistSeat, onJoistSeat, onJoistUplift, initialJoistRestraint, onJoistRestraint, initialJoistDesign, onJoistDesign }: Props) {
   const saved = project.subfloorChecks ?? [];
   const panels = useMemo(() => project.pieces.filter((piece) =>
     isSubfloorPanel(piece) || project.subfloorChecks?.includes(piece.id)), [project]);
@@ -141,7 +150,9 @@ export function SubfloorPanel({ project, initialId, onShow, onShowJoint, onPrevi
     </details>}
     {review && (layout?.nails.length || project.subfloorNailPlans?.some(({ panelId }) => panelId === id)) ?
       <SubfloorFastenerPlan key={`fasteners-${id}`} project={project} panel={review} onSave={onFastening} onShow={onShowFastening} /> : null}
-    {review && <SubfloorJoistPanel key={`joists-${id}`} project={project} panel={review} onSave={onJoists} onShow={onShowJoists} />}
+    {review && <SubfloorJoistPanel key={`joists-${id}`} project={project} panel={review} onSave={onJoists} onShow={onShowJoists}
+      onInspectSupport={onInspectJoistSupport} initialSeat={initialJoistSeat} onSaveSeat={onJoistSeat} onSaveUplift={onJoistUplift}
+      initialRestraint={initialJoistRestraint} onSaveRestraint={onJoistRestraint} initialDesign={initialJoistDesign} onSaveDesign={onJoistDesign} />}
     {tracking && <button type="button" className="text-button" onClick={() => onTrack(id, false)}>Remove saved check</button>}
     <p className="small-note"><a href={subfloorReference.guide} target="_blank" rel="noreferrer">APA floor construction</a>{" · "}
       <a href={subfloorReference.specification} target="_blank" rel="noreferrer">APA Table 14 and Figure 1</a>{" · "}

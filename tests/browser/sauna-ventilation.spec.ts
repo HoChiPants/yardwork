@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { projectSchema } from "../../src/model";
@@ -12,7 +13,7 @@ test("a sauna study saves vent openings, finds a crossed stud and exports the wa
   await page.goto("/");
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
   await page
-    .getByRole("button", { name: "Explore whole builds", exact: true })
+    .getByRole("button", { name: "Browse example builds", exact: true })
     .click();
   const study = page.getByRole("dialog");
   await study
@@ -37,7 +38,7 @@ test("a sauna study saves vent openings, finds a crossed stud and exports the wa
     .getByRole("button", { name: "Open as new project", exact: true })
     .click();
   await expect(study).toHaveCount(0);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   const heater = page.getByText("Plan sauna heater clearance", { exact: true });
   await heater.click();
   const heat = heater.locator("..");
@@ -180,7 +181,7 @@ test("a sauna study saves vent openings, finds a crossed stud and exports the wa
       buffer: file,
     });
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   if (
     !(await panel.getByText(/^Exhaust air bore envelope crosses/).isVisible())
   )

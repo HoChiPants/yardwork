@@ -400,6 +400,10 @@ const definitions: Record<
     referenceUrls: [sawManual],
   },
 };
+export function toolOperationName(capability: ToolCapability) {
+  return definitions[capability].name;
+}
+
 function usableEvidence(
   evidence: ToolCapabilityEvidence,
   capability: ToolCapability,

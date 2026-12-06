@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { projectSchema, uid, type Project } from "../../src/model";
@@ -219,7 +220,7 @@ test("a saved screw row repeats across the three banquette modules and updates t
   const members = original.pieces.filter((piece) => first.pieceIds.includes(piece.id));
   const head = members.find((piece) => piece.designRole === "storage-rear")!;
   const receiver = members.find((piece) => piece.designRole === "leg")!;
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page.getByRole("button", { name: "Plan wood-fastener locations", exact: true }).click();
   const fasteners = page.getByRole("region", { name: "Wood fastener plans", exact: true });
   await fasteners.getByRole("combobox", { name: "Fastener head-side member", exact: true }).selectOption(head.id);

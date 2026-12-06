@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { CURRENT_DRAFT_KEY } from "../../src/drafts";
 import { test, expect, type Page } from "@playwright/test";
 import { projectSchema, type Project } from "../../src/model";
@@ -81,7 +82,7 @@ async function importProject(page: Page, p: Project) {
   return draft(page);
 }
 async function revise(page: Page, p: Project) {
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("button", {
       name: `Revise design ${p.ideaBindings[0].title}`,
@@ -121,7 +122,7 @@ test("source-selected study saves and resizes as one coherent bookcase with equa
   await page.goto("/");
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
   await page
-    .getByRole("button", { name: "Explore whole builds", exact: true })
+    .getByRole("button", { name: "Browse example builds", exact: true })
     .click();
   await page
     .getByRole("combobox", { name: "Choose a build study", exact: true })

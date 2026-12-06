@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { Matrix4, Vector3 } from "three";
@@ -245,7 +246,7 @@ test("review floor-base joist ends, catch a cut gap and save the intact end's sc
     buffer: Buffer.from(JSON.stringify(p)),
   });
   await expect(projectDialog).toHaveCount(0);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page.getByRole("combobox", { name: "Current section", exact: true }).selectOption(section.id);
   await page.getByRole("button", { name: "Review floor-base joist ends", exact: true }).click();
   const review = page.locator(".floor-base-connections");
@@ -292,6 +293,7 @@ test("review floor-base joist ends, catch a cut gap and save the intact end's sc
 });
 
 test("plan LUS28Z hangers for measured room and add the exact Home Depot screw packs", async ({ page }) => {
+  await page.getByRole("button", { name: "Add", exact: true }).click();
   await page.getByRole("button", { name: "Assemblies", exact: true }).click();
   await page.getByRole("button", { name: /Floor & foundation/ }).click();
   const dialog = page.getByRole("dialog");
@@ -313,6 +315,7 @@ test("plan LUS28Z hangers for measured room and add the exact Home Depot screw p
   await form.getByRole("button", { name: "Save hanger plan", exact: true }).click();
   await expect(form.locator(":scope > summary")).toContainText("12 saved");
   await page.getByRole("button", { name: "List", exact: true }).click();
+  await page.getByText("Cut lists, pricing and shopping", { exact: true }).click();
   await page.getByRole("button", { name: "Prepare Home Depot list", exact: true }).click();
   const needs = dialog.getByRole("list", { name: "Planned purchases to review", exact: true });
   await expect(needs.getByRole("listitem")).toHaveCount(3);
@@ -387,7 +390,7 @@ test("a targeted prompt preserves a rotated section pose, other assemblies, and 
   p = connect(p, parts[0].id, parts[2].id, parts[0].stepId);
   p = transformSection(p, target.id, [20, 5, 10], [0, 0.5, 0]);
   await importProject(page, p);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("combobox", { name: "Current section", exact: true })
     .selectOption(target.id);
@@ -438,11 +441,7 @@ test("a targeted prompt preserves a rotated section pose, other assemblies, and 
     page.getByText("Saved to library", { exact: true }),
   ).toBeVisible();
   await page.reload();
-  await page.getByRole("button", { name: "Open project", exact: true }).click();
-  await page
-    .getByRole("button", { name: /Resume previous browser draft/ })
-    .click();
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("combobox", { name: "Current section", exact: true })
     .selectOption(target.id);
@@ -458,7 +457,7 @@ test("legacy sections can be grouped, moved and rotated as a unit, copied, and r
   const { sections: _, ...legacy } = p;
   void _;
   await importProject(page, legacy);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page.getByRole("button", { name: "Group Wall 1", exact: true }).click();
   await page
     .getByRole("spinbutton", { name: "Section X", exact: true })
@@ -500,7 +499,7 @@ test("the section gizmo commits every member transform and survives returning to
   const p = applyCommand(blank("Move the whole wall"), wall),
     s = p.sections[0];
   await importProject(page, p);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("combobox", { name: "Current section", exact: true })
     .selectOption(s.id);
@@ -549,7 +548,7 @@ test("a framed wall stops flush on an external beam and keeps all member offsets
   );
   project.pieces.push(beam);
   await importProject(page, project);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("combobox", { name: "Current section", exact: true })
     .selectOption(id);
@@ -594,7 +593,7 @@ test("a framed wall stops flush on an external beam and keeps all member offsets
       }, CURRENT_DRAFT_KEY),
     )
     .toEqual([0, 10, 0]);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("combobox", { name: "Current section", exact: true })
     .selectOption(id);
@@ -611,7 +610,7 @@ test("a framed wall stops flush on an external beam and keeps all member offsets
   await page.getByRole("button", { name: "Set height", exact: true }).click();
   await expect(page.getByRole("spinbutton", { name: "Section Y", exact: true })).toHaveValue("18.375");
   await page.getByRole("button", { name: "Undo", exact: true }).click();
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page.getByRole("combobox", { name: "Current section", exact: true }).selectOption(id);
   await expect(page.getByRole("spinbutton", { name: "Section Y", exact: true })).toHaveValue("5");
 });

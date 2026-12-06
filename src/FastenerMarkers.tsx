@@ -1,8 +1,10 @@
 import { useEffect, useMemo } from "react";
 import { Html, Line } from "@react-three/drei";
-import { ArrowHelper, Vector3 } from "three";
+import { ArrowHelper, Quaternion, Vector3 } from "three";
 import type { Project, V3 } from "./model";
+import { getWoodFastenerProduct } from "./fastenerProducts";
 import {
+  fastenerEntranceNormal,
   fastenerReviews,
   qualifiedFastenerLabel,
   type FastenerReview,
@@ -322,4 +324,59 @@ export function FastenerMarkers({
       )}
     </group>
   );
+}
+
+
+export type FastenerSurfaceView = "finished" | "drilling" | "off";
+
+/** Depth-tested surface symbols. The entered pilot and recess remain separate machining data. */
+export function FastenerSurfaceDetails({ project, view }: {
+  project: Project;
+  view: Exclude<FastenerSurfaceView, "off">;
+}) {
+  const marks = useMemo(() => {
+    const members = new Map(project.pieces.map((piece) => [piece.id, piece]));
+    try {
+      return fastenerReviews(project).flatMap(({ plan, locations }) => {
+        const head = members.get(plan.head.pieceId);
+        if (!head) return [];
+        const headDiameter = getWoodFastenerProduct(plan.productId)?.nominalHeadDiameter;
+        return locations.flatMap(({ location, entranceWorld, driveWorld, includedInDemand, recess, pathDimensions }) => {
+          if (!includedInDemand || !entranceWorld || !driveWorld || !location.entranceLocal) return [];
+          const normal = fastenerEntranceNormal(head, location.entranceLocal);
+          if (!normal) return [];
+          const outward = new Vector3(...normal);
+          const position = new Vector3(...feet(entranceWorld)).addScaledVector(outward, 0.008 / 12);
+          const quaternion = new Quaternion().setFromUnitVectors(new Vector3(0, 0, 1), outward);
+          if (view === "finished" && plan.measurements.filledCountersink) return [];
+          const pilotDiameter = pathDimensions?.pilotDiameter ?? null;
+          const diameter = view === "drilling" ? recess?.diameter ?? pilotDiameter : headDiameter ?? 0.23;
+          return [{ id: location.id, position, quaternion, diameter, pilotDiameter }];
+        });
+      });
+    } catch {
+      return [];
+    }
+  }, [project, view]);
+
+  return <group name={view === "drilling" ? "drilling-marks" : "planned-screw-heads"}>
+    {marks.map(({ id, position, quaternion, diameter, pilotDiameter }) => {
+      const radius = (diameter ?? 0.20) / 24;
+      const hole = view === "drilling";
+      const pending = diameter == null;
+      return <group key={id} position={position} quaternion={quaternion}>
+        <mesh raycast={() => null}>
+          {hole || pending
+            ? <ringGeometry args={[radius * 0.68, radius, 24]} />
+            : <circleGeometry args={[radius, 24]} />}
+          <meshBasicMaterial color={hole || pending ? "#825522" : "#494844"} polygonOffset polygonOffsetFactor={-1} />
+        </mesh>
+        <mesh position={[0, 0, 0.002 / 12]} raycast={() => null}>
+          {hole ? <circleGeometry args={[(pilotDiameter ?? 0.07) / 24, 16]} />
+            : <planeGeometry args={[radius * 1.05, radius * 0.28]} />}
+          <meshBasicMaterial color={hole ? "#5d452d" : "#c6b68b"} polygonOffset polygonOffsetFactor={-2} />
+        </mesh>
+      </group>;
+    })}
+  </group>;
 }

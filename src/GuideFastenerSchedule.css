@@ -1,0 +1,45 @@
+.guide-fastener-schedule {
+  margin-block: 1rem;
+}
+.guide-fastener-task {
+  padding: .7rem 0;
+  border-top: 1px solid #deded1;
+}
+.guide-fastener-task h5 {
+  margin: 0 0 .25rem;
+  font-size: .95em;
+}
+.guide-fastener-task p, .guide-pilot-table p {
+  margin: .35rem 0;
+}
+.guide-fastener-task ul {
+  margin: .45rem 0;
+  padding-left: 1.3rem;
+}
+.guide-pilot-table {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: .5rem 0;
+}
+.guide-pilot-table table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: .86em;
+  font-variant-numeric: tabular-nums;
+}
+.guide-pilot-table :is(th, td) {
+  border-bottom: 1px solid #deded1;
+  padding: .35rem .55rem;
+  text-align: left;
+}
+@media print {
+  .guide-pilot-table { overflow: visible; }
+  .guide-pilot-table tr { break-inside: avoid; }
+}
+
+.guide-operation-hold {
+  background: #fff2d8;
+  color: #634516;
+  border-left: 3px solid #b07824;
+  padding: .5rem .65rem;
+}

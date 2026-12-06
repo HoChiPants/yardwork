@@ -3,22 +3,43 @@ import {
   reviewConnectionContact,
   type ConnectionContactReview,
 } from "./connectionContacts";
+import { screwRowPatternLabels } from "./fastenerContactRow";
+import { fastenerReviews, type FastenerReview } from "./fastenings";
 import { material, type Piece, type Project } from "./model";
 import { ensurePartLabels } from "./partLabels";
+import { compareSdwsLayoutsUnderLoad } from "./sdwsLayoutLoadComparison";
+import { reviewSdwsPlacement, type SdwsPlacementMode, type SdwsPlacementReview } from "./sdwsPlacement";
+import { reviewSdwsStrength, type SdwsStrengthReview } from "./sdwsStrength";
 import { modeledTrimSeamEdges } from "./trimSeamGeometry";
 import { trimSealant } from "./trimSealantReference";
 import { trimSeamLine, woodJointDecisionEntries, woodPairKey } from "./woodJointDecisions";
+import { compareWoodConnectionMethods, type WoodConnectionMethods } from "./woodConnectionMethods";
 
 export type ConnectionQuestion = {
   first: string;
   second?: string;
   kind?: "trim-seam";
+  placement?: SdwsPlacementMode;
+  compareLayouts?: boolean;
+  woodTearOut?: boolean;
+  beamShear?: boolean;
+  woodSplitting?: boolean;
+  upperScrewLayouts?: boolean;
+  compareMethods?: boolean;
 };
 
 const findNearby =
   /^(?:what can i (?:screw|attach) (.+?) to|(?:find|review|show|suggest) (?:nearby )?(?:wood[- ]screw |screw )?(?:joints|connections) (?:for|near|around) (.+))$/i;
 const pairRequest =
   /^(?:(?:screw|attach|fasten|join|connect)(?: from)?|(?:plan|review|check|compare) (?:a |the )?(?:wood[- ]screw |screw )?(?:joint|connection)(?: from| between)?)\s+(.+)$/i;
+const methodRequest = /^(?:compare|show|review) (?:the )?(?:joint|connection|fastening) (?:methods|options|techniques) (?:between|for)\s+(.+)$/i;
+const screwRowRequest = /^(?:lay out|plan|preview) (?:a |the )?(?:screw row|(?:two )?staggered (?:screw )?rows) between\s+(.+)$/i;
+const screwLayoutComparison = /^compare (?:the )?screw (?:row )?layouts between\s+(.+)$/i;
+const upperScrewLayoutRequest = /^(?:compare|find|show|fit|try) (?:the )?screw (?:layouts|rows) above (?:the )?(?:suspended )?beam(?:['’]s)? (?:mid[- ]depth|neutral axis) between\s+(.+)$/i;
+const screwStrengthRequest = /^(?:review|check|show|compare) (?:the )?(?:screw (?:layout )?strength|(?:eccentric |off-center )?screw loads|screw force directions|(?:joint )?prying(?: bearing| anchor)?|shared prying (?:anchor|bearing)|out-of-plane restraint) between\s+(.+)$/i;
+const woodTearOutRequest = /^(?:review|check|show) (?:the )?(?:(?:wood|row(?: and group)?|group) )?tear[- ]?out between\s+(.+)$/i;
+const beamShearRequest = /^(?:review|check|show) (?:the )?(?:beam shear(?: at the connection)?|((?:cross[- ]grain |wood )?splitting)) between\s+(.+)$/i;
+const screwSpacingRequest = /^(?:review|check|show|compare) (?:the )?screw spacing(?: (parallel) to grain| (perpendicular) to grain| for (withdrawal))? between\s+(.+)$/i;
 const trimRequest = /^(?:(?:plan|review|check) (?:the )?(?:trim seam|trim sealant|sealant joint)|seal(?: (?:the )?(?:gap|seam|joint))?) between\s+(.+)$/i;
 const pairMembers =
   /^(?:"([^"]+)"|([^"]+?))\s+(?:to|into|onto|and)\s+(?:"([^"]+)"|([^"]+))$/i;
@@ -31,9 +52,16 @@ export function connectionQuestion(project: Project, prompt: string): Connection
   const nearby = findNearby.exec(text);
   if (nearby) return { first: nearby[1] ?? nearby[2] };
   const trim = trimRequest.exec(text);
-  const request = trim ?? pairRequest.exec(text);
-  if (!request) return null;
-  const pair = pairMembers.exec(request[1]);
+  const spacing = screwSpacingRequest.exec(text);
+  const layouts = screwLayoutComparison.exec(text);
+  const methods = methodRequest.exec(text);
+  const upperScrewLayouts = upperScrewLayoutRequest.exec(text);
+  const tearOut = woodTearOutRequest.exec(text);
+  const beamShear = beamShearRequest.exec(text);
+  const members = spacing?.[4] ?? beamShear?.[2] ??
+    (trim ?? layouts ?? methods ?? upperScrewLayouts ?? tearOut ?? screwRowRequest.exec(text) ?? screwStrengthRequest.exec(text) ?? pairRequest.exec(text))?.[1];
+  if (!members) return null;
+  const pair = pairMembers.exec(members);
   if (!pair) return null;
   const first = pair[1] ?? pair[2], second = pair[3] ?? pair[4];
   if (/^(?:attach|join|connect)\b/i.test(text)) {
@@ -44,16 +72,44 @@ export function connectionQuestion(project: Project, prompt: string): Connection
           (ref) => ref === asName(name) || ref.replace(/^the\s+/, "") === asName(name),
         ))) return null;
   }
-  return { first, second, ...(trim && { kind: "trim-seam" }) };
+  const placement = spacing && ((spacing[1] ?? spacing[2] ?? spacing[3] ?? "all").toLowerCase() as SdwsPlacementMode);
+  const compareMethods = !!methods || /^(?:please\s+)?how (?:can|do|should) i (?:connect|fasten|attach|join)\b/i.test(prompt.trim());
+  return { first, second, ...(trim && { kind: "trim-seam" }), ...(placement && { placement }), ...(layouts && { compareLayouts: true }),
+    ...(upperScrewLayouts && { upperScrewLayouts: true }), ...(compareMethods && { compareMethods: true }),
+    ...(tearOut && { woodTearOut: true }), ...(beamShear && { beamShear: true }), ...(beamShear?.[1] && { woodSplitting: true }) };
 }
 
 type Member = { id: string; label: string; name: string };
+type UpperScrewLayoutAnswer = {
+  count: number; minimumHeight?: number;
+  results?: { name: string; fitted: boolean; issue?: string }[];
+  issue?: string;
+};
+
+function upperScrewLayoutAnswer(project: Project, review: FastenerReview): UpperScrewLayoutAnswer {
+  const count = review.locations.length;
+  const { issue, minimumHeight, alternatives } = compareSdwsLayoutsUnderLoad(project, review, null, count, undefined, "above-beam-mid-depth");
+  return { count, issue, minimumHeight, results: alternatives?.map(({ pattern, layout, issue: layoutIssue, cases }) => {
+    const blocked = cases?.find(({ strength }) => !strength?.proposedScrewCheck || strength.state === "exceeded" ||
+      strength.netTensionPending || strength.tearOutPending || strength.beamShearPending || strength.pryingCouplePending);
+    return { name: screwRowPatternLabels[pattern], fitted: !!layout,
+      issue: layout ? undefined : layoutIssue ?? blocked?.issue ?? blocked?.strength?.issues[0] };
+  }) };
+}
+
 export type ConnectionAnswerPair = {
   first: Member;
   second: Member;
   contact: ConnectionContactReview;
-  plans: { id: string; label: string }[];
+  plans: { id: string; label: string; strength?: SdwsStrengthReview; placement?: SdwsPlacementReview; upperLayout?: UpperScrewLayoutAnswer }[];
   trimSeam?: string;
+  placementMode?: SdwsPlacementMode;
+  compareLayouts?: boolean;
+  woodTearOutOpen?: boolean;
+  beamShearOpen?: boolean;
+  woodSplitting?: boolean;
+  upperScrewLayoutsOpen?: boolean;
+  methods?: WoodConnectionMethods;
 };
 type ConnectionAnswer =
   | { message: string; choices: string[] }
@@ -124,6 +180,28 @@ export function answerConnectionQuestion(project: Project, question: ConnectionQ
     const answer = pair(second.piece.id, reviewConnectionContact(
       first.piece, second.piece, question.kind === "trim-seam" ? trimSealant.screenWidth : undefined,
     ));
+    if (question.compareMethods)
+      answer.methods = compareWoodConnectionMethods(labeled, first.piece, second.piece, answer.contact, !!answer.plans.length);
+    const placement = question.placement;
+    if (placement) answer.placementMode = placement;
+    if (question.compareLayouts) answer.compareLayouts = true;
+    if (question.woodTearOut) answer.woodTearOutOpen = !labeled.fastenerPlans.some(({ id, sdwsStrength }) =>
+      answer.plans.some((plan) => plan.id === id) && sdwsStrength?.input.cases.some(({ tearOut }) => tearOut));
+    if (question.beamShear) answer.beamShearOpen = !labeled.fastenerPlans.some(({ id, sdwsStrength }) =>
+      answer.plans.some((plan) => plan.id === id) && sdwsStrength?.input.cases.some(({ beamShear }) => beamShear));
+    if (question.woodSplitting) answer.woodSplitting = true;
+    if (question.upperScrewLayouts) answer.upperScrewLayoutsOpen = !answer.plans.length;
+    if (placement || question.upperScrewLayouts || !question.kind && labeled.fastenerPlans.some(({ sdwsStrength, id }) => sdwsStrength && answer.plans.some((plan) => plan.id === id))) {
+      const reviews = new Map(fastenerReviews(labeled).map((review) => [review.plan.id, review]));
+      answer.plans = answer.plans.map((plan) => {
+        const review = reviews.get(plan.id);
+        if (!review) return plan;
+        if (placement) return { ...plan, placement: reviewSdwsPlacement(labeled, review, placement) };
+        if (question.upperScrewLayouts) return { ...plan, upperLayout: upperScrewLayoutAnswer(labeled, review) };
+        const strength = reviewSdwsStrength(labeled, review);
+        return strength ? { ...plan, strength } : plan;
+      });
+    }
     if (question.kind === "trim-seam") {
       const id = woodPairKey(first.piece.id, second.piece.id);
       const saved = woodJointDecisionEntries(project).find((entry) => entry.id === id);

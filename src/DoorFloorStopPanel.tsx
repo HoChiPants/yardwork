@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { floorStopAngle, floorStopStartingAngle, previewFloorStop, removeFloorStop } from "./doorFloorStop";
 import { everbiltFloorStop, floorStopLayoutReference } from "./doorFloorStopReference";
 import type { FloorStopMeasurements } from "./doorFloorStopSchema";
-import { PreviewBoundary } from "./IdeaPlanner";
+import { PreviewBoundary } from "./PreviewBoundary";
 import { LengthInput } from "./LengthInput";
 import type { Project, Section } from "./model";
 import { Scene } from "./Scene";

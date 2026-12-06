@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { addFramingLumber } from "../helpers/materialPlacement";
 import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
@@ -397,7 +398,7 @@ test("Home Depot closet plan measures, records shared rod stock and sends socket
   await order.getByText(/^Tube 1 ·/).click();
   await expect(order).toContainText("Measure the actual opening");
   await expect(order.getByRole("button", { name: "Record this stock unit" })).toHaveCount(0);
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page.getByText("Fit closet rods · 2", { exact: true }).click();
   await expect(
     page.getByRole("link", { name: "Everbilt end socket listing" }),

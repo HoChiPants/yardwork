@@ -2,7 +2,7 @@ import { useState, type FormEvent } from "react";
 import { previewDoorHardware } from "./doorHardware";
 import { georgianPassage } from "./doorHardwareReference";
 import type { DoorHardware } from "./doorHardwareSchema";
-import { PreviewBoundary } from "./IdeaPlanner";
+import { PreviewBoundary } from "./PreviewBoundary";
 import { LengthInput } from "./LengthInput";
 import type { Project, Section } from "./model";
 import { Scene } from "./Scene";

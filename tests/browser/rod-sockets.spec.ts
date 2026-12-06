@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import {
@@ -29,7 +30,7 @@ test("the closet center bracket checks transferred holes in wood and carries the
   await page.locator("input[type=file]").setInputFiles({
     name: "closet-center-bracket.yardwork.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(fixture)),
   });
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page.getByText("Fit closet rods · 2", { exact: true }).click();
   await page.getByRole("combobox", { name: "Closet rod", exact: true }).selectOption(rod.id);
   await page.getByRole("button", { name: "Update rod to measured fit", exact: true }).click();
@@ -155,7 +156,7 @@ test("a measured 311V backplate and transferred holes show and clear conflicts o
       buffer: Buffer.from(JSON.stringify(fixture)),
     });
   await expect(dialog).toBeHidden();
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page.getByText("Fit closet rods · 2", { exact: true }).click();
   await page
     .getByRole("combobox", { name: "Closet rod", exact: true })
@@ -314,7 +315,7 @@ test("a measured 311V backplate and transferred holes show and clear conflicts o
     buffer: file,
   });
   await expect(dialog).toBeHidden();
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page.getByText("Fit closet rods · 2", { exact: true }).click();
   await page
     .getByRole("combobox", { name: "Closet rod", exact: true })

@@ -1,3 +1,4 @@
+import { openAssemblies } from "./workshopNavigation";
 import { test, expect, type Page } from "@playwright/test";
 import { projectSchema } from "../../src/model";
 const request =
@@ -94,7 +95,7 @@ test("the exact three-section storage request supports refinement, opening lids 
         s.recipe.height === 20,
     ),
   ).toBeTruthy();
-  await page.getByRole("button", { name: "Sections", exact: true }).click();
+  await openAssemblies(page);
   await page
     .getByRole("combobox", { name: "Current section", exact: true })
     .selectOption(original.sections[0].id);

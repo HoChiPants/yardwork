@@ -1,0 +1,14 @@
+.planner-connection > .field,
+.planner-api-key {
+  flex-basis: 100%;
+}
+
+.planner-api-key {
+  padding-top: 10px;
+  border-top: 1px solid #e5e8d9;
+}
+
+.planner-api-key > button {
+  min-height: 40px;
+  margin-right: 10px;
+}

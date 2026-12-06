@@ -150,6 +150,8 @@ export function reconcileNarrative(plan: IdeaPlan): IdeaPlan {
     title =
       plan.structures[0].kind === "greenhouse"
         ? "Greenhouse design study"
+        : plan.structures[0].kind === "chicken-coop"
+          ? "Chicken coop layout"
         : plan.structures[0].kind === "sauna"
           ? "Sauna design study"
           : plan.structures[0].kind === "casework-shelves"
@@ -198,7 +200,9 @@ export function reconcileNarrative(plan: IdeaPlan): IdeaPlan {
       if (p.roofVent) sentences.push(
         `Roof vent on the ${p.roofVent.side} slope, rafter bay ${p.roofVent.bay}, ${n(p.roofVent.length)} in along the slope at ${n(p.roofVent.ridgeOffset)} in below the ridge.`,
       );
-    } else if (structure.kind === "sauna" && "clearWidth" in p)
+    } else if (structure.kind === "chicken-coop")
+      sentences.push(`Raised chicken coop · ${n(structure.parameters.width)} × ${n(structure.parameters.depth)} in floor, ${n(structure.parameters.height)} in walls, ${n(structure.parameters.roofRise)} in roof rise.`);
+    else if (structure.kind === "sauna" && "clearWidth" in p)
       sentences.push(
         `Sauna study: clear inside ${n(p.clearWidth)} × ${n(p.clearDepth)} × ${n(p.clearHeight)} in.`,
       );

@@ -6,8 +6,9 @@ import { reconcileNarrative } from "./intentNarrative";
 import { localSeatFeaturePlan } from "../src/seatFeatureEdits";
 import { localDimensionEditPlan } from "../src/relativeIdeaResize";
 import { toOllamaSchema } from "./ollamaSchema";
-import { defaultOllamaModel } from "./plannerConnection";
+import { defaultOllamaModel, generatePlannerJson, type PlannerMessage } from "./plannerProvider";
 import { assessUnsupportedIntent } from "./unsupportedIntent";
+import type { PlannerProvider } from "../src/plannerConnectionSchema";
 import {
   completedOllamaJson,
   ollamaTimingReceipt,
@@ -78,6 +79,7 @@ export const modelIntentSchema = z.strictObject({
     "shelves",
     "frame",
     "greenhouse",
+    "chicken-coop",
     "sauna",
     "closet-insert",
     "casework-shelves",
@@ -149,6 +151,7 @@ const familyFields: Partial<Record<BuildFamily, readonly IntentField[]>> = {
   shelf: ["shelfCount"],
   frame: [],
   greenhouse: ["roofRise", "doorWidth", "doorHeight"],
+  "chicken-coop": ["roofRise"],
   sauna: ["doorWidth", "doorHeight"],
   "closet-insert": ["towerWidth", "leftBayWidth", "rightBayWidth", "rodHeight", "shelfCount"],
   "casework-shelves": ["shelfCount"],
@@ -447,8 +450,8 @@ export function intentToPlan(request: PlannerRequest, raw: unknown): IdeaPlan {
   if (prepared.mode === "clarify") return intentToPlan(request, intent);
   const reducerPrompt =
     prepared.mode === "revise" ? prepared.prompt : request.prompt;
-  const family =
-    intent.family === "closet-insert" ? "closet insert" : intent.family;
+  const family = intent.family === "closet-insert" || intent.family === "chicken-coop"
+    ? intent.family.replace("-", " ") : intent.family;
   const additions: string[] = [];
   for (const [key, label] of [
     ["width", "width"],
@@ -538,7 +541,7 @@ export function intentToPlan(request: PlannerRequest, raw: unknown): IdeaPlan {
   return finalize(plan);
 }
 
-export function intentMessages(request: PlannerRequest, grammar = providerIntentGrammar(request)) {
+export function intentMessages(request: PlannerRequest, grammar = providerIntentGrammar(request)): PlannerMessage[] {
   const previous = request.previousPlan
     ? {
         modules: request.previousPlan.modules.map(
@@ -599,7 +602,24 @@ export async function generateIntentPlan(
   request: PlannerRequest,
   parentSignal?: AbortSignal,
   observer?: OllamaTimingObserver,
+  provider: Exclude<PlannerProvider, "built-in"> = "ollama",
 ) {
+  if (provider !== "ollama") {
+    const grammar = providerIntentGrammar(request);
+    const raw = await generatePlannerJson({
+      provider,
+      signal: parentSignal,
+      messages: intentMessages(request, grammar),
+      schema: grammar.format,
+    });
+    try {
+      return wireIntentToPlan(request, raw);
+    } catch {
+      throw Error(
+        "The AI planner returned unsupported fields, sources or design dimensions. Your workspace has not changed.",
+      );
+    }
+  }
   const started = performance.now(),
     timeout = AbortSignal.timeout(ollamaTimeoutMs()),
     signal = parentSignal ? AbortSignal.any([parentSignal, timeout]) : timeout;

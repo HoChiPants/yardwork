@@ -21,6 +21,7 @@ type Compound = { components: Component[]; revisesFirst: boolean; limit?: string
 function separateItem(clause: string) {
   const object = clause.replace(buildLead, "").trim();
   if (feature.test(object) ||
+      /^(?:(?:an?|the)\s+)?(?:(?:\d+|one|two|three|four)\s+)?nest(?:ing)? box(?:es)?\b/i.test(object) ||
       /^(?:please\s+)?make\s+(?:it|them|the|this|that|existing|current)\b/i.test(clause.trim()) ||
       /^make\s+.+\s+backless$/i.test(clause.trim().replace(/[.!?]+$/, "")) ||
       /^(?:the|existing|current)\s+(?:seats?|lids?)\s+(?:open|lift|hinge)\b/i.test(object) ||

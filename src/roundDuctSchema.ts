@@ -6,22 +6,32 @@ const coordinate = z.number().finite().min(-12000).max(12000);
 const point = z.tuple([coordinate, coordinate, coordinate]);
 const engagement = z.number().finite().min(0).max(roundDuctStock.length);
 
+export const roundDuctDiameters = [4, 6, 8] as const;
+export const roundDuctDiameterSchema = z.literal(roundDuctDiameters);
+export const roundDuctAirflows = ["supply", "return"] as const;
+
 export const roundDuctInputSchema = z.strictObject({
   name: z.string().trim().min(1).max(100),
   start: point,
   end: point,
-  envelopeWidth: z.number().finite().min(roundDuctStock.diameter).max(48),
+  diameter: roundDuctDiameterSchema.optional(),
+  airflow: z.enum(roundDuctAirflows).optional(),
+  envelopeWidth: z.number().finite().min(roundDuctDiameters[0]).max(48),
   stockLength: z.number().finite().min(1).max(roundDuctStock.length),
   startEngagement: engagement,
   endEngagement: engagement,
   jointOverlap: engagement,
   cutLoss: engagement,
   factoryCrimpLength: z.number().finite().min(0.125).max(roundDuctStock.length).optional(),
-});
+}).refine(({ diameter, envelopeWidth }) => envelopeWidth >= (diameter ?? roundDuctStock.diameter),
+  { path: ["envelopeWidth"], message: "The clearance width must include the selected round duct." });
 
 export type RoundDuctInput = z.infer<typeof roundDuctInputSchema>;
+export const roundDuctDiameter = (input: RoundDuctInput) => input.diameter ?? roundDuctStock.diameter;
+export const hasReviewedRoundDuctStock = (input: RoundDuctInput) =>
+  roundDuctDiameter(input) === roundDuctStock.diameter;
 
-const roundDuctEndSchema = z.enum(["plain", "crimped"]);
+export const roundDuctEndSchema = z.enum(["plain", "crimped"]);
 const roundDuctEndsSchema = z.tuple([roundDuctEndSchema, roundDuctEndSchema]);
 export type RoundDuctEnd = z.infer<typeof roundDuctEndSchema>;
 export type RoundDuctEnds = z.infer<typeof roundDuctEndsSchema>;

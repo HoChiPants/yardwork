@@ -1,0 +1,57 @@
+.rough-in-panel {
+  display: grid;
+  gap: 12px;
+}
+.rough-in-panel fieldset {
+  min-width: 0;
+  border: 1px solid var(--line, #d7d9cc);
+  border-radius: 8px;
+  margin: 0 0 10px;
+  padding: 10px;
+}
+.rough-in-panel legend {
+  padding: 0 4px;
+  font-weight: 600;
+}
+.rough-in-panel .rough-in-visibility,
+.rough-in-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.rough-in-panel .rough-in-visibility {
+  margin: 0;
+}
+.rough-in-editor label:not(.rough-in-checkbox) {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 7px;
+}
+.rough-in-editor input:not([type="checkbox"]),
+.rough-in-editor select,
+.rough-in-editor textarea {
+  width: 100%;
+  min-width: 0;
+}
+.rough-in-coordinate {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.rough-in-findings {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.rough-in-findings .finding {
+  text-align: left;
+  width: 100%;
+}
+.rough-in-findings .finding span span {
+  display: block;
+}
+.rough-in-findings [aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}

@@ -43,6 +43,8 @@ import { fitPanelOffcut, previewPanelOffcut } from "../src/panelOffcut";
 import { generateBuildGuide } from "../src/guide";
 import { makeLabeledCutPreview } from "../src/CutStudio";
 import { drywallStock } from "../src/drywallReference";
+import { previewWallDrywall } from "../src/wallDrywall";
+import { drywallSheetChoice, wallDrywallRequest } from "../src/wallDrywallRequests";
 
 function cutProject(material: MaterialId, ...sizes: V3[]) {
   const project = blank("Cut sequence");
@@ -84,7 +86,7 @@ test("a drywall score-and-snap offcut supplies the second strip from one purchas
 });
 
 test("proposed drywall layouts use score-and-snap coordinates and reject a changed thickness", () => {
-  const stock = drywallStock[1];
+  const stock = drywallStock[2];
   const project = cutProject(stock.id, [48, 0.5, 72], [48, 0.5, 72]);
   const rows = bom(project);
   assert.equal(rows[0].quantity, 1);
@@ -98,6 +100,24 @@ test("proposed drywall layouts use score-and-snap coordinates and reject a chang
   corrupted.pieces[0].size[1] = 0.45;
   assert.match(inspectCutStock(corrupted).invalid[0].detail, /full panel thickness/);
   assert.throws(() => addMeasuredOffcut(project, project.steps[0].id, stock.id, [30, 10, 0.45]), /exact drywall thickness/);
+});
+
+test("a wall planned with 10 ft drywall carries the exact single-sheet listing through handoff", () => {
+  const project = applyCommand(blank("10 ft drywall"), { type: "wall", width: 120, height: 84, depth: 48, spacing: 16 });
+  const wall = project.sections[0];
+  const request = wallDrywallRequest("Plan drywall using 4 × 10 ft sheets");
+  assert.equal(request?.sheetLength, 120);
+  assert.equal(drywallSheetChoice(wall).length, 144);
+  const stock = drywallSheetChoice(wall, request.sheetLength);
+  const { project: lined, section } = previewWallDrywall(project, {
+    wallId: wall.id, side: "front", stockId: stock.id, floorGap: 0.5,
+  });
+  const reopened = projectSchema.parse(JSON.parse(JSON.stringify(lined)));
+  const panels = reopened.pieces.filter(({ id }) => section.pieceIds.includes(id));
+  assert.equal(panels.length, 2);
+  assert.ok(panels.every(({ material, size }) => material === "hd-usg-drywall-half-10" && size[0] === 120 && size[1] === 0.5));
+  const purchase = homeDepotShoppingList(reopened).items.find(({ productId }) => productId === "202530304");
+  assert.equal(purchase?.quantity, 2);
 });
 
 test("a dedicated finished-board cut preserves other blanks and the measured blade allowance", () => {

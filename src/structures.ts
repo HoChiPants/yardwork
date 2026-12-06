@@ -12,7 +12,9 @@ import {
   saunaParamsSchema,
   closetParamsSchema,
   caseworkShelvesParamsSchema,
+  chickenCoopParamsSchema,
   type GreenhouseParams,
+  type ChickenCoopParams,
   type SaunaCabinParams,
   type ClosetInsertParams,
   type CaseworkShelvesParams,
@@ -478,11 +480,12 @@ function frontWithDoor(
   z: number,
   doorWidth: number,
   doorHeight: number,
+  center = 0,
 ) {
   const { a, b } = stockCross(id),
     headerBottom = baseY + doorHeight,
     headerTop = headerBottom + b,
-    widthLimit = width - 6 * a,
+    widthLimit = width - 6 * a - 2 * Math.abs(center),
     heightLimit = wallTop - a - b - baseY;
   const widthFails = doorWidth >= widthLimit;
   const heightFails = headerTop > wallTop - a + 0.001;
@@ -493,33 +496,33 @@ function frontWithDoor(
     throw Error(`The requested door does not fit its jamb framing, header and plates. ${limits.join(" ")}`);
   }
   const top = add("top plate", id, [width, a, b], [0, wallTop - a / 2, z]);
-  const run = (width - doorWidth) / 2;
   const plateTop = baseY + a;
   for (const sign of [-1, 1]) {
-    const x = sign * (doorWidth / 2 + run / 2);
+    const run = (width - doorWidth) / 2 - sign * center;
+    const x = center + sign * (doorWidth / 2 + run / 2);
     add("bottom plate beside opening", id, [run, a, b], [x, baseY + a / 2, z]);
     add(
       "king stud beside opening",
       id,
       [a, wallTop - a - plateTop, b],
-      [sign * (doorWidth / 2 + 1.5 * a), (plateTop + wallTop - a) / 2, z],
+      [center + sign * (doorWidth / 2 + 1.5 * a), (plateTop + wallTop - a) / 2, z],
     );
     add(
       "jack stud under header",
       id,
       [a, headerBottom - plateTop, b],
-      [sign * (doorWidth / 2 + a / 2), (plateTop + headerBottom) / 2, z],
+      [center + sign * (doorWidth / 2 + a / 2), (plateTop + headerBottom) / 2, z],
     );
   }
   for (const x of positions(width, 16, a / 2))
-    if (Math.abs(x) >= doorWidth / 2 + 2.5 * a)
+    if (Math.abs(x - center) >= doorWidth / 2 + 2.5 * a)
       add(
         "stud beside opening",
         id,
         [a, wallTop - baseY - 2 * a, b],
         [x, (baseY + wallTop) / 2, z],
       );
-  add("door header", id, [doorWidth + 2 * a, b, a], [0, headerBottom + b / 2, z]);
+  add("door header", id, [doorWidth + 2 * a, b, a], [center, headerBottom + b / 2, z]);
   const cripple = wallTop - a - headerTop;
   if (cripple > 0.001)
     for (const x of positions(doorWidth, 16, a / 2))
@@ -527,9 +530,352 @@ function frontWithDoor(
         "stud above header",
         id,
         [a, cripple, b],
-        [x, headerTop + cripple / 2, z],
+        [x + center, headerTop + cripple / 2, z],
       );
   return top;
+}
+
+export function buildChickenCoop(project: Project, raw: ChickenCoopParams): StructureResult {
+  const p = chickenCoopParamsSchema.parse(raw);
+  const { width, depth, height, origin, yaw, hatchWidth, hatchHeight } = p;
+  const build = builder(project, "Chicken coop", origin, yaw);
+  const { a: joistThickness, b: joistDepth } = stockCross("treated");
+  const { b: wallDepth } = stockCross("stud");
+  const deckThickness = Math.min(...material("plywood").size);
+  const sidingThickness = Math.min(...material("siding").size);
+  const floorY = p.floorLift;
+  const bearingThickness = 1.5;
+  const postHeight = floorY - joistDepth - deckThickness - bearingThickness;
+  const joistBase = postHeight + bearingThickness;
+  const topY = floorY + height;
+  const wallZ = (depth - wallDepth) / 2;
+
+  const base = build.group("Coop base and floor", "coop-base");
+  const postWidth = stockCross("post").b;
+  for (const x of [-(width - postWidth) / 2, (width - postWidth) / 2])
+    for (const z of [-(depth - postWidth) / 2, (depth - postWidth) / 2])
+      base.add("post", "post", [postWidth, postHeight, postWidth], [x, postHeight / 2, z]);
+  for (const z of [-(depth - postWidth) / 2, (depth - postWidth) / 2])
+    base.add("bearing rail", "hd-treated-2x4-8", [width, bearingThickness, postWidth], [0, postHeight + bearingThickness / 2, z]);
+  for (const z of [-(depth - joistThickness) / 2, (depth - joistThickness) / 2])
+    base.add("rim", "treated", [width, joistDepth, joistThickness], [0, joistBase + joistDepth / 2, z]);
+  const joistStations = positions(width, 16, joistThickness / 2)
+    .filter((x) => width <= 48 || Math.abs(x) >= joistThickness);
+  if (width > 48) joistStations.push(0);
+  for (const x of joistStations)
+    base.add("joist", "treated", [joistThickness, joistDepth, depth - 2 * joistThickness], [x, joistBase + joistDepth / 2, 0]);
+  const deckCount = Math.ceil(width / 48);
+  const deckWidth = width / deckCount;
+  for (let i = 0; i < deckCount; i++)
+    base.add("floor panel", "plywood", [deckWidth, deckThickness, depth],
+      [-width / 2 + (i + 0.5) * deckWidth, floorY - deckThickness / 2, 0]);
+  base.finish();
+
+  const walls = build.group("Coop walls", "coop-walls");
+  addWall(walls.add, "stud", width, height, 0, -wallZ, [0, 0, 0], floorY);
+  frontWithDoor(walls.add, "stud", width, topY, floorY, wallZ, hatchWidth, hatchHeight, p.hatchOffset);
+  const ventY = topY - 6 - p.ventHeight / 2;
+  const sideSpan = depth - 2 * wallDepth;
+  for (const side of [-1, 1]) {
+    const x = side * (width - wallDepth) / 2;
+    if (p.vent) coopVentWall(walls, sideSpan, height, x, floorY, ventY, p.ventWidth, p.ventHeight);
+    else addWall(walls.add, "stud", sideSpan, height, x, 0, [0, Math.PI / 2, 0], floorY);
+  }
+  walls.finish();
+
+  const siding = build.group("Coop siding", "coop-siding");
+  const skin = (span: number, tall: number, x: number, y: number, z: number, yaw = 0) => {
+    const count = Math.ceil(span / 48);
+    const panelWidth = span / count;
+    for (let i = 0; i < count; i++) {
+      const offset = -span / 2 + (i + 0.5) * panelWidth;
+      siding.add("panel", "siding", [panelWidth, tall, sidingThickness],
+        [x + offset * Math.cos(yaw), y, z - offset * Math.sin(yaw)], [0, yaw, 0]);
+    }
+  };
+  const sideY = floorY + height / 2;
+  skin(width, height, 0, sideY, -(depth + sidingThickness) / 2);
+  for (const side of [-1, 1]) {
+    const x = side * (width + sidingThickness) / 2;
+    if (p.vent) {
+      for (const end of [-1, 1])
+        skin((depth - p.ventWidth) / 2, height, x, sideY, end * (depth + p.ventWidth) / 4, Math.PI / 2);
+      const below = ventY - p.ventHeight / 2 - floorY;
+      skin(p.ventWidth, below, x, floorY + below / 2, 0, Math.PI / 2);
+      skin(p.ventWidth, 6, x, topY - 3, 0, Math.PI / 2);
+    } else skin(depth, height, x, sideY, 0, Math.PI / 2);
+    const frontSpan = (width - hatchWidth) / 2 - side * p.hatchOffset;
+    skin(frontSpan, height, p.hatchOffset + side * (hatchWidth + frontSpan) / 2, sideY, (depth + sidingThickness) / 2);
+  }
+  skin(hatchWidth, height - hatchHeight, p.hatchOffset, floorY + (height + hatchHeight) / 2, (depth + sidingThickness) / 2);
+  siding.finish();
+
+  const front = depth / 2 + sidingThickness;
+  coopRoof(build, p, topY, sidingThickness);
+  coopHatch(build, p, front, deckThickness);
+  if (p.ramp) coopRamp(build, p, front, deckThickness);
+  coopInterior(build, p, wallDepth, deckThickness);
+  if (p.vent && p.ventMesh) {
+    const mesh = build.group("Coop vent screens", "coop-vent-mesh");
+    for (const side of [-1, 1])
+      mesh.add("hardware cloth", "mesh", [p.ventWidth + 1, p.ventHeight + 1, coopMeshThickness],
+        [side * (width / 2 + sidingThickness + coopMeshThickness / 2), ventY, 0], [0, Math.PI / 2, 0]);
+    mesh.finish();
+  }
+  if (p.run) coopRun(build, p, front);
+  return build.finish([], [{ id: "coop-details", sourceRefs: [],
+    reason: "Confirm actual footings and anchors, rafter ties and connections, roof flashing, siding seam backing, mesh seams and ground protection. Verify hatch and gate hardware, fasteners, airflow and usable bird space on site." }],
+  { width, depth, wallHeight: height, floorHeight: floorY, roofRise: p.roofRise });
+}
+
+type CoopParams = ReturnType<typeof chickenCoopParamsSchema.parse>;
+type BuildGroups = ReturnType<typeof builder>;
+const coopMeshThickness = Math.min(...material("mesh").size);
+function coopVentWall(wall: ReturnType<BuildGroups["group"]>, span: number, height: number,
+  x: number, floor: number, ventY: number, opening: number, ventHeight: number) {
+  const { a, b } = stockCross("stud");
+  const rotation: V3 = [0, Math.PI / 2, 0];
+  const add = (name: string, size: V3, y: number, z = 0) => wall.add(name, "stud", size, [x, y, z], rotation);
+  const studTop = floor + height - a, studBottom = floor + a;
+  const low = ventY - ventHeight / 2, high = ventY + ventHeight / 2;
+  add("bottom plate", [span, a, b], floor + a / 2);
+  add("top plate", [span, a, b], floor + height - a / 2);
+  const side = (span - opening) / 2;
+  for (const sign of [-1, 1])
+    for (const z of positions(side, 16, a / 2))
+      add("vent-side stud", [a, studTop - studBottom, b], (studTop + studBottom) / 2,
+        sign * ((span + opening) / 4 + z));
+  add("vent sill", [opening, a, b], low - a / 2);
+  add("vent header", [opening, a, b], high + a / 2);
+  for (const z of positions(opening, 16, a / 2)) {
+    add("stud below vent", [a, low - a - studBottom, b], (low - a + studBottom) / 2, z);
+    add("stud above vent", [a, studTop - high - a, b], (studTop + high + a) / 2, z);
+  }
+}
+
+function coopRoof(build: BuildGroups, { width, depth, roofRise, rafterSpacing }: CoopParams, topY: number, sidingThickness: number) {
+  const { a, b } = stockCross("stud");
+  const angle = Math.atan2(roofRise, width / 2);
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const innerWall = width / 2 - b;
+  const underside = (x: number) => topY + (innerWall - x) * Math.tan(angle);
+  const top = (x: number) => underside(x) + b / c;
+  const framing = build.group("Coop roof framing", "coop-rafters");
+  const ridgeHalf = a / 2;
+  framing.add("ridge board", "two-six", [a, 5.5, depth], [0, top(ridgeHalf) - 2.75, 0]);
+  const blankLength = (width / 2 - ridgeHalf + b * s) / c;
+  for (const z of positions(depth, rafterSpacing, a / 2))
+    for (const side of [-1, 1]) {
+      const x = (width / 2 + ridgeHalf) / 2;
+      const center: V3 = [side * x, (underside(x) + top(x)) / 2, z];
+      const rotation: V3 = [0, 0, -side * angle];
+      const cuts = [
+        coopCut(center, rotation[2], [-side, 0, 0], -ridgeHalf),
+        coopCut(center, rotation[2], [side, 0, 0], width / 2),
+        coopCut(center, rotation[2], [0, -1, 0], -topY),
+      ];
+      framing.add("seat-cut rafter", "stud", [blankLength, b, a], center, rotation, cuts);
+    }
+  framing.finish();
+
+  const gables = build.group("Coop gable panels", "coop-gables");
+  const ridgeY = top(0);
+  for (const end of [-1, 1])
+    for (const side of [-1, 1]) {
+      const center: V3 = [side * width / 4, (ridgeY + topY) / 2, end * (depth + sidingThickness) / 2];
+      gables.add("sloped gable panel", "siding", [width / 2, ridgeY - topY, sidingThickness], center, [0, 0, 0],
+        [coopCut(center, 0, [side * s, c, 0], ridgeY * c)]);
+    }
+  gables.finish();
+
+  const roof = build.group("Coop roof panels", "coop-roof");
+  const roofThickness = Math.min(...material("roof").size);
+  const slope = width / (2 * c);
+  const stripCount = Math.ceil(slope / 24);
+  const stripWidth = slope / stripCount;
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < stripCount; i++) {
+      const run = (i + 0.5) * stripWidth;
+      roof.add("roof panel", "roof", [stripWidth, roofThickness, depth + 8], [
+        side * (run * Math.cos(angle) + roofThickness / 2 * Math.sin(angle)),
+        ridgeY - run * s + roofThickness / 2 * c, 0,
+      ], [0, 0, -side * angle]);
+    }
+  }
+  roof.finish();
+}
+
+function coopCut(center: V3, angle: number, [x, y, z]: V3, constant: number): CutPlane {
+  const c = Math.cos(angle), s = Math.sin(angle);
+  return { normal: [x * c + y * s, -x * s + y * c, z], constant: constant - x * center[0] - y * center[1] - z * center[2] };
+}
+
+function coopHatch(build: BuildGroups, p: CoopParams, front: number, thickness: number) {
+  const hatch = build.group("Coop hatch and hardware", "coop-hatch");
+  hatch.add("hatch leaf", "plywood", [p.hatchWidth - 0.25, p.hatchHeight - 0.25, thickness],
+    [p.hatchOffset, p.floorLift + p.hatchHeight / 2, front - thickness / 2]);
+  if (p.hatchHardware)
+    coopDoorHardware(hatch, p.hatchWidth, p.hatchHeight, p.floorLift, front, p.hatchOffset);
+  hatch.finish();
+}
+
+function coopDoorHardware(group: ReturnType<BuildGroups["group"]>, opening: number, height: number, base: number, z: number, center = 0) {
+  for (const fraction of [0.25, 0.75])
+    group.add("hinge allowance", "coop-hinge", [...material("coop-hinge").size],
+      [center - opening / 2, base + height * fraction, z + 0.0625]);
+  group.add("latch allowance", "coop-latch", [...material("coop-latch").size], [center + opening / 2, base + height / 2, z + 0.125]);
+}
+
+function coopRamp(build: BuildGroups, p: CoopParams, front: number, t: number) {
+  const ramp = build.group("Coop ramp", "coop-ramp");
+  const tilt = Math.asin(p.floorLift / p.rampLength);
+  const rotation: V3 = [tilt, 0, 0];
+  const center: V3 = [p.hatchOffset, (p.floorLift - t * Math.cos(tilt)) / 2,
+    front + (p.rampLength * Math.cos(tilt) - t * Math.sin(tilt)) / 2];
+  const cuts: CutPlane[] = [
+    { normal: [0, -Math.cos(tilt), Math.sin(tilt)], constant: center[1] },
+    { normal: [0, -Math.sin(tilt), -Math.cos(tilt)], constant: center[2] - front },
+  ];
+  ramp.add("ramp board", "plywood", [p.rampWidth, t, p.rampLength], center, rotation, cuts);
+  const cleats = Math.floor((p.rampLength - 3) / 6);
+  for (let i = 1; i <= cleats; i++) {
+    const point = rotate([0, (t + 0.75) / 2, i * 6 - p.rampLength / 2], rotation);
+    ramp.add("ramp cleat", "one-two", [p.rampWidth, 0.75, 1.5],
+      point.map((coordinate, axis) => coordinate + center[axis]) as V3, rotation);
+  }
+  ramp.finish();
+}
+
+function coopInterior(build: BuildGroups, p: CoopParams, wallDepth: number, t: number) {
+  const rear = -p.depth / 2 + wallDepth;
+  if (p.nestCount) {
+    const boxes = build.group("Coop nest boxes", "coop-nests");
+    for (let i = 0; i < p.nestCount; i++) {
+      const x = (i - (p.nestCount - 1) / 2) * p.nestWidth;
+      boxes.add("nest floor", "plywood", [p.nestWidth, t, p.nestDepth], [x, p.floorLift + t / 2, rear + p.nestDepth / 2]);
+      for (const sign of [-1, 1])
+        boxes.add("nest side", "plywood", [t, p.nestHeight - t, p.nestDepth],
+          [x + sign * (p.nestWidth - t) / 2, p.floorLift + (p.nestHeight + t) / 2, rear + p.nestDepth / 2]);
+      for (const [name, h, z] of [["nest back", p.nestHeight - t, rear + t / 2], ["bedding lip", 2, rear + p.nestDepth - t / 2]] as const)
+        boxes.add(name, "plywood", [p.nestWidth - 2 * t, h, t], [x, p.floorLift + t + h / 2, z]);
+    }
+    boxes.finish();
+  }
+  if (p.roostCount) {
+    const roost = build.group("Coop roosts", "coop-roosts");
+    const barWidth = p.width - 2 * wallDepth - 6;
+    const back = rear + (p.nestCount ? p.nestDepth : 0) + 2;
+    const front = p.depth / 2 - wallDepth - 2;
+    for (let i = 0; i < p.roostCount; i++) {
+      const z = back + (front - back) * (i + 0.5) / p.roostCount;
+      roost.add("roost bar", "stud", [barWidth, 1.5, 3.5], [0, p.floorLift + p.roostHeight - 0.75, z]);
+      for (const sign of [-1, 1])
+        roost.add("roost support", "stud", [3.5, p.roostHeight - 1.5, 1.5],
+          [sign * (barWidth - 3.5) / 2, p.floorLift + (p.roostHeight - 1.5) / 2, z]);
+    }
+    roost.finish();
+  }
+}
+
+function coopRun(build: BuildGroups, p: CoopParams, rear: number) {
+  const width = p.runWidth ?? p.width, { runHeight: height, runLength: length } = p;
+  const front = rear + length;
+  const { a, b } = stockCross("stud");
+  const posts = build.group("Coop run frame", "coop-run-frame");
+  const mesh = p.runMesh ? build.group("Coop run hardware cloth", "coop-run-mesh") : undefined;
+  const gate = build.group("Coop run gate", "coop-run-gate");
+  const roof = p.runMeshTop ? build.group("Coop run top screen", "coop-run-top") : undefined;
+  const meshHalf = coopMeshThickness / 2;
+  const heightBands = Math.ceil(height / 24);
+  const bandHeight = height / heightBands;
+  const bays = Math.ceil(length / 48);
+  const frames = Array.from({ length: bays + 1 }, (_, i) =>
+    rear + b / 2 + (length - b) * i / bays);
+  const gateWidth = p.gateWidth ?? Math.min(30, width - 4 * b - 4);
+  const gateZ = front - b / 2;
+  const sideX = (width - b) / 2;
+  const cornerPost = (x: number, z: number) => posts.add("run post", "post", [b, height, b], [x, height / 2, z]);
+  const railHeights = Array.from({ length: heightBands + 1 }, (_, i) =>
+    Math.min(height - a / 2, Math.max(a / 2, i * bandHeight)));
+  const screen = (group: ReturnType<BuildGroups["group"]> | undefined, span: number, rise: number, center: V3, yaw = 0) =>
+    group?.add("hardware cloth", "mesh", [span, rise, coopMeshThickness], center, [0, yaw, 0]);
+
+  for (const side of [-1, 1]) {
+    for (const z of frames) cornerPost(side * sideX, z);
+    for (let i = 1; i < frames.length; i++) {
+      const z = (frames[i] + frames[i - 1]) / 2;
+      const span = frames[i] - frames[i - 1];
+      for (const y of railHeights)
+        posts.add("side rail", "stud", [b, a, span - b], [side * sideX, y, z]);
+      for (let row = 0; row < heightBands; row++)
+        screen(mesh, span + (i === 1 ? b / 2 : 0) + (i === frames.length - 1 ? b / 2 : 0), bandHeight,
+          [side * (width / 2 + meshHalf), (row + 0.5) * bandHeight,
+            z + (i === frames.length - 1 ? b / 4 : 0) - (i === 1 ? b / 4 : 0)], Math.PI / 2);
+    }
+    cornerPost(side * (gateWidth + b) / 2, gateZ);
+    const sideBay = (width - gateWidth) / 2;
+    for (const y of railHeights)
+      posts.add("front rail", "stud", [sideBay - 2 * b, a, b], [side * (width + gateWidth) / 4, y, gateZ]);
+    for (let row = 0; row < heightBands; row++)
+      screen(mesh, sideBay, bandHeight, [side * (width + gateWidth) / 4, (row + 0.5) * bandHeight, front + meshHalf]);
+  }
+  posts.add("gate header", "stud", [gateWidth, a, b], [0, height - a / 2, gateZ]);
+  const lower = 1, upper = height - a - 0.25;
+  const leafHeight = upper - lower, leafWidth = gateWidth - 0.5;
+  for (const sign of [-1, 1])
+    gate.add("gate stile", "stud", [b, leafHeight, a],
+      [sign * (leafWidth - b) / 2, (lower + upper) / 2, front - a / 2]);
+  const gateBands = Math.ceil(leafHeight / 24);
+  const gateBand = leafHeight / gateBands;
+  for (let i = 0; i <= gateBands; i++)
+    gate.add("gate rail", "stud", [leafWidth - 2 * b, b, a],
+      [0, Math.min(upper - b / 2, Math.max(lower + b / 2, lower + i * gateBand)), front - a / 2]);
+  if (mesh)
+    for (let i = 0; i < gateBands; i++)
+      screen(gate, leafWidth, gateBand, [0, lower + (i + 0.5) * gateBand, front + meshHalf]);
+  coopDoorHardware(gate, gateWidth, leafHeight, lower, front);
+  const rampAngle = Math.asin(p.floorLift / Math.max(p.floorLift + 2, p.rampLength));
+  const underRamp = p.floorLift - (b + coopMeshThickness) * Math.tan(rampAngle) -
+    Math.min(...material("plywood").size) / Math.cos(rampAngle) - 0.125;
+  const rampOpening = p.ramp ? p.rampWidth + 0.25 : 0;
+  // Set back the barrier directly under the sloping ramp. Continue it at full
+  // height on both sides of the ramp and split the cloth at its roll width.
+  const guard = (x: number, span: number, clearHeight: number, leftInset: number, rightInset: number) => {
+    const bands = Math.ceil(clearHeight / 24), band = clearHeight / bands;
+    const railWidth = span - leftInset - rightInset;
+    const railX = x + (leftInset - rightInset) / 2;
+    for (let i = 0; i <= bands; i++)
+      posts.add("rear guard rail below coop", "stud", [railWidth, a, b],
+        [railX, Math.min(clearHeight - a / 2, Math.max(a / 2, i * band)), frames[0]]);
+    for (let i = 0; i < bands; i++)
+      screen(mesh, span, band, [x, (i + 0.5) * band, rear + b + meshHalf]);
+  };
+  if (rampOpening) {
+    guard(p.hatchOffset, rampOpening, underRamp, 0, 0);
+    const left = (width - rampOpening) / 2 + p.hatchOffset;
+    const right = (width - rampOpening) / 2 - p.hatchOffset;
+    guard((left - width) / 2, left, p.floorLift, b, 0);
+    guard((width - right) / 2, right, p.floorLift, 0, b);
+  } else guard(0, width, p.floorLift, b, b);
+  if (roof) {
+    const topCount = Math.ceil(width / 24);
+    const topWidth = width / topCount;
+    for (let i = 0; i < frames.length - 1; i++)
+      posts.add("screen cross rail", "stud", [width - 2 * b, a, b],
+        [0, height - a / 2, frames[i]]);
+    for (let column = 0; column < topCount; column++) {
+      roof.add("top hardware cloth", "mesh", [topWidth, length, coopMeshThickness],
+        [-width / 2 + topWidth * (column + 0.5), height + meshHalf, (rear + front) / 2], [-Math.PI / 2, 0, 0]);
+      if (!column) continue;
+      for (let i = 1; i < frames.length; i++)
+        posts.add("top screen seam rail", "stud", [b, a, frames[i] - frames[i - 1] - b],
+          [-width / 2 + column * topWidth, height - a / 2, (frames[i] + frames[i - 1]) / 2]);
+    }
+  }
+  posts.finish();
+  gate.finish();
+  mesh?.finish();
+  roof?.finish();
 }
 
 /** Outside eave/ridge roof-line dimensions; the wall plate is lower by the actual rafter depth/cos(pitch). */

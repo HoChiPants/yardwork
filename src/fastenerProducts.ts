@@ -9,6 +9,7 @@ import {
 /** Author-reviewed product evidence. Project input cannot add or override these facts. */
 export type WoodFastenerProductId =
   | "grk-r4-103101"
+  | "grk-r4-96080"
   | "grk-cabinet-113079"
   | "simpson-csvz3r70"
   | "simpson-dsvt3r70"
@@ -33,6 +34,8 @@ export type WoodFastenerProduct = Readonly<{
   drive: "T25" | "T15";
   /** Purchase label only. Never use this as measured surface-to-tip depth. */
   nominalLength: number;
+  nominalHeadDiameter?: number;
+  countersinkingHead?: true;
   evidenceRevision: string;
   sources: readonly WoodFastenerSource[];
   datums: readonly WoodFastenerDatum[];
@@ -86,6 +89,8 @@ export const woodFastenerProducts: readonly WoodFastenerProduct[] =
       packCount: 100,
       drive: "T25",
       nominalLength: 2.5,
+      nominalHeadDiameter: 0.329,
+      countersinkingHead: true,
       evidenceRevision: "grk-r4-103101-2026-11-17-v1",
       sources: [
         source(
@@ -139,6 +144,29 @@ export const woodFastenerProducts: readonly WoodFastenerProduct[] =
         "Actual surface-to-tip depth, tip length, thread position and seating/countersink depth of the delivered screw remain unmeasured.",
         "Pilot/clearance diameters and depths, edge/end/spacing requirements, driver access and substrate/exposure suitability require their own evidence.",
         "No plywood-edge withdrawal, joint capacity, code, installation or Simpson-connector approval is established.",
+      ],
+      surfaceToTipDepth: null,
+      tipLength: null,
+    }),
+    product({
+      productId: "grk-r4-96080",
+      name: "GRK R4 #8 × 1¼ in · 110-screw box",
+      packCount: 110,
+      drive: "T15",
+      nominalLength: 1.25,
+      countersinkingHead: true,
+      evidenceRevision: "grk-r4-96080-2026-12-01-v1",
+      sources: [source(
+        "https://www.grkfasteners.com/grk-products/structural-framing-screws/r4-multi-purpose-screw",
+        "Manufacturer pack table and head features",
+        "Product identity, pack, drive and countersinking head",
+        "Part 96080 is the #8 × 1¼ in T15 pack of 110. The underhead cutting teeth are described for flush seating.",
+        "2026-12-01T00:00:00.000Z",
+      )],
+      datums: [],
+      conflicts: [],
+      unknowns: [
+        "Measure the delivered head, seated reach, pilot and any below-surface recess on matching scrap. Verify the plywood joint and edge distance separately.",
       ],
       surfaceToTipDepth: null,
       tipLength: null,

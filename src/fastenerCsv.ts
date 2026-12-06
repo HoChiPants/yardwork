@@ -26,6 +26,7 @@ export function fastenerScheduleCsv(project: Project) {
     "Recorded reference reviews", "Latest historical review at", "Latest historical review basis", "History scope",
     "Head-side center-to-edge (in)", "Head-side center-to-end (in)", "Receiver center-to-edge (in)", "Receiver center-to-end (in)",
     "Receiver distance comparisons (ER-192 Tables 26 and 39)",
+    "Head finish", "Countersink opening diameter (in)", "Maximum countersink cut depth (in)",
   ]];
   for (const review of fastenerReviews(project))
     for (const item of review.locations) {
@@ -61,6 +62,9 @@ export function fastenerScheduleCsv(project: Project) {
         distances?.head?.edge ?? null, distances?.head?.end ?? null,
         distances?.receiver?.edge ?? null, distances?.receiver?.end ?? null,
         distances?.receiverCases?.map(fastenerDistanceCaseText).join(" ") ?? null,
+        p.measurements.filledCountersink ? "Countersink and fill" : "Leave head visible",
+        candidate ? item.recess?.diameter : null,
+        candidate ? item.recess?.depth : null,
       ]);
     }
   return rows.map((row) => row.map(cell).join(",")).join("\r\n") + "\r\n";

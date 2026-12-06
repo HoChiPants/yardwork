@@ -108,6 +108,9 @@ export async function browserWorkshopRequest(url: string, options?: RequestInit)
     if (path === "/api/workshop-backup" && method === "GET") return await workshopArchive();
     if (path === "/api/planner" && method === "POST") {
       const request = plannerRequestSchema.parse(body());
+      if (request.images?.length) return Response.json({
+        error: "Photo planning is available in the server version of Yardwork with an image-capable AI planner.",
+      }, { status: 400 });
       return Response.json(workspacePlanningResult(request) ?? {
         plan: localIdeaPlan(request),
         provider: "Local planning presets",

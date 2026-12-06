@@ -1,4 +1,5 @@
 import { libertyBarPull } from "./cabinetPullReference";
+import { aba44Standoff, cpt44Standoff } from "./concretePostBaseReference";
 import { waterFittingIds } from "./waterFittingReference";
 import { waterSupportIds } from "./waterSupportReference";
 import { waterStop } from "./waterStopReference";
@@ -9,6 +10,7 @@ import { flatCasing } from "./doorCasingReference";
 import { doorFloorStopMaterial } from "./doorFloorStopReference";
 import { doorHardwareMaterial } from "./doorHardwareReference";
 import { sdConnectorScrews } from "./simpsonConnectorReference";
+import { trimKitStock } from "./trimKitReference";
 
 export const materialIds = [
   "stud",
@@ -90,9 +92,17 @@ export const materialIds = [
   subfloorPanel.id,
   ...drywallStock.map(({ id }) => id),
   flatCasing.id,
+  ...trimKitStock.map(({ id }) => id),
   libertyBarPull.id,
   ...sdConnectorScrews.map(({ id }) => id),
   "hd-spf-2x6-10",
   "hd-syp-2x8-10",
   "hd-syp-2x8-12",
+  "two-ten",
+  "four-four",
+  "six-six",
+  aba44Standoff.material,
+  cpt44Standoff.material,
+  "coop-hinge",
+  "coop-latch",
 ] as const;

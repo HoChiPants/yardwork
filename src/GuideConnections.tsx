@@ -47,6 +47,7 @@ const kindText: Record<ConnectionIntent["kind"], string> = {
   "legacy-joint": "Quantity record",
   "wood-fastener": "Wood-screw plan",
   "wood-glue": "Nonstructural glue plan",
+  "partition-nailing": "Stud-to-plate nail plan",
   "angle-connector": "A21Z connector plan",
   "lid-hinge": "Lid-hinge plan",
   "shelf-pin": "Shelf support plan",
@@ -219,12 +220,14 @@ export function ConnectionIntentSchedule({
                 {quantity && <small>{quantity}</small>}
                 {first.kind !== "legacy-joint" && (
                   <small>
-                    {first.kind === "angle-connector" ? `${locations.length} reference slots · ${rows.reduce((n, row) => n + row.explicitLocationCount, 0)} entered wood paths` : <>{locations.length} explicit{" "}{locations.length === 1 ? "location" : "locations"}</>}
+                    {first.kind === "partition-nailing" ? `${rows.length} planned stud ends`
+                      : first.kind === "angle-connector" ? `${locations.length} reference slots · ${rows.reduce((n, row) => n + row.explicitLocationCount, 0)} entered wood paths`
+                        : <>{locations.length} explicit{" "}{locations.length === 1 ? "location" : "locations"}</>}
                   </small>
                 )}
                 {!printable && (
                   <details>
-                    <summary>Location states and findings</summary>
+                    <summary>{first.kind === "partition-nailing" ? "Stud-end plans" : "Location states and findings"}</summary>
                     <ul>
                       {rows.map((row) => (
                         <li key={row.id}>

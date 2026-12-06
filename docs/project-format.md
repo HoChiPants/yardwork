@@ -1,6 +1,18 @@
 # Project format and recovery
 
-New exports use **format 173**. Yardwork reads valid formats 1–172 and upgrades known data in memory. Geometry, cuts, source lineage, saved designs, guides, measurements, store settings and observations are preserved. Format-6 fastener baselines and review history remain exact. Earlier fastener references retain unknown baselines and initially empty history.
+New exports use **format 178**. Yardwork reads valid formats 1–177 and upgrades known data in memory. Geometry, cuts, source lineage, saved designs, guides, measurements, store settings and observations are preserved. Format-6 fastener baselines and review history remain exact. Earlier fastener references retain unknown baselines and initially empty history.
+
+Format 178 adds optional `designTestSettings` for the latest scenario inputs explicitly kept with the project, including the selected scenario and relevant model references. Design Tests restores those inputs and calculates results from the current model. Preview time and camera controls stay local to the dialog. Older projects start from their usual scenario defaults.
+
+Format 177 adds optional ADU utility connection records. They carry up to three reference points, provenance, and the input values for utility screening. Existing ADU files keep their milestone history and can add utility data explicitly.
+
+Projects may also carry optional `homeDepotReferences` with exact Home Depot Internet numbers or store-scoped SKUs and the specification snapshot the builder saved. The same snapshot is included in the Markdown build guide. These references can be updated explicitly from catalog search when import data changes.
+
+Format 176 adds optional `measurements.filledCountersink` to wood-fastener plans and their historical measurements. Its `diameter` is the recess opening diameter and `depth` is its maximum cut depth, both in inches. Each dimension may be pending. Entered dimensions share the measurement basis and date with the pilot and seated screw reach. Older plans retain visible heads. The workshop drawing shows proposed screw heads or drilling marks, and the guide and CSV withhold conflicting recess dimensions.
+
+Format 175 adds optional `aduWorkflow` records for detached ADU planning. They retain the drawing revision, milestone evidence and review basis, and status and notes for standard or project-specific missing items. Earlier projects reopen with their existing designs and gain the workflow on request.
+
+Format 174 stores paint plans with selected part faces or field areas, excluded areas, coverage, coats and container sizes. A changed or missing modeled part puts the estimate on hold until the paint plan is reviewed again.
 
 Format 173 records when a released offcut assignment used a starting piece that is now unavailable. Its label and measured size stay in the cut history, and affected parts return to stock planning. Earlier releases keep their existing meaning.
 
@@ -272,7 +284,7 @@ The original-file route is `GET /api/projects/:id/original`. It follows the same
 
 ## Browser drafts
 
-Current and previous drafts use `yardwork-draft-v27` and `yardwork-previous-draft-v27`. Version 1–26 keys remain untouched migration candidates. Use the current app to edit a format-27 draft.
+The current draft reopens on the same browser origin after a refresh or app rebuild. The browser draft includes the selected parts, Dimensions setting, chat, and open proposal. The current and earlier drafts use versioned keys. Older browser draft keys remain migration candidates.
 
 Before replacing an unreadable current or previous draft, Yardwork stores and verifies a recovery copy. If that copy cannot be written, the overwrite is refused. **Open project → Preserved browser drafts** downloads those original bytes. Recovery does not claim the data is valid or repaired. Normal editing remains separate from server-library saves.
 

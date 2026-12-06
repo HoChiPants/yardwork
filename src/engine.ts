@@ -1,6 +1,15 @@
+import { sidingGuideLines, sidingReviews } from "./wallSiding";
+import { fastenerStepMarkdown, fastenerStepsByStage } from "./timelineFasteners";
+import { guideReadingSteps } from "./guideReadingSteps";
+import { assemblyPlacementReviews } from "./assemblyApproaches";
+import { electricalGuideLines, electricalMaterialRows } from "./electricalRoughIn";
+import { reviewRoughIn, type RoughInFocus } from "./roughIn";
+import { projectRoughInRecords, roughInOverlapGuideLines } from "./roughInRecords";
+import { aduWorkflowMarkdown } from "./aduWorkflow";
 import { modeledGlueMarkdown } from "./woodGlueFaces";
 import { trimSealant } from "./trimSealantReference";
 import { casingSealLines } from "./casingSeal";
+import { paintGuideLines, paintNumber, paintPurchaseSummary, paintReviews } from "./painting";
 import { pipeAirSealGuideLines, pipeAirSealReference, pipeAirSealScope, reviewPipeAirSeals } from "./pipeAirSeal";
 import { openingSilicone } from "./openingAirSealReference";
 import { countertopSealGuideLines, reviewCountertopSeals } from "./countertopSeal";
@@ -8,7 +17,52 @@ import { countertopSealScope, countertopSealant } from "./countertopSealReferenc
 import { subfloorJointLine, subfloorReport, subfloorReviews, uniqueSubfloorJoints } from "./subfloor";
 import { subfloorAdhesiveReport, subfloorAdhesiveReviews } from "./subfloorAdhesive";
 import { subfloorFasteningReport, subfloorFasteningReviews } from "./subfloorFastening";
-import { subfloorJoistReport, subfloorJoistReviews } from "./subfloorJoists";
+import { subfloorHangerLoadChecks, subfloorJoistReport, subfloorJoistReviews } from "./subfloorJoists";
+import { continuousJoistSource, floorJoistLoadSource } from "./floorJoistLoads";
+import { floorJoistDesignLines, floorJoistDesignSource, reviewFloorJoistDesigns } from "./floorJoistDesign";
+import { bearingPartitionScope, bearingPartitionSource, floorBearingPartitionLines, floorBearingPartitionReviews } from "./floorBearingPartitions";
+import { floorJoistCutSource, joistCutHold, joistCutStatusLabel } from "./floorJoistCuts";
+import { floorOpeningCheckId, floorOpeningGuideLines, floorOpeningHold, floorOpeningHoldIds, floorOpeningReviews, floorOpeningSource, floorOpeningStatus } from "./floorOpeningFraming";
+import { floorJoistSeatConflicts, floorJoistSeatReviewLines, floorJoistSeatSource, reviewFloorJoistSeats } from "./floorJoistSeatChecks";
+import { floorJoistUpliftLines } from "./floorJoistUplift";
+import { floorJoistRestraintChecks, floorJoistRestraintLine, floorJoistRestraintSource } from "./floorJoistRestraint";
+import { floorJoistCutGuideLines, floorJoistCutReviews, floorJoistRestraintGuideLines, floorLoadPathLines, floorPostConnectionGuideLines, floorReviewPanels } from "./floorLoadPaths";
+import { deckLedgerLines, reviewDeckLedger } from "./deckLedgerChecks";
+import { detachedInteriorLedgerEvidence, interiorLedgerLines, reviewInteriorLedger } from "./interiorLedgerChecks";
+import { deckLateralLines, reviewDeckLateral } from "./deckLateralChecks";
+import { deckGuardGuideLines, deckGuardLines, deckGuardMemberIds, reviewDeckGuard } from "./deckGuardChecks";
+import { guardBayGuideLines, guardBayMemberIds, guardBayReviewLines, reviewGuardBay } from "./deckGuardBayReview";
+import { reviewDeckStair, stairGuideLines, stairKey, stairMemberIds, stairReviewLines } from "./deckStairChecks";
+import { reviewStairLanding, stairLandingGuideLines, stairLandingKey, stairLandingMemberIds, stairLandingReviewLines } from "./deckStairLandingChecks";
+import { floorFootingPressureSource, floorFootingReviewLines, floorFootingSource, reviewFloorFooting } from "./floorFootingChecks";
+import { floorFootingConcreteLines, floorFootingConcreteSource, reviewFloorFootingConcrete } from "./floorFootingConcrete";
+import { floorConcreteBaseGravityLines, reviewFloorConcreteBaseGravity } from "./floorConcreteBaseGravity";
+import { floorFoundationUpliftLines, reviewFloorFoundationUplift } from "./floorFoundationUplift";
+import { floorFoundationSoilCases, floorFoundationSoilLines, floorFoundationSoilSource } from "./floorFoundationSoil";
+import { lateralFootingStrengthLines, lateralFootingStrengthReviews } from "./lateralFootingStrength";
+import { floorPostConnectionLines, floorPostConnectionSource } from "./floorPostConnections";
+import { floorPostLateralLines, floorPostLateralReviews, floorPostLateralSource } from "./floorPostLateral";
+import { floorBeamBracingLines, floorBeamBracingSource, reviewFloorBeamBracing } from "./floorBeamBracing";
+import { beamDiagonalSource, beamDiagonalTensionSource } from "./floorBeamDiagonals";
+import { braceBoltLayoutSource } from "./braceBoltLayout";
+import { boltGroupActionSource, usesBoltGroupAction } from "./boltGroupAction";
+import { boltYieldSource, usesBoltYield } from "./boltYield";
+import { steelTensionPlateSource, usesSteelTensionPlate } from "./steelTensionPlate";
+import { reviewUpperPostRestraint, upperPostRestraintLines } from "./floorUpperPostRestraint";
+import { floorPostMomentPatternSource } from "./floorPostMomentPattern";
+import { floorPostCapSource } from "./floorPostCaps";
+import { floorPostBaseSource } from "./floorPostBases";
+import { aba44Standoff, cpt44Standoff, concretePostBaseForMaterial, concretePostBaseForModel } from "./concretePostBaseReference";
+import { cpt44AnchorageRevision, cpt44AnchorageSource } from "./cpt44Anchorage";
+import { floorPostReviewLines, floorPostSource } from "./floorPostChecks";
+import { floorPostUpliftLines, floorUpliftAnalysis } from "./floorPostUplift";
+import { receiverSeatReaction } from "./floorBeamAnalysis";
+import { floorBeamRollLines, reviewFloorBeamRoll } from "./floorBeamRoll";
+import { floorRollBackingLines, floorRollBackingReviews } from "./floorRollBacking";
+import { floorPostEccentricSource } from "./floorPostEccentric";
+import { floorSeatDesignSource, floorSeatReviewLines, reviewFloorSeats } from "./floorSeatChecks";
+import { floorBeamDeflectionSource, floorBeamDesignSource, floorBeamReviewLines, reviewFloorBeam } from "./floorBeamChecks";
+import { floorReceiverBearingSource, floorReceiverLoadReviews, floorReceiverLoadSummary, floorReceiverSupportLines } from "./floorReceiverLoads";
 import { floorJoistReference } from "./floorJoistReference";
 import { subfloorAdhesive, subfloorJointReference, subfloorNails, subfloorReference } from "./subfloorReference";
 import { bottomPlateSealGuide, bottomPlateSealReviews } from "./bottomPlateSeal";
@@ -35,7 +89,7 @@ import { beamSource, reviewShelfSag, shelfSagGuideLines, shelfSagScope, shelfSag
 import { reviewFittedShelfDividers, shelfDividerGuideLines, shelfDividerReference } from "./shelfDivider";
 import { homeDepotShoppingList } from "./handoff";
 import { stockCutSequences } from "./stockCutSequence";
-import { drywallInstallation, drywallJointTape, drywallScrews, drywallSpecification, isDrywall } from "./drywallReference";
+import { drywallInstallation, drywallJointTape, drywallScrews, drywallSpecification, drywallStock, isDrywall } from "./drywallReference";
 import { drywallJointTapeReport } from "./wallDrywallJoints";
 import { drywallScrewReport } from "./wallDrywallScrews";
 import { reviewSunliteMounts, sunliteMountLines, sunliteMountScope } from "./sunliteMounts";
@@ -84,11 +138,26 @@ import { cutInstructions, cutInstructionsText } from "./cutInstructions";
 import { stockPreparationByStep, stepStockMarkdown } from "./stepStockPreparation";
 import { stockCutSequenceMarkdown } from "./stockCutSequence";
 import { reviewWoodSupport, woodSupportGuideLines, woodSupportScope } from "./woodSupport";
+import { bearingTransferScope, bearingTransferSource, gravityBearingFindingId, gravityBearingGuideLines, gravityBearingScope, gravityBearingSource, reviewGravityBearingCases } from "./gravityBearing";
+import { bearingUpliftScope } from "./bearingUplift";
+import { twoSeatBearingScope, twoSeatBearingSource } from "./twoSeatBearing";
+import { bearingMemberScope, bearingMemberSource } from "./bearingMemberDesign";
+import { seatRestraintScope, seatRestraintSource } from "./bearingSeatRestraint";
+import { hasSeatAttachmentScrews } from "./bearingBlockAttachment";
+import { elasticFastenerGroupScope, elasticFastenerGroupSource } from "./elasticFastenerGroup";
+import { beamLateralStabilityScope, beamLateralStabilitySource } from "./beamLateralStability";
+import { woodBearingPressureScope, woodBearingPressureSource } from "./woodBearingPressure";
 import { bearingConnectionGuideLines, bearingConnections, bearingConnectionScope, fittedSupportBlockJoints } from "./bearingConnections";
 import { purchaseCount } from "./purchaseUnits";
 import { freshStoreCheck } from "./storeSnapshotTime";
 import { suppliesMarkdown, supplyRows, formatSupplyContent } from "./supplies";
 import { codeRowLabels, projectCodeMarkdown, reviewProjectCode } from "./projectCode";
+import { partitionFramingMarkdown, partitionNailingCheckId, partitionNailingStale, reviewPartitions } from "./partitionFraming";
+import { fitPartitionFloorNails, partitionFloorFasteningId, partitionFloorStale } from "./partitionFloorFastening";
+import { partitionBackingEnds, partitionBackingFindingId } from "./partitionFloorBacking";
+import { backingNailFindingId, savedBackingNails } from "./partitionBackingNails";
+import { backingBlockLoadId, backingBlockLoadLines, backingBlockLoadStale, savedBackingBlockLoad } from "./partitionBackingLoads";
+import { backingTransferId, backingTransferLines, backingTransferReviews } from "./partitionBackingTransfer";
 import { reviewWaterPressure, waterPressureGuideStep, waterPressureObservations } from "./waterPressure";
 import { longSupportSpan, waterSupportGuideLines, waterSupportNetwork, waterSupportSpanLine } from "./waterSupportNetwork";
 import { waterSupportReference } from "./waterSupportReference";
@@ -96,6 +165,7 @@ import { reviewWaterRun, waterRunGuide } from "./wallWater";
 import { reviewWaterFitting, waterFittingGuide } from "./waterFittings";
 import { reviewWaterStop, waterStopGuide } from "./waterStops";
 import { waterStop } from "./waterStopReference";
+import { plumbingGuideLines, plumbingQuantities, reviewPlumbingFixture } from "./plumbingRoughIn";
 import { reviewSinkDrain, sinkDrainCodeRows, sinkDrainGuide } from "./sinkDrain";
 import { sinkTrap, sinkDrainReferences } from "./sinkDrainReference";
 import { maxFittingInstructions, maxInsertionChart, waterFittingProducts } from "./waterFittingReference";
@@ -107,6 +177,7 @@ import { saunaVentilationMarkdown, saunaVentilationReview, saunaVentOpeningsRevi
 import { liningBackingText, saunaLiningBacking, saunaLiningGuideLines, saunaLiningScope, saunaLiningSources, saunaLiningTools } from "./saunaLiningBacking";
 import { motionReviewLines, projectMotionReviews } from "./mechanismMotion";
 import { projectLidTravelChecks } from "./lidTravelFindings";
+import { binShelfFindings, binShelfGuideLines } from "./binShelving";
 import { accuride3732 } from "./drawerSlideReference";
 import { reviewDrawerSlideMount } from "./drawerSlideMounts";
 import { reviewDrawerSlide } from "./drawerSlides";
@@ -148,6 +219,7 @@ import { valleyFieldGuide, valleyScope, weatherWatch } from "./roofValleyReferen
 import { floorRegisterGuideLines, floorRegisterReviews } from "./floorRegister";
 import { openingCutoutGuideLines, openingCutoutInstructions, openingCutoutReference, openingCutoutTitle } from "./openingCutouts";
 import { floorRegisterBoot, floorRegisterScope } from "./floorRegisterReference";
+import { hvacGuideLines, hvacLayoutScope, hvacMaterialRows, reviewHvacLayout } from "./hvacLayout";
 import { roundDuctGuideLines, roundDuctTakeoff } from "./roundDuct";
 import { roundDuctElbowGuideLines, roundDuctElbowReviews } from "./roundDuctElbow";
 import { reviewRoundDuctSeal, roundDuctSealGuidance } from "./roundDuctSeal";
@@ -171,10 +243,12 @@ import { restraintReviews } from "./restraints";
 import { restraintPurchaseSummary } from "./restraintPurchases";
 import { restraintGuideMarkdown } from "./restraintGuide";
 import { projectNotesMarkdown } from "./projectNotes";
+import { homeDepotReferencesMarkdown } from "./homeDepotReferences";
 import { fastenerReviews } from "./fastenings";
 import { fastenerPurchaseSummary } from "./fastenerPurchases";
 import { driverAccessOrderName, reviewDriverAccess, type DriverAccessLocation } from "./fastenerAccess";
 import { fastenerGuideMarkdown } from "./fastenerGuide";
+import { reviewSdwsStrength, sdwsStrengthFindingId, sdwsStrengthMemberIds, sdwsStrengthReport } from "./sdwsStrength";
 import { hingePurchaseAllocations, lidHingeReviews } from "./hinges";
 import { hingePurchaseSummary } from "./hingePurchases";
 import { hingeGuideMarkdown } from "./hingeGuide";
@@ -403,10 +477,12 @@ export type BomRow = {
   verified: boolean;
 };
 export function usableInventory(p: Project, id: MaterialId, now = Date.now()) {
+  const reviewedSheet = drywallStock.find((stock) => stock.id === id);
   return p.inventory
     .filter(
       (i) =>
         i.material === id &&
+        (!reviewedSheet || i.internetNumber === reviewedSheet.internet) &&
         (i.retailer ?? "home-depot") === (p.retailer ?? "home-depot") &&
         i.zip === p.zip &&
         !!p.store &&
@@ -670,6 +746,13 @@ export function projectPricingCoverage(
     if (pending) unresolvedQuantities.push({ description: "Hinge mounting/source measurements remain unresolved; the subtotal is not a complete installation takeoff", count: pending, unit: "hinge plans" });
     if (comparison.shortfallHinges) unresolvedQuantities.push({ description: "Allocated physical hinge sources need manual purchase selections; retained segments are not extra purchase units", count: comparison.shortfallHinges, unit: "whole hinges" });
   }
+  if (project.paintPlans?.length) {
+    const reviews = paintReviews(project);
+    const estimated = paintPurchaseSummary(reviews).reduce((sum, { containers }) => sum + containers, 0);
+    const held = reviews.filter(({ issue }) => issue).length;
+    if (estimated) unresolvedQuantities.push({ description: "Paint estimates have no price in this subtotal", count: estimated, unit: "containers" });
+    if (held) unresolvedQuantities.push({ description: "Paint quantities need review", count: held, unit: "paint areas" });
+  }
   return pricingCoverage({
     materials: materialRows.map((row) => ({
       id: row.id,
@@ -698,8 +781,10 @@ export type Finding = {
   severity: "error" | "warning" | "info";
   title: string;
   detail: string;
+  affectedCount?: number;
   pieceId?: string;
   pieceIds?: string[];
+  hvacRecordId?: string;
   attachmentPlanId?: string;
   restraintPlanId?: string;
   fastenerPlanId?: string;
@@ -708,7 +793,9 @@ export type Finding = {
   openingFlashingSillId?: string;
   braceSectionId?: string;
   cabinetBackingPlanId?: string;
+  paintPlanId?: string;
   installationRouteId?: string;
+  roughInFocus?: RoughInFocus;
   drawerBalanceSectionId?: string;
   countertopSealId?: string;
   pipeAirSealId?: string;
@@ -723,7 +810,7 @@ export type Finding = {
     labelPoint: V3;
     tone?: "reference";
   };
-  connectionScope?: {memberIds:string[];title:string;ownerId?:string;stageKey?:string;roofEntryId?:string;baseEntryId?:string};
+  connectionScope?: {memberIds:string[];title:string;ownerId?:string;stageKey?:string;roofEntryId?:string;baseEntryId?:string;focusPair?:[string,string]};
 };
 export function driverAccessFindings(project: Project, reviews?: ReturnType<typeof fastenerReviews>): Finding[] {
   if (!project.fastenerPlans.some(({ driverAccess }) => driverAccess)) return [];
@@ -743,7 +830,59 @@ export function driverAccessFindings(project: Project, reviews?: ReturnType<type
   });
 }
 export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Finding[] {
-  const findings: Finding[] = [];
+  const findings: Finding[] = binShelfFindings(p, woodSupport);
+  for (const { plan, issue } of paintReviews(p)) if (issue)
+    findings.push({ id: `paint-${plan.id}`, severity: "warning", title: `Review paint plan · ${plan.name}`, detail: issue, paintPlanId: plan.id });
+  const partitions = reviewPartitions(p);
+  const currentNailing = new Set(partitions.filter(({ nailing }) => nailing === "current").map(({ section }) => section.id));
+  const floorNailing = new Map(partitions.flatMap((review) => {
+    const saved = review.section.partitionFloorFastening;
+    return saved ? [[review.section.id, fitPartitionFloorNails(p, review, saved.input)] as const] : [];
+  }));
+  for (const { id, name, pieceIds, partitionNailing, partitionFloorFastening } of p.sections) {
+    if (partitionNailing && !currentNailing.has(id)) findings.push({ id: partitionNailingCheckId(id), severity: "warning",
+      title: `${name} · Recheck stud-to-plate fastening`, detail: partitionNailingStale, pieceIds });
+    const fit = floorNailing.get(id);
+    if (partitionFloorFastening && fit?.signature !== partitionFloorFastening.signature) findings.push({
+      id: partitionFloorFasteningId(id), severity: "warning", title: `${name} · Recheck bottom plate fastening`,
+      detail: fit?.blockedByBacking ? fit.detail : partitionFloorStale, pieceIds,
+    });
+  }
+  for (const section of p.sections.filter(({ partitionFloorBacking }) => partitionFloorBacking?.length)) {
+    for (const { blockId, joistIds, current, detail } of partitionBackingEnds(p, section)) if (!current) findings.push({
+      id: partitionBackingFindingId(blockId), severity: "warning", title: "Recheck floor backing end connections",
+      detail, pieceIds: [blockId, ...joistIds],
+    });
+    for (const record of section.partitionFloorBacking ?? []) {
+      const load = savedBackingBlockLoad(p, record);
+      if (load && (!load.current || load.result.exceeded)) findings.push({ id: backingBlockLoadId(record.blockId), severity: "warning",
+        title: "Review floor backing block loads", pieceIds: [record.blockId, ...record.joistIds],
+        detail: load.current ? backingBlockLoadLines(p, load.input, load.result).join(" ") : backingBlockLoadStale });
+      for (const { joistId } of record.endNails ?? []) {
+        const saved = savedBackingNails(p, record, joistId);
+        if (!saved || saved.current && saved.load.state === "within") continue;
+        findings.push({ id: backingNailFindingId(record.blockId, joistId), severity: "warning",
+          title: "Review backing end nail comparison", pieceIds: [record.blockId, joistId],
+          detail: saved.current ? saved.load.detail : ["Recheck the saved nail layout and load comparison.", ...saved.fit.issues].join(" ") });
+      }
+    }
+  }
+  for (const transfer of backingTransferReviews(p)) {
+    if (transfer.status === "review" || transfer.status === "exceeded") findings.push({
+      id: backingTransferId(transfer.blockId), severity: "warning", title: "Review backing load transfer to the floor",
+      detail: backingTransferLines(p, transfer).join(" "), pieceId: transfer.blockId, pieceIds: [transfer.blockId, ...transfer.joistIds],
+    });
+  }
+  for (const { section, issue, code, joints } of partitions) {
+    if (!issue && code.state !== "discrepancy") continue;
+    const first = joints.find(({ state }) => state !== "full-contact");
+    findings.push({
+      id: `partition-framing-${section.id}`, severity: "warning",
+      title: `${section.name} · Review partition framing`,
+      detail: issue ?? code.detail,
+      pieceIds: first ? [first.studId, first.plateId] : section.pieceIds,
+    });
+  }
   for (const { plan, issue, fastening } of cabinetBackingReviews(p)) {
     if (issue) findings.push({ id: `cabinet-backing-${plan.id}`, title: "Wall cabinet backing needs review",
       severity: "warning", detail: issue, pieceIds: [...new Set(plan.receivers)], cabinetBackingPlanId: plan.id });
@@ -812,6 +951,14 @@ export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Findin
       severity: "warning", detail: issue, pieceId: plan.input.panelId,
     });
   }
+  for (const { id, severity, title, detail, partIds, routeKeys } of reviewRoughIn(projectRoughInRecords(p))) {
+    if (severity === "info" || routeKeys.length === 1 && !routeKeys[0].startsWith("electrical:")) continue;
+    findings.push({
+      id: `rough-in-${id}`, title, detail, severity: "warning",
+      pieceId: partIds?.find((partId) => p.pieces.some(({ id, offcut }) => id === partId && !offcut)),
+      roughInFocus: { routeKeys, findingId: id },
+    });
+  }
   const roundDuctReview = roundDuctTakeoff(p);
   for (const { id, input, issues } of roundDuctReview.reviews) {
     if (issues.length) findings.push({
@@ -821,6 +968,10 @@ export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Findin
     if (cutIssue) findings.push({
       id: `round-duct-mates-${id}`, title: `Review duct mating ends · ${input.name}`, severity: "warning", detail: cutIssue,
     });
+  }
+  for (const { id, detail, recordIds, partIds } of reviewHvacLayout(p, roundDuctReview).findings) {
+    findings.push({ id, detail, severity: "warning", title: "Review HVAC duct layout",
+      hvacRecordId: recordIds[0], pieceId: partIds[0], pieceIds: partIds });
   }
   for (const [id, detail] of roundDuctReview.stale) {
     const label = p.roundDuctOffcuts?.find((offcut) => offcut.id === id)?.label;
@@ -1016,17 +1167,265 @@ export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Findin
       ...(p.pieces.some(({ id }) => id === panelId) && { pieceId: panelId }),
     });
   }
-  for (const review of subfloorJoistReviews(p)) {
-    const { panelId, rows, problem, referenceProblem } = review;
-    const issue = problem ?? referenceProblem;
+  const joistReviews = subfloorJoistReviews(p, woodSupport);
+  for (const wall of floorBearingPartitionReviews(p)) {
+    if (wall.status === "ready" && !wall.serviceBlocking?.some(({ within }) => !within) &&
+      wall.crossings.every(({ offsetIn, depth }) => offsetIn !== undefined && offsetIn <= depth + 0.00001)) continue;
+    findings.push({ id: `floor-bearing-partition-${wall.sectionId}`, severity: "warning", title: `Review bearing wall floor support · ${wall.title}`,
+      detail: floorBearingPartitionLines(p, wall).join(" "), pieceIds: [...(p.sections.find(({ id }) => id === wall.sectionId)?.pieceIds ?? []), ...wall.joistIds] });
+  }
+  const joistSeatConflicts = floorJoistSeatConflicts(joistReviews);
+  for (const review of joistReviews) {
+    const { panelId, rows, problem, referenceProblem, referenceLoadIssue, loadProblem, receivingPaths } = review;
+    const issue = problem ?? referenceProblem ?? referenceLoadIssue ?? loadProblem;
     if (issue) findings.push({ id: `subfloor-joists-${panelId}`, severity: "warning",
       title: "Review joist bearing and span", detail: issue,
       ...(p.pieces.some(({ id }) => id === panelId) && { pieceId: panelId }) });
-    for (const { id, ends, issue } of rows) {
-      const detail = [...ends.flatMap(({ label, issue }) => issue ? [`${label}. ${issue}`] : []), issue].filter(Boolean).join(" ");
+    for (const { id, ends, issue, loadIssue } of rows) {
+      const detail = [...ends.flatMap(({ label, issue }) => issue ? [`${label}. ${issue}`] : []), issue, loadIssue].filter(Boolean).join(" ");
       if (detail) findings.push({ id: `subfloor-joist-${panelId}-${id}`, severity: "warning",
         title: `Review joist ${partLabel(p, id)}`, detail, pieceId: id });
     }
+    for (const [id, path] of receivingPaths) if (!path) findings.push({
+      id: `subfloor-load-support-${panelId}-${id}`, severity: "warning",
+      title: `Review receiving support ${partLabel(p, id)}`, pieceId: id,
+      detail: "An estimated joist reaction reaches this member. Trace its actual supports below to verify where that force goes.",
+    });
+    for (const seat of reviewFloorJoistSeats(p, review, joistSeatConflicts)) {
+      if (!seat.evidence || seat.state === "within" || seat.state === "missing") continue;
+      findings.push({
+        id: `subfloor-joist-seat-${panelId}/${seat.key}`, severity: "warning", pieceIds: [seat.joistId, seat.supportId],
+        title: `${seat.state === "exceeded" ? "Joist bearing limit exceeded" : "Review saved joist bearing limits"} · ${seat.title}`,
+        detail: floorJoistSeatReviewLines(seat).slice(1).join(" "),
+      });
+    }
+    for (const tie of rows.flatMap(({ uplift }) => uplift ?? [])) if (tie.state !== "within") {
+      findings.push({ id: `subfloor-joist-uplift-${panelId}/${tie.key}`, severity: "warning", pieceIds: [tie.joistId, tie.supportId],
+        title: `Joist uplift · ${tie.title}`, detail: floorJoistUpliftLines(tie).join(" ") });
+    }
+    if (p.floorJoistDesignEvidence?.length) for (const design of reviewFloorJoistDesigns(p, review, joistSeatConflicts)) {
+      if (!design.evidence || design.status === "within") continue;
+      findings.push({ id: `floor-joist-design-${panelId}/${design.joistId}`, severity: "warning", pieceId: design.joistId,
+        title: design.status === "exceeded" ? `Joist design limit exceeded · ${partLabel(p, design.joistId)}` : `Review ${design.title}`,
+        detail: floorJoistDesignLines(design).join(" ") });
+    }
+    for (const check of subfloorHangerLoadChecks(review)) if (check.state === "exceeded") {
+      const { joistId, rimId, model, force, detail, sectionId } = check;
+      const title = `Hanger allowance exceeded · ${partLabel(p, joistId)} to ${partLabel(p, rimId)}`;
+      findings.push({ id: `subfloor-hanger-capacity-${panelId}-${joistId}-${rimId}`, severity: "warning",
+        title, detail: `${model} receives ${Number(force.toFixed(2))} lbf. ${detail}`, pieceIds: [joistId, rimId],
+        connectionScope: { ownerId: sectionId, memberIds: [joistId, rimId], title, focusPair: [joistId, rimId] },
+      });
+    }
+  }
+  for (const { id, state, details } of floorJoistCutReviews(p, undefined, undefined, woodSupport)) {
+    if (state === "within") continue;
+    findings.push({ id: `floor-joist-cut-${id}`, severity: "warning", pieceId: id,
+      title: `${joistCutStatusLabel[state]} · ${partLabel(p, id)}`, detail: details.join(" ") });
+  }
+  const openings = floorOpeningReviews(p);
+  for (const { id, state, title, panelId, memberIds, checks } of openings) {
+    if (state === "bay") continue;
+    findings.push({
+      id: floorOpeningCheckId(id), severity: "warning", pieceId: panelId, pieceIds: memberIds,
+      title: `${state === "layout" ? "Verify opening loads" : floorOpeningStatus[state]} · ${title}`,
+      detail: state === "layout" ? "The frame geometry matches. Verify actual reactions, supports and capacities before cutting."
+        : checks.filter(({ state }) => state !== "matched").map(({ label, detail }) => `${label}. ${detail}`).join(" "),
+    });
+  }
+  if (p.floorJoistRestraintEvidence?.length) {
+    const restraints = floorJoistRestraintChecks(p, subfloorJoistReviews(p, woodSupport, floorReviewPanels(p)));
+    const reported = new Set<string>();
+    for (const [panelId, rows] of restraints) for (const row of rows) {
+      if (!row.evidence || row.state !== "stale" || reported.has(row.key)) continue;
+      reported.add(row.key);
+      findings.push({ id: `floor-joist-restraint-${panelId}/${row.key}`, severity: "warning", pieceId: row.joistId,
+        title: `Review saved joist restraint · ${row.title}`, detail: floorJoistRestraintLine(row) });
+    }
+  }
+  for (const guard of p.deckGuardEvidence ?? []) {
+    const { postId } = guard;
+    const review = reviewDeckGuard(p, postId);
+    if (review.status !== "within") findings.push({ id: `deck-guard-${postId}`, severity: "warning", pieceId: postId,
+      pieceIds: deckGuardMemberIds(postId, guard), title: `Review deck guard attachment · ${partLabel(p, postId)}`,
+      detail: deckGuardLines(p, review).join(" ") });
+  }
+  for (const bay of p.deckGuardBays ?? []) {
+    const review = reviewGuardBay(p, bay.topId);
+    if (review.status !== "within") findings.push({ id: `deck-guard-bay-${bay.topId}`, severity: "warning", pieceId: bay.topId,
+      pieceIds: guardBayMemberIds(bay), title: `Review guard bay · ${partLabel(p, bay.topId)}`,
+      detail: guardBayReviewLines(review).join(" ") });
+  }
+  for (const flight of p.deckStairFlights ?? []) {
+    const review = reviewDeckStair(p, flight.upperId, flight.lowerId);
+    if (review.status !== "within") findings.push({ id: `deck-stair-${stairKey(flight.upperId, flight.lowerId)}`, severity: "warning", pieceId: flight.upperId,
+      pieceIds: [...new Set([...stairMemberIds(flight), ...review.result?.obstructions.map(({ pieceId }) => pieceId) ?? []])],
+      title: `Review deck stair · ${partLabel(p, flight.lowerId)} to ${partLabel(p, flight.upperId)}`, detail: stairReviewLines(review).join(" ") });
+  }
+  for (const landing of p.deckStairLandings ?? []) {
+    const review = reviewStairLanding(p, landing.upperId, landing.landingId, landing.lowerId);
+    if (review.status !== "within") findings.push({ id: `deck-stair-landing-${stairLandingKey(landing.upperId, landing.landingId, landing.lowerId)}`,
+      severity: "warning", pieceId: landing.landingId, pieceIds: stairLandingMemberIds(landing),
+      title: `Review intermediate stair landing · ${partLabel(p, landing.landingId)}`, detail: stairLandingReviewLines(review).join(" ") });
+  }
+  const floorReceivers = floorReceiverLoadReviews(p, joistReviews, woodSupport, openings);
+  const { posts: floorPosts, postConnections, postUplift, restrainedBeams } = floorUpliftAnalysis(p, floorReceivers, woodSupport);
+  const rolls = new Map(floorReceivers.map((receiver) => [receiver.id, reviewFloorBeamRoll(p, receiver, restrainedBeams.has(receiver.id))]));
+  for (const backing of floorRollBackingReviews(p, floorReceivers, rolls)) if (backing.status !== "within") findings.push({
+    id: `floor-roll-backing-${backing.id}`, severity: "warning", pieceId: backing.backingId,
+    pieceIds: [backing.backingId, ...backing.sourceIds], title: backing.status === "exceeded"
+      ? `Roll backing limit exceeded · ${partLabel(p, backing.backingId)}` : `Review roll backing · ${partLabel(p, backing.backingId)}`,
+    detail: floorRollBackingLines(p, backing).join(" "),
+  });
+  for (const review of floorReceivers) {
+    const { id, pieceId, solution, conflicts } = review;
+    const ledger = p.deckLedgerEvidence?.some(({ ledgerId }) => ledgerId === pieceId) ? reviewDeckLedger(p, review) : undefined;
+    if (ledger?.status === "within" || p.deckLateralEvidence?.some(({ ledgerId }) => ledgerId === pieceId)) {
+      const lateral = reviewDeckLateral(p, review);
+      if (lateral.status !== "within") findings.push({ id: `floor-receiver-lateral-${id}`, severity: "warning", pieceId,
+        title: `Review deck lateral ties · ${partLabel(p, pieceId)}`, detail: deckLateralLines(p, lateral).join(" ") });
+    }
+    if (ledger) {
+      if (ledger.status !== "within") findings.push({ id: `floor-receiver-ledger-${id}`, severity: "warning", pieceId,
+        title: `Review deck ledger · ${partLabel(p, pieceId)}`, detail: deckLedgerLines(p, ledger).join(" ") });
+      continue;
+    }
+    const interiorLedger = reviewInteriorLedger(p, review);
+    if (interiorLedger) {
+      if (interiorLedger.status !== "within") findings.push({ id: `floor-receiver-interior-ledger-${id}`, severity: "warning", pieceId,
+        title: interiorLedger.status === "exceeded" ? `Interior ledger limit exceeded · ${partLabel(p, pieceId)}` : `Review interior ledger · ${partLabel(p, pieceId)}`,
+        detail: interiorLedgerLines(p, interiorLedger).join(" ") });
+      continue;
+    }
+    const restrained = restrainedBeams.has(id);
+    const beam = reviewFloorBeam(p, review, restrained);
+    const roll = rolls.get(id);
+    if (roll && roll.status !== "within") findings.push({ id: `floor-receiver-roll-${id}`, severity: "warning", pieceId,
+      ...(roll.blockIds.length && { pieceIds: [pieceId, ...roll.blockIds] }),
+      title: roll.status === "exceeded" ? `Beam roll limit exceeded · ${partLabel(p, pieceId)}` : `Review beam roll · ${partLabel(p, pieceId)}`,
+      detail: floorBeamRollLines(p, roll).join(" ") });
+    if (roll?.status === "within" && roll.backingUnresolved.length) findings.push({
+      id: `floor-receiver-roll-${id}`, severity: "warning", pieceId, pieceIds: [pieceId, ...roll.blockIds],
+      title: `Review blocking destinations · ${partLabel(p, pieceId)}`,
+      detail: roll.backingUnresolved.map(({ blockId, reason }) => `${partLabel(p, blockId)} · ${reason}`).join(" "),
+    });
+    const concern = solution?.supports.some((seat, index) => {
+      const { force, minimumForce } = beam.effects ? receiverSeatReaction(beam.effects, index) : seat;
+      return seat.short || !seat.grounded || (!restrained && (minimumForce ?? force) < -0.00001);
+    });
+    if (beam.state === "exceeded" || beam.state === "stale" || (beam.state === "unavailable" && beam.evidence)) findings.push({
+      id: `floor-receiver-beam-${id}`, severity: "warning", pieceId,
+      title: beam.state === "exceeded" ? `Beam limit exceeded · ${partLabel(p, pieceId)}`
+        : `Review saved beam design values · ${partLabel(p, pieceId)}`,
+      detail: floorBeamReviewLines(beam).join(" "),
+    });
+    for (const seat of reviewFloorSeats(p, review, beam, restrained)) {
+      if (seat.state === "exceeded" || seat.state === "stale" || (seat.state === "unavailable" && seat.evidence)) findings.push({
+        id: `floor-receiver-seat-${id}/${seat.supportId}`, severity: "warning", pieceIds: [pieceId, seat.supportId],
+        title: seat.state === "exceeded" ? `Wood bearing limit exceeded · ${partLabel(p, pieceId)} on ${partLabel(p, seat.supportId)}`
+          : `Review saved wood bearing limits · ${partLabel(p, pieceId)} on ${partLabel(p, seat.supportId)}`,
+        detail: floorSeatReviewLines(seat).join(" "),
+      });
+    }
+    if (conflicts.length || concern || review.heldJoistIds?.length || (review.openingIds?.length && review.problem)) findings.push({
+      id: `floor-receiver-load-${id}`, severity: "warning", pieceId,
+      title: `Review receiving member ${partLabel(p, pieceId)}`,
+      detail: [floorReceiverLoadSummary(p, review), ...floorReceiverSupportLines(p, review, restrained)].join(" "),
+    });
+  }
+  for (const [index, { ledgerId }] of detachedInteriorLedgerEvidence(p, floorReceivers).entries())
+    findings.push({ id: `interior-ledger-detached-${ledgerId}/${index}`, severity: "warning", pieceId: ledgerId,
+      title: `Review saved interior ledger case · ${partLabel(p, ledgerId)}`,
+      detail: "The recorded case no longer transfers joist reactions to this ledger. Reconfirm the floor load path." });
+  const postCases = new Map(floorPosts.map((post) => [post.postId, post]));
+  for (const [postId, review] of postUplift) {
+    if (review.status === "within") continue;
+    findings.push({ id: `floor-post-connection-${postCases.get(postId)!.id}/tension`, severity: "warning", pieceId: postId,
+      title: review.status === "exceeded" ? `Post tension limit exceeded · ${partLabel(p, postId)}` : `Review post uplift path · ${partLabel(p, postId)}`,
+      detail: floorPostUpliftLines(review).join(" ") });
+  }
+  for (const [postId, rows] of postConnections) for (const row of rows) {
+    const post = postCases.get(postId);
+    const standoff = row.jointKey === "base" && p.pieces.some(({ id, material }) => id === row.otherId && concretePostBaseForMaterial(material));
+    if ((row.evidence || row.uplift > 0.00001 || standoff) && row.status !== "within") findings.push({
+      id: `floor-post-connection-${post?.id ?? `${postId}-saved`}/${row.jointKey}`, severity: "warning", pieceId: postId,
+      title: row.status === "exceeded" ? `Post connection limit exceeded · ${row.title}` : `Review post connection · ${row.title}`,
+      detail: floorPostConnectionLines(row).slice(1).join(" "),
+    });
+    if (row.jointKey !== "base" || !post) continue;
+    const members = floorPostLateralReviews(p, post, row);
+    const openMember = members.filter(({ status }) => status !== "within");
+    if (openMember.length) findings.push({ id: `floor-post-connection-${post.id}/lateral-post`, severity: "warning", pieceId: postId,
+      title: openMember.some(({ status }) => status === "exceeded") ? `Lateral post strength limit exceeded · ${partLabel(p, postId)}`
+        : `Review post compression and bending for lateral loads · ${partLabel(p, postId)}`,
+      detail: openMember.map((member) => [member.name, ...floorPostLateralLines(member)].join(" · ")).join(" "),
+    });
+    const upperCases = members.map((member) => ({ member, upper: reviewUpperPostRestraint(p, post, member, rows) }));
+    const openUpper = upperCases.flatMap(({ upper }) => upper && upper.status !== "within" ? [upper] : []);
+    if (openUpper.length) findings.push({ id: `floor-post-connection-${post.id}/upper-post-restraint`, severity: "warning", pieceId: postId,
+      title: openUpper.some(({ status }) => status === "exceeded") ? `Upper restraint limit exceeded · ${partLabel(p, postId)}`
+        : `Review upper post restraint · ${partLabel(p, postId)}`,
+      detail: openUpper.map((review) => [review.name, ...upperPostRestraintLines(p, review)].join(" · ")).join(" "),
+    });
+    const openBracing = upperCases.flatMap(({ member, upper }) => {
+      const review = reviewFloorBeamBracing(p, post, member, upper);
+      return review && review.status !== "within" ? [review] : [];
+    });
+    if (openBracing.length) findings.push({ id: `floor-post-connection-${post.id}/beam-bracing`, severity: "warning", pieceId: postId,
+      title: openBracing.some(({ status }) => status === "exceeded") ? `Beam bracing limit exceeded · ${partLabel(p, postId)}`
+        : `Review receiving beam transfer to bracing · ${partLabel(p, postId)}`,
+      detail: openBracing.map((review) => [review.name, ...floorBeamBracingLines(review)].join(" · ")).join(" "),
+    });
+    const soilCases = floorFoundationSoilCases(p, post, row);
+    const openSoil = soilCases.filter(({ status }) => status !== "within");
+    if (openSoil.length) findings.push({ id: `floor-post-connection-${post.id}/foundation-soil`, severity: "warning", pieceId: postId,
+      title: openSoil.some(({ status }) => status === "exceeded") ? `Lateral soil limit exceeded · ${partLabel(p, postId)}`
+        : `Review foundation lateral response · ${partLabel(p, postId)}`,
+      detail: openSoil.map((soil) => [soil.name, ...floorFoundationSoilLines(soil)].join(" · ")).join(" "),
+    });
+    const openStrength = lateralFootingStrengthReviews(p, post, row, soilCases).filter(({ status }) => status !== "within");
+    if (openStrength.length) findings.push({ id: `floor-post-connection-${post.id}/lateral-footing-strength`, severity: "warning", pieceId: postId,
+      title: openStrength.some(({ status }) => status === "exceeded") ? `Lateral footing strength limit exceeded · ${partLabel(p, postId)}`
+        : `Review lateral footing strength · ${partLabel(p, postId)}`,
+      detail: openStrength.map((concrete) => [concrete.name, ...lateralFootingStrengthLines(concrete)].join(" · ")).join(" "),
+    });
+    const foundation = reviewFloorFoundationUplift(p, row);
+    if ((foundation.evidence || foundation.demand > 0.00001) && foundation.status !== "within") findings.push({
+      id: `floor-post-connection-${post.id}/foundation`, severity: "warning", pieceId: postId,
+      title: foundation.status === "exceeded" ? `Foundation uplift resistance exceeded · ${partLabel(p, postId)}`
+        : `Review foundation uplift · ${partLabel(p, postId)}`,
+      detail: floorFoundationUpliftLines(foundation).join(" "),
+    });
+  }
+  for (const post of floorPosts) {
+    const gravity = reviewFloorConcreteBaseGravity(p, post);
+    if (gravity && gravity.status !== "within") findings.push({
+      id: `floor-post-connection-${post.id}/base-gravity`, severity: "warning", pieceId: post.postId,
+      title: gravity.status === "exceeded" ? `Concrete base compression exceeded · ${partLabel(p, post.postId)}`
+        : `Review concrete base compression · ${partLabel(p, post.postId)}`,
+      detail: floorConcreteBaseGravityLines(gravity).join(" "),
+    });
+    const footing = reviewFloorFooting(p, post);
+    if (footing.evidence) {
+      const concrete = reviewFloorFootingConcrete(p, post, footing);
+      if (concrete.status !== "within") findings.push({ id: `floor-post-connection-${post.id}/footing-concrete`, severity: "warning", pieceId: post.postId,
+        title: concrete.status === "exceeded" ? `Concrete pad limit exceeded · ${partLabel(p, post.postId)}`
+          : `Review concrete pad · ${partLabel(p, post.postId)}`,
+        detail: floorFootingConcreteLines(concrete).join(" "),
+      });
+    }
+    if ((footing.evidence || post.bending) && footing.status !== "within") findings.push({
+      id: `floor-footing-load-${post.id}`, severity: "warning", pieceId: post.postId,
+      title: footing.status === "exceeded" ? `Footing limit exceeded · ${partLabel(p, post.postId)}`
+        : `Review footing demand · ${partLabel(p, post.postId)}`,
+      detail: floorFootingReviewLines(footing).join(" "),
+    });
+    if (post.status === "within" || (post.status === "missing" && !post.bending)) continue;
+    findings.push({ id: `floor-post-load-${post.id}`, severity: "warning", pieceId: post.postId,
+      title: post.status === "exceeded" ? `Post design limit exceeded · ${partLabel(p, post.postId)}`
+        : `Review floor post · ${partLabel(p, post.postId)}`,
+      detail: floorPostReviewLines(p, post).join(" "),
+    });
   }
   for (const { record, title, layout, problem } of bottomPlateSealReviews(p)) {
     const detail = problem || layout?.runs.find(({ problem }) => problem)?.problem;
@@ -1055,6 +1454,10 @@ export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Findin
       id: `sink-drain-${drain.id}`, severity: "warning", title: `Review sink drain · ${drain.name}`, detail,
       ...(p.pieces.some(({ id }) => id === drain.bodyId) && { pieceId: drain.bodyId }),
     });
+  }
+  if (p.plumbingFixture) for (const finding of reviewPlumbingFixture(p, p.plumbingFixture).findings) {
+    const pieceIds = finding.pieceIds?.filter((id) => p.pieces.some((piece) => piece.id === id));
+    findings.push({ ...finding, id: `plumbing-${p.plumbingFixture.id}-${finding.id}`, pieceIds, pieceId: pieceIds?.[0] });
   }
   if (p.waterRuns?.length) {
     const spacing = waterSupportNetwork(p, waterRunsReviewed, waterFittingsReviewed);
@@ -1579,6 +1982,7 @@ export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Findin
       findings.push({
         id: `stock-${row.id}`,
         severity: "error",
+        pieceIds: row.oversizedParts.map(({ id }) => id),
         title: `${row.oversize} ${material(row.id).name} part(s) exceed stock`,
         detail:
           "Resize these parts or specify a larger stock product. They are excluded from the cost estimate.",
@@ -1618,9 +2022,11 @@ export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Findin
       findings.push({
         id: "work-zone",
         severity: "warning",
+        affectedCount: outside.length,
         title: `${outside.length} part(s) extend outside your work zone`,
         detail: `Available space is ${format(zone.width)} wide × ${format(zone.depth)} deep × ${format(zone.height)} high. Move, rotate, or cut the highlighted part to fit.`,
         pieceId: outside[0].id,
+        pieceIds: outside.map(({ id }) => id),
       });
   }
   // Nonwood parts retain a proximity screen. Envelope geometry cannot establish a wood bearing path.
@@ -1659,6 +2065,13 @@ export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Findin
         queue.push(child);
       }
   const floatingWood = [...woodSupport.values()].filter((row) => !row.onFloor && !row.next);
+  for (const { entry, state, lines, supportIds } of reviewGravityBearingCases(p, woodSupport)) {
+    if (state === "inside") continue;
+    findings.push({ id: gravityBearingFindingId(entry), severity: "warning", pieceId: entry.pieceId,
+      pieceIds: [...new Set([entry.pieceId, ...supportIds, ...entry.incoming ?? []])],
+      title: `${partLabel(p, entry.pieceId)} · Review vertical bearing load${entry.caseName ? ` · ${entry.caseName}` : ""}`,
+      detail: lines.join(" ") });
+  }
   const floatingNonwood = nonwood.filter((piece) => !grounded.has(piece.id));
   if (floatingWood.length || floatingNonwood.length) {
     const floating = [...floatingWood.map(({ piece }) => piece), ...floatingNonwood];
@@ -1666,7 +2079,7 @@ export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Findin
     findings.push({
       id: "floating",
       severity: "warning",
-      title: `${floating.length} part(s) need support review`,
+      title: floating.length === 1 ? "Check support for 1 part" : `Check support for ${floating.length} parts`,
       detail: `${names}${floating.length > 3 ? ", and other parts" : ""}. ${
         floatingWood.length ? `${floatingWood.length} wood part(s) lack a retained-face contact path to the floor. ` : ""
       }${
@@ -1723,6 +2136,7 @@ export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Findin
     findings.push({
       id: "collision",
       severity: "warning",
+      affectedCount: collisions,
       title: `${collisions} overlapping part pair(s)`,
       detail:
         "Retained solid parts occupy the same space. Check placement or detail the intended joinery. Face contact is excluded. Round openings use the modeled cut perimeter.",
@@ -2018,6 +2432,12 @@ export function validate(p: Project, woodSupport = reviewWoodSupport(p)): Findin
   }
   const priority = { error: 0, warning: 1, info: 2 };
   for (const review of fastenerReviewCache) {
+    const strength = reviewSdwsStrength(p, review, undefined, fastenerReviewCache);
+    if (strength && strength.state !== "within") findings.push({
+      id: sdwsStrengthFindingId(review.plan.id), severity: "warning",
+      title: `${review.plan.label} · screw strength needs review`, detail: strength.issues.join(" "),
+      pieceId: review.plan.head.pieceId, pieceIds: sdwsStrengthMemberIds(p, review.plan), fastenerPlanId: review.plan.id,
+    });
     if (review.state === "path-reviewed") continue;
     const messages = [...new Set([
       ...review.issues,
@@ -2163,6 +2583,12 @@ export function shoppingCsv(p: Project) {
       String(r.onHandStockUnits),
     ]);
   }
+  for (const { label, quantity, unit } of hvacMaterialRows(p)) {
+    rows.push([
+      label, "", String(Number(quantity.toFixed(4))), unit, "UNPRICED", "UNPRICED", "", "",
+      "MEASURED", "", "", "", "", "", "", "", "HVAC rough-in layout", "measured", "",
+    ]);
+  }
   for (const r of supplyRows(p)) {
     rows.push([
       r.name,
@@ -2193,6 +2619,50 @@ export function shoppingCsv(p: Project) {
         .join(" | "),
       r.inventory && r.total !== null ? "snapshot" : "unknown",
       "",
+    ]);
+  }
+  const paint = paintReviews(p);
+  for (const { label, product, containers, canGallons } of paintPurchaseSummary(paint))
+    rows.push([`${label} · ${product}`, "", String(containers), `${paintNumber.format(canGallons)} gal container`,
+      "UNPRICED", "UNPRICED", p.zip, p.store, "UNVERIFIED", "", "", "", "", "", "", "", "User-entered paint estimate", "unknown", ""]);
+  for (const { plan, issue } of paint) if (issue)
+    rows.push([`Paint plan · ${plan.name}`, "", "", "", "", "", p.zip, p.store, "REVIEW", "", "", "", "", "", "", "", issue, "unknown", ""]);
+  const fastening = fastenerPurchaseSummary(p);
+  for (const item of fastening.products.filter(({ shortfallPacks }) => shortfallPacks > 0)) {
+    const row = Array<string>(rows[0].length).fill("");
+    const offer = item.referenceOffers.find(({ retailer }) => retailer === p.retailer);
+    row[0] = item.productName;
+    row[1] = offer?.productId ?? "";
+    row[2] = String(item.shortfallPacks);
+    row[3] = "pack";
+    row[4] = row[5] = "UNPRICED";
+    row[8] = "PROVISIONAL";
+    row[10] = offer?.url ?? "";
+    row[12] = String(item.plannedScrews);
+    row[13] = String(item.packCount);
+    row[16] = `Suggested additional packs for ${item.plannedScrews} planned screw locations; ${item.selectedPacks} already listed separately.`;
+    rows.push(row);
+  }
+  if (fastening.filledLocations) {
+    const row = Array<string>(rows[0].length).fill("");
+    row[0] = "Compatible wood filler";
+    row[8] = "QUANTITY TO CONFIRM";
+    row[16] = `For ${fastening.filledLocations} recessed screw heads.`;
+    rows.push(row);
+  }
+  for (const { name, quantity, unit, note } of plumbingQuantities(p)) {
+    const row = Array<string>(rows[0].length).fill("");
+    row[0] = name;
+    row[3] = unit;
+    row[8] = "FIELD QUANTITY";
+    row[12] = String(Number(quantity.toFixed(3)));
+    row[16] = note;
+    rows.push(row);
+  }
+  for (const row of electricalMaterialRows(p)) {
+    rows.push([
+      row.name, "", String(Number(row.quantity.toFixed(5))), row.unit, "UNPRICED", "UNPRICED", "", "",
+      "UNVERIFIED", "", retailerSearch(p.retailer ?? "home-depot", row.name), "", "", "", "", "", row.detail, "unknown", "",
     ]);
   }
   return rows.map((r) => r.map(csvCell).join(",")).join("\r\n");
@@ -2234,10 +2704,13 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
   const glazingMounts = reviewSunliteMounts(p);
   const panelReviews = reviewPanelBearing(p);
   const woodSupportReview = reviewWoodSupport(p);
+  const binShelfChecks = binShelfGuideLines(p, binShelfFindings(p, woodSupportReview));
+  const painting = paintGuideLines(p);
   const panelBearing = panelBearingGuideLines(p, panelReviews, woodSupportReview);
   const shelfSag = shelfSagGuideLines(p, panelReviews);
   const shelfDividers = shelfDividerGuideLines(p, panelReviews);
   const woodSupport = woodSupportGuideLines(p, woodSupportReview);
+  const gravityBearing = gravityBearingGuideLines(p, woodSupportReview);
   const bearingReview = bearingConnections(p, woodSupportReview, connections);
   const bearingJoints = bearingConnectionGuideLines(p, bearingReview, connections);
   const woodJointDetails = woodJointDecisionEntries(p);
@@ -2264,10 +2737,27 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
   const scribeFillers = scribeFillerGuideLines(p);
   const furnitureBraces = furnitureBraceGuideLines(p);
   const cabinetBacking = cabinetBackingGuideLines(p);
+  const electrical = electricalGuideLines(p);
+  const siding = sidingReviews(p).flatMap((review) => sidingGuideLines(review, p.homeDepotReferences));
+  const roughInOverlaps = roughInOverlapGuideLines(p);
   const roundDucts = roundDuctGuideLines(p);
+  const hvacLayout = hvacGuideLines(p);
   const roundDuctElbows = roundDuctElbowGuideLines(p);
   const ductSeal = roundDuctSealGuidance(p);
   const floorReviews = subfloorReviews(p);
+  const floorPaths = p.floorOpeningLoadPlans?.length || p.subfloorJoistPlans?.some(({ load }) => load) ? floorLoadPathLines(p) : [];
+  const deckGuards = deckGuardGuideLines(p);
+  const guardBays = guardBayGuideLines(p);
+  const stairFlights = stairGuideLines(p);
+  const stairLandings = stairLandingGuideLines(p);
+  const joistRestraint = floorJoistRestraintGuideLines(p);
+  const joistCutReviews = floorJoistCutReviews(p);
+  const joistCutHolds = new Map(joistCutReviews.filter(({ state }) => state !== "within").map((review) => [review.id, review]));
+  const joistCuts = floorJoistCutGuideLines(p, joistCutReviews);
+  const openingReviews = floorOpeningReviews(p);
+  const heldOpeningParts = floorOpeningHoldIds(openingReviews);
+  const floorOpeningGuide = floorOpeningGuideLines(p, openingReviews);
+  const postConnectionGuide = floorPostConnectionGuideLines(p);
   const floorHangers = floorHangerGuideLines(p, connections.intents);
   const doorKits = new Set((p.motionPlans ?? []).flatMap((plan) => {
     const kit = plan.mechanism.kind === "hinge" ? plan.mechanism.greenhouseDoor?.kitId : null;
@@ -2313,20 +2803,34 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
           .join("\n")
       : "";
     const pending = x.offcut && stockAvailability(x) === "expected" ? " · Expected after cutting" : "";
-    return `- ${partLabel(p, x.id)} · ${x.name}: ${x.size.map(formatPreciseInches).join(" × ")} (${m.name})${pending}${instructions ? `\n${instructions}` : ""}`;
+    const cutHold = joistCutHolds.get(x.id);
+    const hold = cutHold ? `\n  - **${joistCutHold}** ${cutHold.details[0]}` : "";
+    const openingHold = heldOpeningParts.has(x.id) ? `\n  - **${floorOpeningHold}**` : "";
+    return `- ${partLabel(p, x.id)} · ${x.name}: ${x.size.map(formatPreciseInches).join(" × ")} (${m.name})${pending}${hold}${openingHold}${instructions ? `\n${instructions}` : ""}`;
   };
+  const fastenerTasks = workshopOrder ? fastenerStepsByStage(p) : undefined;
+  const readingSteps = fastenerTasks ? guideReadingSteps(p, fastenerTasks).steps : p.steps;
+  const drillingHolds = fastenerTasks && [...fastenerTasks.values()].flat().filter(({ hold }) => hold).length;
+  const placementReviews = workshopOrder ? assemblyPlacementReviews(p) : [];
   const offcuts = p.pieces.filter(
     (piece) => piece.offcut && material(piece.material).cuttable,
   );
   return (
     `# ${p.name}\n\nConcept plan · ${p.zip}${p.store ? ` · Store ${p.store}` : ""}\n\n` +
+    (drillingHolds ? `**Before drilling** · ${drillingHolds} screw ${drillingHolds === 1 ? "plan needs" : "plans need"} a setup or access check. Find the checks and pilot marks in their assembly steps.\n\n` : "") +
     projectNotesMarkdown(p.notes) +
+    homeDepotReferencesMarkdown(p.homeDepotReferences) +
     (p.drawingReference?.calibration.visible
       ? `## Drawing reference\n\n${drawingReferenceDescription(p.drawingReference)}. Use the calibrated workspace for layout.\n\n`
       : "") +
     "Geometric planning only. Verify engineering, code, connections, and site conditions before construction.\n\n" +
+    aduWorkflowMarkdown(p) +
     workspaceDimensionsMarkdown(p) +
     buildPreparationMarkdown(preparation) +
+    (placementReviews.length ? "## Placement approach review\n\n" +
+      placementReviews.map(({ label, piece, detail }) => `- ${label} · ${piece.name} · ${detail}`.replace(/[\r\n]+/g, " ")).join("\n") + "\n\n" : "") +
+    (painting.length ? "## Painting schedule\n\n" +
+      painting.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|!#]/g, "\\$&")).join("\n") + "\n\n" : "") +
     plannedStockCutOrdersMarkdown(savedStockOrders) +
     recordedStockCutOrdersMarkdown(recordedStockOrders) +
     (workshopOrder ? stockOrderMarkdown + "\n" : "") +
@@ -2398,7 +2902,7 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
         }).join("\n") +
         "\n\n"
       : "") +
-    p.steps
+    readingSteps
       .map(
         (s, i) =>
           `## ${i + 1}. ${s.title}${s.complete ? " [complete]" : ""}\n\n${s.notes}\n\n` +
@@ -2422,6 +2926,8 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
             .filter((h) => h.stepId === s.id && !savedStockStepIds.has(h.id))
             .map((h) => `- ${h.offcutCut?.releasedAt ? "Released plan" : "Operation"}: ${h.message}`)
             .join("\n") +
+          (fastenerTasks?.has(s.id) ? "\n\n### Drill, drive and finish\n\n" +
+            fastenerStepMarkdown(fastenerTasks.get(s.id)) + "\n" : "") +
           connectionStageMarkdown(p, s.id, connections),
       )
       .join("\n") +
@@ -2454,6 +2960,7 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
     (rimAirSeals.length ? `\n\n## Floor rim foam and air seals\n\n${rimSealScope}\n\n[PNNL field guide](${rimSealGuide}) · [Owens Corning instructions](${rimFoam.manufacturer})` +
       (rimSealReview.edgeSealant ? ` · [DuPont sealant instructions](${rimEdgeSealant.instructions})` : "") + "\n\n" +
       rimAirSeals.map((line) => "- " + line.replace(/[\r\n]/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") + "\n" : "") +
+    (binShelfChecks.length ? "\n\n## Storage bin fit and support\n\n" + binShelfChecks.map((line) => `- ${line}`).join("\n") + "\n" : "") +
     (panelBearing.length ? "\n\n## Shelf and seat bearing\n\n" + panelBearingScope + "\n\n" +
       panelBearing.map((line) => "- " +
         line.replace(/[\\`*_{}\[\]<>|]/g, "\\$&").replace(/[\r\n]/g, " ")).join("\n") +
@@ -2473,6 +2980,23 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
       bearingJoints.map((line) => "- " +
         line.replace(/[\\`*_{}\[\]<>|]/g, "\\$&").replace(/[\r\n]/g, " ")).join("\n") +
       "\n" : "") +
+    (gravityBearing.length ? "\n\n## Vertical bearing loads\n\n" + gravityBearingScope + "\n\n" + woodBearingPressureScope + "\n\n" +
+      (p.gravityBearingCases?.some(({ uplift }) => uplift) ? `${bearingUpliftScope}\n\n` : "") +
+      (p.gravityBearingCases?.some(({ incoming }) => incoming?.length) ? `${bearingTransferScope}\n\n` : "") +
+      (p.gravityBearingCases?.some(({ twoSeat }) => twoSeat) ? `${twoSeatBearingScope}\n\n` : "") +
+      (p.gravityBearingCases?.some(({ memberDesign }) => memberDesign) ? `${bearingMemberScope}\n\n` : "") +
+      (p.gravityBearingCases?.some(({ memberDesign }) => memberDesign?.stability) ? `${beamLateralStabilityScope}\n\n` : "") +
+      (p.gravityBearingCases?.some(({ seatRestraints }) => seatRestraints) ? `${seatRestraintScope}\n\n` : "") +
+      (p.gravityBearingCases?.some(hasSeatAttachmentScrews) ? `${elasticFastenerGroupScope}\n\n` : "") +
+      gravityBearing.map((line) => "- " + line.replace(/[\\`*_{}\[\]<>|]/g, "\\$&").replace(/[\r\n]/g, " ")).join("\n") +
+      `\n\n[Support polygon equilibrium reference](${gravityBearingSource}) · [2024 NDS Supplement](${woodBearingPressureSource})` +
+      (p.gravityBearingCases?.some(({ uplift }) => uplift) ? ` · [IAPMO ER-192 SDWS evaluation](${sdwsStrengthReport.url})` : "") +
+      (p.gravityBearingCases?.some(({ incoming }) => incoming?.length) ? ` · [Force and moment reference](${bearingTransferSource})` : "") +
+      (p.gravityBearingCases?.some(({ twoSeat }) => twoSeat) ? ` · [Linear contact pressure model](${twoSeatBearingSource})` : "") +
+      (p.gravityBearingCases?.some(({ memberDesign }) => memberDesign) ? ` · [Elastic beam calculation](${bearingMemberSource})` : "") +
+      (p.gravityBearingCases?.some(({ memberDesign }) => memberDesign?.stability) ? ` · [2018 NDS Appendix D beam stability](${beamLateralStabilitySource})` : "") +
+      (p.gravityBearingCases?.some(({ seatRestraints }) => seatRestraints) ? ` · [Seat restraint equilibrium](${seatRestraintSource})` : "") +
+      (p.gravityBearingCases?.some(hasSeatAttachmentScrews) ? ` · [Elastic fastener group](${elasticFastenerGroupSource})` : "") + "\n" : "") +
     (woodJointDetails.length ? "\n\n## Recorded wood joint details\n\n" + woodJointDecisionScope + "\n\n" +
       woodJointDetails.map((entry) => "- " +
         woodJointDecisionLine(entry).replace(/[\\`*_{}\[\]<>|]/g, "\\$&").replace(/[\r\n]/g, " ")).join("\n") +
@@ -2541,6 +3065,11 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
     (saunaBenchTravel.length ? "\n\n## Sauna bench carry-in\n\n" +
       saunaBenchTravel.map((line) => "- " + line.replace(/[\\`*_{}\[\]<>|]/g, "\\$&").replace(/[\r\n]/g, " ")).join("\n") + "\n" : "") +
     projectCodeMarkdown(p) +
+    partitionFramingMarkdown(p) +
+    ((p.floorBearingPartitions?.length ?? 0) > 0 ? "\n\n## Bearing wall floor support\n\n" + bearingPartitionScope + "\n\n" +
+      floorBearingPartitionReviews(p).flatMap((row) => [row.title, ...floorBearingPartitionLines(p, row)]).map((line) =>
+        "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") +
+      `\n\n[2021 IRC R502.4 floor framing reference](${bearingPartitionSource})\n` : "") +
     (casingSeams.length ? `\n\n## Door casing finish seams\n\n${casingSeams.map((line) => `- ${line}`).join("\n")}\n\n[DAP application and coverage](${trimSealant.specification})\n` : "") +
     (countertopSeams.length ? `\n\n## Countertop splash seals\n\n${countertopSealScope}\n\n` + countertopSeams.map((line) => "- " +
       line.replace(/[\\`*_{}\[\]<>|]/g, "\\$&").replace(/[\r\n]/g, " ")).join("\n") +
@@ -2555,9 +3084,15 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
     (floorRegisters.length ? `\n\n## Floor register cutting and sealing\n\n${floorRegisterScope}\n\n` +
       floorRegisters.map((line) => "- " + line).join("\n") +
       `\n\n[Master Flow boot instructions](${floorRegisterBoot.specification}) · [Home Depot reference](${floorRegisterBoot.listing}) · [PNNL duct-boot air sealing](${floorRegisterBoot.airSeal})\n` : "") +
+    (electrical.length ? "\n\n## Electrical rough-in and pre-concealment review\n\n" +
+      electrical.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") + "\n" : "") +
+    (roughInOverlaps.length ? "\n\n## Rough-in overlaps between trades\n\n" +
+      roughInOverlaps.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") + "\n" : "") +
     (roundDucts.length ? `\n\n## Round duct cutting and sealing\n\n${roundDuctScope}\n\n` +
       roundDucts.map((line) => "- " + line).join("\n") +
       `\n\n[Master Flow pipe reference](${roundDuctStock.listing}) · [PNNL metal duct sealing](${roundDuctStock.sealing})\n` : "") +
+    (hvacLayout.length ? `\n\n## HVAC duct layout and pre-concealment review\n\n${hvacLayoutScope}\n\n` +
+      hvacLayout.map((line) => "- " + line).join("\n") + "\n" : "") +
     (roundDuctElbows.length ? `\n\n## Round duct elbows\n\n${roundDuctElbowScope}\n\n` +
       roundDuctElbows.map((line) => "- " + line).join("\n") +
       `\n\n[Master Flow elbow reference](${roundDuctElbowStock.listing}) · [PNNL metal duct sealing](${roundDuctStock.sealing})\n` : "") +
@@ -2586,16 +3121,86 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
       subfloorFasteningReport(p).map((line) =>
         "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") +
       `\n\n[APA fastening schedule](${subfloorReference.specification}) · [Grip-Rite specifications](${subfloorNails.specification})\n` : "") +
+    (siding.length ? "\n\n## Exterior siding\n\n" + siding.map((line) =>
+      "- " + line.replace(/[\r\n]+/g, " ")).join("\n") + "\n" : "") +
     (p.sections.some(({ wallDrywall }) => wallDrywall) ? "\n\n## Drywall screws and backing\n\n" +
       drywallScrewReport(p).map((line) => `- ${line}`).join("\n") +
       `\n\n[USG panel specifications](${drywallSpecification}) · [USG installation guide](${drywallInstallation}) · [Grip-Rite specifications](${drywallScrews.specification})\n` : "") +
     (p.sections.some(({ wallDrywall }) => wallDrywall) ? "\n\n## Drywall joint tape\n\n" +
       drywallJointTapeReport(p).map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\*_{}\[\]<>|]/g, "\\$&")).join("\n") +
       "\n\n[USG finishing instructions](" + drywallInstallation + ") · [USG paper tape specifications](" + drywallJointTape.specification + ")\n" : "") +
-    (p.subfloorJoistPlans?.length ? "\n\n## Joist bearing and span\n\n" +
+    (postConnectionGuide.length ? "\n\n## Positive connections at floor posts\n\n" +
+      postConnectionGuide.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") +
+      `\n\n[2021 R502.9 fastening reference](${floorPostConnectionSource})` +
+      (p.floorPostConnectionEvidence?.some(({ listedCap }) => listedCap) ? ` · [ICC-ES ESR-3096, Table 15](${floorPostCapSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ listedBase }) => listedBase && !concretePostBaseForModel(listedBase.model)) ? ` · [ICC-ES ESR-3096, Table 13](${floorPostBaseSource})` : "") +
+      (p.pieces.some(({ offcut, material }) => !offcut && material === aba44Standoff.material) ? ` · [ICC-ES ESR-3096, Table 16](${aba44Standoff.source})` : "") +
+      (p.pieces.some(({ offcut, material }) => !offcut && material === cpt44Standoff.material) ? ` · [${cpt44Standoff.revision}](${cpt44Standoff.source})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ listedBase }) => listedBase?.model === "CPT44Z" && listedBase.catalogAnchor)
+        ? ` · [${cpt44AnchorageRevision} anchorage](${cpt44AnchorageSource})` : "") + "\n" : "") +
+    (floorOpeningGuide.length ? "\n\n## Floor opening framing\n\n" +
+      floorOpeningGuide.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") +
+      `\n\n[2021 R502.10 opening framing reference](${floorOpeningSource})` +
+      (p.floorOpeningLoadPlans?.length ? ` · [Beam statics reference](${floorJoistLoadSource})` : "") + "\n" : "") +
+    (joistCuts.length ? "\n\n## Floor joist holes and notches\n\n" +
+      joistCuts.map((line) => "- " + line).join("\n") +
+      `\n\n[2021 R502.8 cut reference](${floorJoistCutSource})\n` : "") +
+    (joistRestraint.length ? "\n\n## Joist-end rotation restraint\n\n" +
+      joistRestraint.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") +
+      `\n\n[2021 R502.7 restraint reference](${floorJoistRestraintSource})\n` : "") +
+    (floorPaths.length ? "\n\n## Floor load path\n\n" +
+      floorPaths.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") +
+      (p.floorFootingEvidence?.some(({ concreteCases, lateralStrengthCases }) => concreteCases?.length || lateralStrengthCases?.length) ? `\n\n[ACI 318-19 concrete footing reference](${floorFootingConcreteSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.length) ? `\n\n[AWC 2018 NDS beam-column reference](${floorPostLateralSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.some(({ momentPattern }) => momentPattern))
+        ? `\n\n[University of Colorado simply supported beam equations](${floorPostMomentPatternSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.some(({ beamBracing }) => beamBracing))
+        ? `\n\n[AWC SDPWS wood lateral system design reference](${floorBeamBracingSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.some(({ beamBracing }) => beamBracing?.nearBrace || beamBracing?.farBrace))
+        ? `\n\n[Two-force member equilibrium](${beamDiagonalSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.some(({ beamBracing }) =>
+        [beamBracing?.nearBrace, beamBracing?.farBrace].some((brace) => brace && "compression" in brace)))
+        ? `\n\n[AWC 2018 NDS solid columns, Appendices G and H](${floorPostSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.some(({ beamBracing }) =>
+        [beamBracing?.nearBrace, beamBracing?.farBrace].some((brace) => brace && "tension" in brace)))
+        ? `\n\n[AWC 2018 NDS net tension and row tear-out, Appendix E](${beamDiagonalTensionSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.some(({ beamBracing }) =>
+        beamBracing?.nearBrace?.boltLayouts || beamBracing?.farBrace?.boltLayouts))
+        ? `\n\n[AWC 2018 NDS dowel installation and geometry](${braceBoltLayoutSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.some(({ beamBracing }) =>
+        [beamBracing?.nearBrace?.boltLayouts, beamBracing?.farBrace?.boltLayouts].some(usesBoltGroupAction)))
+        ? `\n\n[AWC 2018 NDS bolt group action](${boltGroupActionSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.some(({ beamBracing }) =>
+        [beamBracing?.nearBrace?.boltLayouts, beamBracing?.farBrace?.boltLayouts].some(usesBoltYield)))
+        ? `\n\n[AWC 2018 NDS bolt yield limits](${boltYieldSource})` : "") +
+      (p.floorPostConnectionEvidence?.some(({ lateralPostChecks }) => lateralPostChecks?.some(({ beamBracing }) =>
+        [beamBracing?.nearBrace?.boltLayouts, beamBracing?.farBrace?.boltLayouts].some(usesSteelTensionPlate)))
+        ? `\n\n[AISC 360-16 steel connection plates](${steelTensionPlateSource})` : "") +
+      (p.floorFootingEvidence?.some(({ soilLateralCases }) => soilLateralCases?.length) ? `\n\n[2021 IBC lateral soil resistance reference](${floorFoundationSoilSource})` : "") + "\n" : "") +
+    (deckGuards.length ? "\n\n## Deck guard attachments\n\n" +
+      deckGuards.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") + "\n" : "") +
+    (guardBays.length ? "\n\n## Deck guard rails and infill\n\n" +
+      guardBays.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") + "\n" : "") +
+    (stairFlights.length ? "\n\n## Deck stair flights\n\n" +
+      stairFlights.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") + "\n" : "") +
+    (stairLandings.length ? "\n\n## Intermediate stair landings\n\n" +
+      stairLandings.map((line) => "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") + "\n" : "") +
+    (p.subfloorJoistPlans?.length || p.floorOpeningLoadPlans?.length ? (p.subfloorJoistPlans?.length
+      ? "\n\n## Joist bearing and span\n\n" : "\n\n## Floor support reactions\n\n") +
       subfloorJoistReport(p).map((line) =>
         "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") +
-      `\n\n[R502.6 and floor joist span table](${floorJoistReference.code}) · [AWC span measurement](${floorJoistReference.spanGuide})\n` : "") +
+      `\n\n[R502.6 and floor joist span table](${floorJoistReference.code}) · [AWC span measurement](${floorJoistReference.spanGuide})` +
+      (p.floorOpeningLoadPlans?.length || p.subfloorJoistPlans?.some(({ load }) => load)
+        ? ` · [Beam statics reference](${floorJoistLoadSource}) · [Receiving member bearing](${floorReceiverBearingSource})` : "") +
+      (p.subfloorJoistPlans?.some(({ load }) => load) ? ` · [Continuous beam analysis reference](${continuousJoistSource})` : "") +
+      (p.floorBeamEvidence?.length ? ` · [AWC wood design values](${floorBeamDesignSource}) · [IRC floor deflection reference](${floorBeamDeflectionSource})` : "") +
+      (p.floorSeatEvidence?.length ? ` · [AWC wood bearing provisions](${floorSeatDesignSource})` : "") +
+      (p.floorJoistSeatEvidence?.length ? ` · [AWC joist bearing reference](${floorJoistSeatSource})` : "") +
+      (p.floorJoistDesignEvidence?.length ? ` · [AWC joist stability reference](${floorJoistDesignSource}) · [IRC floor deflection reference](${floorBeamDeflectionSource})` : "") +
+      (p.floorPostEvidence?.length ? ` · [AWC column stability equations](${floorPostSource})` : "") +
+      (p.floorPostEvidence?.some(({ bending }) => bending) ? ` · [AWC eccentric end loading § 15.4](${floorPostEccentricSource})` : "") +
+      (p.floorFootingEvidence?.length ? ` · [2021 IRC soil and footing references](${floorFootingSource})` : "") +
+      (p.floorFootingEvidence?.some(({ actionCases }) => actionCases?.length) ? ` · [Rigid-footing soil pressure model](${floorFootingPressureSource})` : "") + "\n" : "") +
     (p.bottomPlateSeals?.length ? "\n\n## Bottom plate air seals\n\n" +
       bottomPlateSealGuide(p).map((line) =>
         "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") +
@@ -2616,6 +3221,11 @@ export function guideMarkdown(p: Project, { workshopOrder = false }: { workshopO
       p.waterStops.flatMap((stop) => waterStopGuide(p, stop)).map((line) =>
         "- " + line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&")).join("\n") +
       `\n\n[SharkBite Max stop specifications](${waterStop.spec}) · [Installation](${waterStop.instructions}) · [IRC fixture access reference](${waterStop.code})\n` : "") +
+    (p.plumbingFixture ? (() => {
+      const clean = (text: string) => text.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&");
+      return "\n\n## Fixture rough-in · " + clean(p.plumbingFixture.name) + "\n\n" +
+        plumbingGuideLines(p).map((line) => "- " + clean(line)).join("\n") + "\n";
+    })() : "") +
     (p.waterPressureTests?.length ? "\n\n## Water pressure test records\n\n" + waterPressureGuideStep +
       p.waterPressureTests.map((test) => {
         const clean = (line: string) => line.replace(/[\r\n]+/g, " ").replace(/[\\`*_{}\[\]<>|]/g, "\\$&");

@@ -12,12 +12,14 @@ import { isStock, type PlanModule } from "./planSchema";
 import { generatedStockAllows } from "./retailerCatalog";
 import { composeRotation, rotate } from "./spatial";
 import { LID_OPEN_ANGLE_DEGREES } from "./motionConstants";
+import { shelfDeckElevations } from "./binShelving";
 import type { BoundSpec, IdeaEntry } from "./ideaBindingSchema";
 import {
   buildGreenhouse,
   buildSaunaCabin,
   buildClosetInsert,
   buildCaseworkShelves,
+  buildChickenCoop,
   type StructureResult,
 } from "./structures";
 export function recipeParts(
@@ -133,6 +135,32 @@ export function recipeParts(
         [w, m.backHeight, t],
         [0, m.height + m.backHeight / 2, -d / 2 + t / 2],
       );
+  } else if (m.kind === "shelf" && m.shelfRails) {
+    const top = m.height - t;
+    const clearDepth = d - 4 * a;
+    const elevations = shelfDeckElevations(m, m.bins);
+    if (w <= 2 * (b + a) || clearDepth <= 2 * b || top <= a + b)
+      throw Error(`${name}: increase the shelf dimensions or reduce the shelf count to fit the rails and posts.`);
+    // Flat rails span between stacks of bearing blocks. The panel edges
+    // stop short of the blocks so each stack bears directly on the rails.
+    for (const side of [-1, 1]) for (const end of [-1, 1])
+      add("leg", m.frameMaterial, [b, top, a], [side * (w - b) / 2, top / 2, end * (d - a) / 2]);
+    let bearingTop = 0;
+    for (let level = 1; level <= m.levels; level++) {
+      const isTop = level === m.levels;
+      const y = elevations[level - 1];
+      const blockHeight = y - a - bearingTop;
+      if (blockHeight < 0.125 || (!isTop && elevations[level] - y <= t + a))
+        throw Error("Leave room between shelf levels for the panel, rails and bearing blocks.");
+      for (const end of [-1, 1]) {
+        for (const side of [-1, 1])
+          add(`shelf bearing block ${level}`, m.frameMaterial, [b, blockHeight, a],
+            [side * (w - b) / 2, bearingTop + blockHeight / 2, end * (d / 2 - 1.5 * a)]);
+        add(`shelf rail ${level}`, m.frameMaterial, [w, a, b], [0, y - a / 2, end * (d / 2 - a - b / 2)]);
+      }
+      bearingTop = y;
+      add(isTop ? "top" : `shelf ${level}`, m.panelMaterial, [w, t, isTop ? d : clearDepth], [0, y + t / 2, 0]);
+    }
   } else {
     const covered = m.kind !== "frame",
       h = m.height - (covered ? t : 0);
@@ -266,7 +294,9 @@ export function generateIdeaEntry(
   const idea = spec.structure,
     parameters = { ...idea.parameters, origin: [0, 0, 0] as V3, yaw: 0 };
   let result: StructureResult;
-  if (idea.kind === "greenhouse")
+  if (idea.kind === "chicken-coop")
+    result = buildChickenCoop(project, { ...idea.parameters, origin: [0, 0, 0], yaw: 0 });
+  else if (idea.kind === "greenhouse")
     result = buildGreenhouse(
       project,
       { ...parameters } as Parameters<typeof buildGreenhouse>[1],

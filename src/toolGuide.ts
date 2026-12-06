@@ -3,8 +3,9 @@ import {
   findRetailerProduct,
   type CatalogToolCapabilityEvidence,
 } from "./retailerCatalog";
-import { toolChecklist, type SelectedTool } from "./tools";
+import { toolChecklist, type SelectedTool, type ToolRequirement } from "./tools";
 import { toolCapabilities, type ToolCapability } from "./toolCapabilities";
+import { toolOnHand, type WorkshopTools } from "./workshopTools";
 export type ToolSelectionRecord = { productId: string; checkedAt: string };
 export type ToolProject = Project & { toolSelections?: ToolSelectionRecord[] };
 export const toolEvidenceTypeLabels: Record<
@@ -174,7 +175,24 @@ const text = (value: string) =>
     .replace(/[\r\n\t]+/g, " ")
     .replace(/[\\`*_{}\[\]<>|]/g, "\\$&")
     .trim();
-export function toolGuideMarkdown(project: ToolProject, now = Date.now()) {
+
+export function guideStepsForTools(project: Project, requirements: readonly ToolRequirement[]) {
+  const parts = new Map(project.pieces.map(({ id, stepId }) => [id, stepId]));
+  const fasteners = new Map(project.fastenerPlans.map(({ id, head }) => [id, head.pieceId]));
+  const joints = new Map(project.joints.map(({ id, stepId }) => [id, stepId]));
+  const history = new Map(project.history.map(({ id, stepId }) => [id, stepId]));
+  const steps = new Map(project.steps.map((step) => [step.id, step]));
+  return new Map(requirements.map((row) => {
+    const ids = new Set(row.sources.flatMap(({ id, kind }) => {
+      const stepId = kind === "joint" ? joints.get(id) : kind === "history" ? history.get(id)
+        : parts.get(kind === "fastener-plan" ? fasteners.get(id) ?? "" : id);
+      return stepId ? [stepId] : [];
+    }));
+    return [row.capability, [...ids].flatMap((id) => steps.get(id) ?? [])];
+  }));
+}
+
+export function toolGuideMarkdown(project: ToolProject, now = Date.now(), owned?: WorkshopTools) {
   const selected = selectedToolsForProject(project, now),
     checklist = toolChecklist(project, selected.tools, now);
   const lines = [
@@ -207,6 +225,7 @@ export function toolGuideMarkdown(project: ToolProject, now = Date.now()) {
       lines.push(`  - Review issue: ${text(issue)}`);
   }
   lines.push("", "### Derived process checklist");
+  const toolSteps = guideStepsForTools(project, checklist.requirements);
   if (!checklist.requirements.length)
     lines.push(
       "No build operations have been derived from this empty project.",
@@ -215,7 +234,10 @@ export function toolGuideMarkdown(project: ToolProject, now = Date.now()) {
     lines.push(
       `- ${text(row.name)} — ${row.necessity.toUpperCase()} — ${row.status === "supported" ? "documented capability supported" : "UNKNOWN"}.`,
     );
+    if (owned) lines.push(`  - ${text(toolOnHand(owned, row.capability) ?? "No owned tool recorded")}.`);
     if (row.condition) lines.push(`  - Condition: ${text(row.condition)}`);
+    const steps = toolSteps.get(row.capability);
+    if (steps?.length) lines.push(`  - Used in ${steps.map(({ title }) => text(title)).join(", ")}.`);
     for (const source of row.sources)
       lines.push(
         `  - Why: ${text(source.reason)} (${source.kind}${source.kind === "hinge-plan" || source.kind === "hinge-stock" || source.kind === "connector-plan" ? "" : ` ${source.id}`}).`,

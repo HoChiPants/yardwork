@@ -1,3 +1,4 @@
+import { reviewHvacConnections } from "./hvacPorts";
 import { formatPreciseInches, formatStockLength } from "./measurement";
 import { projectSchema, type Project, type V3 } from "./model";
 import { roundDuctTakeoff } from "./roundDuct";
@@ -5,14 +6,18 @@ import { roundDuctElbowReviews } from "./roundDuctElbow";
 import { ductLengthTolerance } from "./roundDuctEndFit";
 import { roundDuctMastic, roundDuctSealNote } from "./roundDuctReference";
 import { roundDuctSealInputSchema, type RoundDuctSealInput } from "./roundDuctSealSchema";
+import { hasReviewedRoundDuctStock } from "./roundDuctSchema";
 import { ductRunSignature } from "./roundDuctStock";
 
 function layoutSignature(project: Project) {
+  const runs = (project.roundDuctRuns ?? []).filter(({ input }) => hasReviewedRoundDuctStock(input));
+  const runIds = new Set(runs.map(({ id }) => id));
+  const connections = (project.hvacLayout?.connections ?? []).filter(({ run }) => runIds.has(run.runId));
+  const fittingIds = new Set(connections.map(({ fittingId }) => fittingId));
   return JSON.stringify([
-    [...(project.roundDuctRuns ?? [])].sort((a,b) => a.id.localeCompare(b.id))
-      .map(({id,input}) => [id, ductRunSignature(input)]),
-    [...(project.roundDuctElbows ?? [])].sort((a,b) => a.id.localeCompare(b.id))
-      .map(({id,input}) => [id,input]),
+    runs.sort((a, b) => a.id.localeCompare(b.id)).map(({ id, input }) => [id, ductRunSignature(input)]),
+    [...(project.roundDuctElbows ?? [])].sort((a, b) => a.id.localeCompare(b.id)).map(({ id, input }) => [id, input]),
+    ...(connections.length ? [connections, project.hvacLayout?.fittings.filter(({ id }) => fittingIds.has(id))] : []),
   ]);
 }
 
@@ -26,11 +31,15 @@ export function previewRoundDuctSeal(project: Project, values: RoundDuctSealInpu
   if (!parsed.success) return { issue: "Enter the joint circumference, measured seam lengths and usable coverage per tube." };
   const input = parsed.data;
   const stock = roundDuctTakeoff(project);
-  const { reviews, stale, endSchedules } = stock;
-  if (!reviews.length) return { issue: "Save at least one straight round metal duct run." };
+  const { stale, endSchedules } = stock;
+  const reviews = stock.reviews.filter(({ input }) => hasReviewedRoundDuctStock(input));
+  if (!reviews.length) return { issue: "Save at least one reviewed 6 in round metal duct run." };
   if (reviews.some(({ issues }) => issues.length) || stale.size || [...endSchedules.values()].some(({ issue }) => issue)
       || roundDuctElbowReviews(project).some(({ issues }) => issues.length))
     return { issue: "Resolve saved duct route, elbow and cut reviews before measuring the seams." };
+  const exactIds = new Set(reviews.map(({ id }) => id));
+  if (reviewHvacConnections(project).some(({ connection, issues }) => exactIds.has(connection.run.runId) && issues.length))
+    return { issue: "Resolve HVAC fitting connections on the reviewed 6 in runs before measuring the seams." };
   if (coincidentTips(reviews.flatMap(({ input }) => [input.start, input.end])))
     return { issue: "Two saved tips share a point. Resolve the shared joint before estimating sealant." };
   const longitudinal = reviews.reduce((total, { cuts }) =>

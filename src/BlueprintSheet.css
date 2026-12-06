@@ -1,0 +1,274 @@
+.canvas-wrap[data-blueprint="true"] { touch-action: pan-x pan-y; }
+.workspace-model { position: absolute; inset: 0; }
+.workspace-model[inert] { visibility: hidden; }
+
+.blueprint-sheet {
+  --bp-ink: #1d3851;
+  --bp-muted: #536b82;
+  --bp-line: #cbd8e3;
+  --bp-paper: #fffefd;
+  --bp-wash: #edf2f6;
+  --bp-accent: #225579;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  container-type: inline-size;
+  color: var(--bp-ink);
+  background: var(--bp-wash);
+}
+
+.blueprint-heading,
+.blueprint-sheet-controls,
+.blueprint-measure-tools,
+.blueprint-footer {
+  padding: 7px 14px;
+  background: var(--bp-paper);
+}
+
+.blueprint-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-block: 10px 5px;
+}
+.blueprint-heading > div { min-width: 0; }
+.blueprint-heading h2 { font-size: 17px; line-height: 1.2; }
+.blueprint-heading p { margin-top: 2px; color: var(--bp-muted); font-size: 12px; }
+.blueprint-heading > div p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.blueprint-sheet button,
+.blueprint-export summary {
+  min-height: 29px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  padding: 3px 8px;
+  color: var(--bp-ink);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.blueprint-sheet button:hover:not(:disabled),
+.blueprint-export summary:hover { border-color: #aebfd0; background: #f1f6f9; }
+.blueprint-sheet button[aria-pressed="true"] {
+  background: #e1edf6;
+  border-color: #adc5db;
+  color: #204f76;
+}
+.blueprint-sheet :is(button, input, select):focus-visible,
+.blueprint-sheet summary:focus-visible,
+.blueprint-sheet-scroll:focus-visible {
+  outline: 2px solid #9c5829;
+  outline-offset: 2px;
+}
+.blueprint-sheet button:disabled { opacity: .5; }
+
+.blueprint-export,
+.blueprint-saved-dimensions { position: relative; z-index: 3; color: var(--bp-muted); font-size: 11px; }
+.blueprint-export { flex: none; z-index: 4; }
+.blueprint-export summary {
+  list-style: none;
+  cursor: pointer;
+  border-color: #acc2d5;
+  color: #1b4970;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.blueprint-export summary::-webkit-details-marker { display: none; }
+.blueprint-export > div,
+.blueprint-saved-dimensions ul {
+  position: absolute;
+  top: calc(100% + 4px);
+  z-index: 2;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #b5c7d7;
+  border-radius: 7px;
+  background: var(--bp-paper);
+  box-shadow: 0 8px 20px #162e4524;
+}
+.blueprint-export > div { right: 0; min-width: 170px; }
+.blueprint-export > div button { display: flex; align-items: center; gap: 6px; width: 100%; }
+.blueprint-export > div p { border-top: 1px solid var(--bp-line); padding: 7px 5px 2px; white-space: nowrap; font-size: 11px; }
+
+.blueprint-sheet-controls {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  border-bottom: 1px solid var(--bp-line);
+}
+.blueprint-view-tabs, .blueprint-tool-row, .blueprint-part-controls, .blueprint-zoom,
+.blueprint-sheet-controls label, .blueprint-measure-tools, .blueprint-measure-tools form, .blueprint-measure-tools label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.blueprint-view-tabs { flex: 1 0 100%; gap: 2px; flex-wrap: wrap; }
+.blueprint-tool-row, .blueprint-measure-tools, .blueprint-measure-tools form { flex-wrap: wrap; }
+.blueprint-tool-row { gap: 6px 10px; }
+.blueprint-tool-row label { color: var(--bp-muted); font-size: 11px; white-space: nowrap; }
+.blueprint-tool-row input { appearance: auto; width: 14px; height: 14px; accent-color: var(--bp-accent); }
+.blueprint-zoom {
+  gap: 0;
+  border-radius: 5px;
+  border: 1px solid var(--bp-line);
+}
+.blueprint-zoom button { display: inline-flex; align-items: center; gap: 3px; padding-inline: 5px; }
+.blueprint-zoom button:nth-child(2) { justify-content: center; min-width: 47px; font-variant-numeric: tabular-nums; }
+.blueprint-part-controls { flex: 1 1 155px; min-width: 0; }
+.blueprint-sheet :is(.blueprint-part-controls, .blueprint-measure-tools) :is(input, select, button),
+.blueprint-sheet .blueprint-draw-toggle {
+  min-height: 29px;
+  border: 1px solid var(--bp-line);
+  background-color: var(--bp-paper);
+  color: var(--bp-ink);
+  border-radius: 5px;
+  font-size: 11px;
+}
+.blueprint-sheet .blueprint-draw-toggle[aria-pressed="true"],
+.blueprint-sheet .blueprint-part-controls button[aria-pressed="true"],
+.blueprint-sheet button.blueprint-save-dimension {
+  background: #e1edf6;
+  border-color: #adc5db;
+  color: #204f76;
+}
+.blueprint-part-controls select { padding: 2px 6px; width: 100%; max-width: 250px; min-width: 0; }
+.blueprint-draw-toggle { display: inline-flex; align-items: center; gap: 5px; }
+.blueprint-proposal { color: #476547; font-size: 11px; white-space: nowrap; }
+.blueprint-saved-dimensions summary { cursor: pointer; padding: 6px 2px; white-space: nowrap; }
+.blueprint-saved-dimensions ul {
+  right: 0;
+  width: min(315px, calc(100cqw - 28px));
+  max-height: 180px;
+  overflow: auto;
+  list-style: none;
+}
+.blueprint-saved-dimensions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 2px;
+  border-bottom: 1px solid var(--bp-line);
+}
+.blueprint-saved-dimensions li:last-child { border-bottom: none; }
+.blueprint-saved-dimensions li > button:first-child { flex: 1; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+
+.blueprint-sheet-scroll { flex: 1; min-height: 0; overflow: auto; padding: 10px; }
+.blueprint-drawings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  height: 100%;
+  min-height: 350px;
+}
+.blueprint-drawings[data-single="false"] { grid-template-areas: "top left" "front right"; }
+.blueprint-drawings[data-single="false"] [data-view="top"] { grid-area: top; }
+.blueprint-drawings[data-single="false"] [data-view="left"] { grid-area: left; }
+.blueprint-drawings[data-single="false"] [data-view="front"] { grid-area: front; }
+.blueprint-drawings[data-single="false"] [data-view="right"] { grid-area: right; }
+.blueprint-drawings[data-single="true"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 200px;
+  max-width: 900px;
+  margin-inline: auto;
+}
+.blueprint-drawings[data-zoomed="true"] { max-width: none; margin: 0; }
+.blueprint-drawing {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid #b9cbd9;
+  border-radius: 7px;
+  background: var(--bp-paper);
+}
+.blueprint-drawing figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 6px 9px;
+  border-bottom: 1px solid #dbe5eb;
+  color: var(--bp-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.blueprint-drawing figcaption strong { color: var(--bp-ink); font-size: 12px; }
+.blueprint-drawing figcaption small { margin-left: auto; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
+.blueprint-drawing svg {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  background-image: linear-gradient(#d8e5ed66 1px, transparent 1px),
+    linear-gradient(90deg, #d8e5ed66 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.blueprint-object-lines, .blueprint-hidden-lines, .blueprint-dimensions path { fill: none; stroke: #213e59; stroke-width: 1.18; }
+.blueprint-object-lines[data-selected="true"] { stroke: #b15323; stroke-width: 2; }
+.blueprint-part-hit { fill: none; stroke: transparent; stroke-width: 9; pointer-events: stroke; cursor: pointer; }
+.blueprint-hidden-lines { stroke: #71869b; stroke-width: .7; stroke-dasharray: 3 3; }
+.blueprint-dimensions path { stroke: #69849c; stroke-width: .8; }
+.blueprint-dimensions text { fill: #35526c; text-anchor: middle; font-size: 12px; font-weight: 650; }
+.blueprint-sheet-empty { margin: 18px 0; text-align: center; color: var(--bp-muted); font-size: 13px; }
+.blueprint-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  border-top: 1px solid var(--bp-line);
+  font-size: 10px;
+  color: var(--bp-muted);
+}
+.blueprint-footer span:first-child { margin-right: auto; color: var(--bp-ink); font-weight: 650; }
+
+.blueprint-measure-tools {
+  border-bottom: 1px solid var(--bp-line);
+  background: #f3f7fb;
+  font-size: 11px;
+}
+.blueprint-measure-tools :is(input, select, button) { padding: 4px 7px; font: inherit; }
+.blueprint-measure-tools input { width: min(145px, 43cqw); }
+.blueprint-measure-tools output { color: #9c4a23; font-weight: 650; }
+.blueprint-measure-error { margin: 0; padding: 5px 14px; font-size: 11px; color: #a13e25; }
+.blueprint-drawing svg[data-picking="true"] { cursor: crosshair; }
+.blueprint-measurement { color: #974913; }
+.blueprint-measurement[data-preview="true"] { color: #086880; }
+.blueprint-measurement[data-highlighted="true"] { color: #076780; }
+.blueprint-measurement path { fill: none; stroke: currentColor; stroke-width: 1.35; }
+.blueprint-measurement .blueprint-extension { stroke-width: .8; opacity: .7; }
+.blueprint-measurement[data-preview="true"] path { stroke-dasharray: 4 2; }
+.blueprint-measurement circle, .blueprint-measurement text, .blueprint-part-tag text, .blueprint-part-tag circle { fill: currentColor; }
+.blueprint-measurement text, .blueprint-part-tag text {
+  paint-order: stroke;
+  stroke: var(--bp-paper);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  font-size: 10px;
+  font-weight: 700;
+}
+.blueprint-pick-point { fill: #086880; pointer-events: none; }
+.blueprint-part-tag { color: #375d79; }
+.blueprint-part-tag[data-selected="true"] { color: #a24b21; }
+.blueprint-part-tag path { stroke: currentColor; stroke-width: .8; fill: none; }
+.blueprint-print-frame { position: fixed; width: 1px; height: 1px; border: 0; left: -10000px; top: 0; }
+
+@container (width < 525px) {
+  .blueprint-heading, .blueprint-sheet-controls, .blueprint-measure-tools, .blueprint-footer { padding-inline: 8px; }
+  .blueprint-view-tabs button { padding-inline: 5px; }
+  .blueprint-saved-dimensions { position: static; }
+  .blueprint-saved-dimensions ul { right: 7px; }
+  .blueprint-sheet-scroll { padding: 7px; }
+  .blueprint-drawings[data-single="false"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "front" "top" "left" "right";
+    height: auto !important;
+  }
+  .blueprint-drawings[data-single="false"] svg { flex: none; }
+}

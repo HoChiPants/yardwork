@@ -80,7 +80,7 @@ The current layouts have no listed stock conflicts.
 
 ### Design checks
 
-- 3 model findings · Open Checks for geometry, installation and purchasing findings.
+- 5 model findings · Open Checks for geometry, installation and purchasing findings.
 
 
 
@@ -596,6 +596,20 @@ Review how each touching pair is held in the build. Some contacts are intended t
 
 - Assemble Wall 1 · 16 touching wood pairs · 16 without pair records · 0 with detail to review · 0 with geometry-reviewed locations
 - Assemble Wall 2 · 8 touching wood pairs · 8 without pair records · 0 with detail to review · 0 with geometry-reviewed locations
+
+
+## Interior partition framing
+
+- **Wall 1** · This comparison requires aligned, unnotched solid-wood framing without bored openings. For the local comparison, record Utah, the project date, the residential code path, the building authority and the building work scope in Project code references.
+- **Wall 2** · This comparison requires aligned, unnotched solid-wood framing without bored openings. For the local comparison, record Utah, the project date, the residential code path, the building authority and the building work scope in Project code references.
+
+Examples from 2021 IRC Table R602.3(1), item 17. Confirm the schedule’s applicability for the project.
+- End nail before raising · 2 nails per stud end (16d common, 3½ in × 0.162 in). Drive through the outside face of each plate into the stud end while that face is accessible.
+- Toe nail with plates in place · 4 nails per stud end (8d common, 2½ in × 0.131 in). Drive at an angle from the side of each stud into its plate. Confirm side access and fit at each end.
+
+Check lateral restraint at both plates, attachment to the actual floor and ceiling, and any panel splices or intersecting walls.
+
+[2021 IRC Chapter 6](https://codes.iccsafe.org/content/IRC2021P2/chapter-6-wall-construction) · [Utah IRC amendments](https://le.utah.gov/xcode/Title15A/Chapter3/C15A-3-P2_1800010118000101.pdf) · [Local amendments](https://le.utah.gov/xcode/Title15A/Chapter4/C15A-4_1800010118000101.pdf)
 
 
 ## Wall water-line schedule

@@ -7,6 +7,7 @@ import {
   bearingDecisionKey,
 } from "./bearingDecisions";
 import type { BearingDecision } from "./bearingDecisionSchema";
+import { concretePostBaseForMaterial } from "./concretePostBaseReference";
 import type { Piece, Project } from "./model";
 import { partLabel } from "./partLabels";
 import { recordedRemovalText, removalGeometryKey } from "./recordedRemoval";
@@ -63,12 +64,13 @@ export function bearingConnections(
     ? removalGeometryKey(project)
     : null;
   const pairs = Array.from(wood.values()).flatMap(({ piece: top, supports }) =>
-    supports.map(({ pieceId, area }): BearingConnection => {
+    supports.flatMap(({ pieceId, area }): BearingConnection[] => {
       const base = wood.get(pieceId)!.piece;
+      if (concretePostBaseForMaterial(base.material)) return [];
       const records = intents.get(pairKey(top.id, pieceId)) ?? [];
       const key = bearingDecisionKey(top.id, pieceId);
       const saved = decisions.get(key);
-      if (!saved) return { top, base, area, records };
+      if (!saved) return [{ top, base, area, records }];
       decisions.delete(key);
       const state =
         saved.contactSignature !== bearingContactSignature(top, base)
@@ -81,7 +83,7 @@ export function bearingConnections(
               )
             ? "hardware"
             : "current";
-      return {
+      return [{
         top,
         base,
         area,
@@ -94,7 +96,7 @@ export function bearingConnections(
             state === "changed" ? null : removalGeometry,
           ),
         },
-      };
+      }];
     }),
   );
   return { pairs, withoutContact: [...decisions.values()] };

@@ -496,6 +496,13 @@ export function bom(p: Project, now = Date.now()): BomRow[] {
   const cutStock = inspectCutStock(p);
   const onHand = new Set(p.onHandCutSources);
   const fittedSinkTraps = new Set((p.sinkDrains ?? []).map(({ bodyId }) => bodyId));
+  const unitsByHardware = new Map<MaterialId, number>();
+  for (const joint of p.joints) {
+    const hardware = hardwareForJoint(joint);
+    if (!hardware) continue;
+    const previous = unitsByHardware.get(hardware.id) ?? 0;
+    unitsByHardware.set(hardware.id, previous + joint.quantity);
+  }
   return catalog
     .filter((material) => !material.includedComponent)
     .map((m) => {
@@ -573,10 +580,7 @@ export function bom(p: Project, now = Date.now()): BomRow[] {
           balanceBoardCutEnds(normalBins, length, kerf);
         physicalStockUnits = bins.length;
       } else if (isHardware(m.id)) {
-        const connectionUnits = p.joints
-          .filter((j) => hardwareForJoint(j)?.id === m.id)
-          .reduce((sum, j) => sum + j.quantity, 0);
-        physicalStockUnits = parts.length + connectionUnits;
+        physicalStockUnits = parts.length + (unitsByHardware.get(m.id) ?? 0);
       } else if (m.orderRollWidth && parts.length) {
         const cuts = parts.map((piece) => {
           const [length, width] = foilBlankSize(piece);
